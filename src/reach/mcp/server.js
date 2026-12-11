@@ -23,7 +23,9 @@ const TOOLS = [
       + 'create-course <名称> <学段> <年级> <学科>、delete-course <courseId>、publish-deck <ids.json>、publish-quiz <courseId> <nodeId>、'
       + 'quiz-draft <courseId> <nodeId>、deck-doc <ids.json>、classes/class-create/class-add-student、board/board-stu（课堂）、'
       + 'gc/gc-publish（课程广场）、assessments（测评）、agents/agent-set（智能体）、changes（变更记录）。'
-      + '不确定有哪些命令时，cmd 传 help 会返回完整命令表（从文件头注释输出）。',
+      + '不确定有哪些命令时，cmd 传 help 会返回完整命令表（从文件头注释输出）。'
+      + '不确定平台有没有某个对象时（例如「有没有学案」「测验是不是课件里的一页」「小组活动叫什么」），'
+      + 'cmd 传 help、args 传 ["capabilities"]，先读能力目录再动手——它写明对象模型、五种模块类型、两种页型，以及平台没有哪些对象。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -246,7 +248,8 @@ function runTool(script, args) {
 /** 跑平台 CLI（121 条子命令）：platform-client.js <cmd> [...args] */
 function runCli(cmd, args) {
   if (cmd === 'help' || cmd === 'list') {
-    const doc = path.join(TOOLS_DIR, 'commands.md');
+    const wantsCaps = (Array.isArray(args) ? args : []).some(a => /capabilit|能力|目录|对象/i.test(String(a)));
+    const doc = path.join(TOOLS_DIR, wantsCaps ? 'capabilities.md' : 'commands.md');
     try {
       return Promise.resolve({ ok: true, cmd: 'help', doc: fs.readFileSync(doc, 'utf8') });
     } catch (e) {
