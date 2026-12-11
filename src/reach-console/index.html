@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>平台命令面板</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --line:#2a2f38; --fg:#e7e9ee;
+    --dim:#8b93a3; --acc:#5b8cff; --ok:#39c07a; --warn:#f0a93b; --err:#ef5b5b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font:13px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  header{
+    padding:12px 14px 10px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:12px; flex:none;
+  }
+  header h1{font-size:14px; font-weight:600; margin:0; letter-spacing:.3px; white-space:nowrap}
+  #q{
+    flex:1; background:var(--panel); border:1px solid var(--line); color:var(--fg);
+    border-radius:6px; padding:7px 10px; font-size:13px; outline:none;
+  }
+  #q:focus{border-color:var(--acc)}
+  .hint{color:var(--dim); font-size:11px; white-space:nowrap}
+  main{flex:1; display:flex; min-height:0}
+  #list{width:346px; border-right:1px solid var(--line); overflow-y:auto; flex:none}
+  .item{padding:7px 12px; border-bottom:1px solid rgba(42,47,56,.5); cursor:pointer}
+  .item:hover{background:#20242c}
+  .item.sel{background:#232a3a; box-shadow:inset 3px 0 0 var(--acc)}
+  .item .c{font-weight:600; color:#fff; font-size:12.5px}
+  .item .u{color:var(--dim); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  #pane{flex:1; display:flex; flex-direction:column; min-width:0}
+  .head{padding:10px 14px; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:center; flex:none}
+  .head .title{font-weight:600; font-size:13.5px}
+  .head .usage{color:var(--dim); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1}
+  .body{padding:12px 14px; overflow-y:auto; flex:1; min-height:0}
+  .row{display:flex; gap:8px; align-items:center; margin-bottom:8px}
+  .row label{width:120px; color:var(--dim); flex:none; font-size:12px; word-break:break-all}
+  .row input[type=text]{flex:1; background:var(--panel); border:1px solid var(--line); color:var(--fg); border-radius:5px; padding:6px 8px; outline:none; font-size:12px}
+  .row input[type=text]:focus{border-color:var(--acc)}
+  .row input[type=checkbox]{width:15px; height:15px}
+  .pick{background:#2a3140; border:1px solid var(--line); color:var(--fg); border-radius:5px; padding:5px 9px; cursor:pointer; font-size:11.5px; white-space:nowrap}
+  .pick:hover{border-color:var(--acc)}
+  .desc{color:var(--dim); font-size:11.5px; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-bottom:12px; white-space:pre-wrap}
+  .actions{display:flex; gap:8px; padding:10px 14px; border-top:1px solid var(--line); flex:none}
+  button.run{background:var(--acc); border:0; color:#fff; padding:7px 16px; border-radius:6px; cursor:pointer; font-weight:600; font-size:12.5px}
+  button.run:disabled{opacity:.5; cursor:default}
+  button.ghost{background:transparent; border:1px solid var(--line); color:var(--dim); padding:7px 12px; border-radius:6px; cursor:pointer; font-size:12px}
+  #out{flex:1; min-height:0; display:flex; flex-direction:column; border-top:1px solid var(--line)}
+  #outbar{display:flex; gap:8px; align-items:center; padding:7px 14px; color:var(--dim); font-size:11.5px; flex:none}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);display:inline-block}
+  #result{margin:0; padding:10px 14px; overflow:auto; flex:1; font:12px/1.45 Consolas,"Cascadia Mono",monospace; white-space:pre-wrap; word-break:break-all; color:#cdd3e0}
+  .banner{padding:7px 14px; font-size:12px; flex:none; display:none}
+  .banner.bad{display:block; background:#3a1d1f; color:#ffb3b3; border-bottom:1px solid #5a2a2c}
+  .banner.good{display:block; background:#16301f; color:#9be3b4; border-bottom:1px solid #25513a}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+  <header>
+    <h1>平台命令面板</h1>
+    <input id="q" placeholder="搜索命令，例如 courses / qz / publish-deck" spellcheck="false" autofocus />
+    <span class="hint">出题 / 写课件 / 批阅请交给 Agent · Ctrl+Enter 执行 · Esc 关闭</span>
+  </header>
+
+  <main>
+    <div id="list"></div>
+    <div id="pane">
+      <div class="head">
+        <span class="title" id="title">选一条命令</span>
+        <span class="usage" id="usage"></span>
+      </div>
+      <div class="body" id="form"><div class="desc">左侧共 <b id="total">0</b> 条命令。选中后在这里填参数，执行结果在下方。</div></div>
+      <div class="actions">
+        <button class="run" id="run" disabled>执行</button>
+        <button class="ghost" id="copy">复制命令</button>
+        <button class="ghost" id="clear">清空结果</button>
+      </div>
+      <div id="banner" class="banner"></div>
+      <div id="out">
+        <div id="outbar"><span class="dot" id="dot"></span><span id="status">就绪</span></div>
+        <pre id="result"></pre>
+      </div>
+    </div>
+  </main>
+
+<script src="console.js"></script>
+</body>
+</html>

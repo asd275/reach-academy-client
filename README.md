@@ -25,6 +25,7 @@
 | `src/reach-host.mjs` | Electron 主进程侧宿主：起窗口、确保登录态、连桥、给命令提供执行环境。由改过的 `lib/main.js` 末尾 `import()` 拉起，不改 DSH 原有逻辑 |
 | `src/reach-shell-plugin.cjs` | 渲染侧插件：`ping / tabs / api / download / upload / dom` 六条指令。`upload` 负责把文件字节在页面内还原成 Blob 再按原 Content-Type 发出 |
 | `src/reach/` | 运行时源码：`mcp/server.js`（14 个 MCP 工具）、`bridge/server.js`（8787 本机桥）、`tools/`（121 条命令实现与 deck/结构/试题辅助脚本）。组装时整目录复制到成品 `resources/reach/`，见 `src/reach/README.md` |
+| `src/reach-console/` | 平台命令面板：`Ctrl+Shift+R` 呼出，121 条命令可搜、填表单执行，结果与 CLI 完全一致（同一份 `platform-client.js`）。命令清单由 `tools/parse-commands.js` 从 `docs/命令行手册.md` 生成 |
 | `assets/reach-icon.png` `.ico` | 品牌图标（书页 + 金色星芒） |
 | `scripts/启动无垠学堂.bat`、`创建桌面快捷方式.ps1` | 启动与快捷方式 |
 | `scripts/mount-official-dsh/setup-reach-dsh.ps1` | A 阶段方案：不做出 exe，只往官方 DSH 的 `cordis.patch.yml` 注入 `mcp-reach`。从**本仓库** `src/reach/` 取文件，无需外部仓库 |
@@ -34,7 +35,7 @@
 ## 组装
 
 1. 取官方 DeepSeek Harness 桌面版安装目录，复制整个 `app` 到 `resources/app`
-2. 把 `src/reach-host.mjs`、`assets/reach-icon.*`、`src/reach-shell-plugin.cjs` 放进 `resources/app/lib/`
+2. 把 `src/reach-host.mjs`、`assets/reach-icon.*`、`src/reach-shell-plugin.cjs`、`src/reach-console/`（整个目录）放进 `resources/app/lib/`
 3. 在 `resources/app/lib/main.js` 末尾追加一行动态 `import('./reach-host.mjs')`
 4. 把本仓库 `src/reach/`（`bridge/`、`mcp/`、`tools/`）整体拷到 `resources/reach/`，再把 `docs/命令行手册.md` 复制成 `resources/reach/tools/commands.md`（MCP 调 `reach_cli` 时要读它）
 5. 改标题与 i18n 文案为「无垠学堂」

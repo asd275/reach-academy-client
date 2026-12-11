@@ -1,0 +1,3305 @@
+{
+ "source": "docs/命令行手册.md",
+ "generatedAt": "2026-12-11T05:03:53.849Z",
+ "count": 121,
+ "commands": [
+  {
+   "cmd": "course",
+   "usage": "course <id>",
+   "args": [
+    {
+     "name": "id",
+     "raw": "id",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "courses",
+   "usage": "`courses`（无位置参数）",
+   "args": [],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "publish-deck",
+   "usage": "publish-deck <ids.json>",
+   "args": [
+    {
+     "name": "ids.json",
+     "raw": "ids.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "参数是文件路径，文件内容必须是 {\"ids\":{organizationId,courseId,courseWorkspaceType,courseNodeId,moduleId,moduleVersionId}}（外层必须有 ids 键）。ids 可用 tree <courseId> --ids 生成",
+   "notes": [
+    "参数是 JSON 文件路径，内容 {\"ids\":[\"<uuid>\",...]}"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "publish-quiz",
+   "usage": "publish-quiz <courseId> <nodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "qz",
+   "usage": "qz <courseId> <nodeId>   看测验设置概览与题目清单",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "qz-set",
+   "usage": "qz-set <courseId> <nodeId> --scoring=on --pass=60 --multi=on --lock=10",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--scoring",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--pass",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--nopass",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--multi",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--lock",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--review",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--ai",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--time",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--switch",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--switch-limit",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "qz-points",
+   "usage": "qz-points <courseId> <nodeId> --all=5 | --type=single_choice:3 | --q=2:10",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--all",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--type",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--q",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "--all=5 | --type=题型:分值 | --q=题号:分值",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "qz-variant",
+   "usage": "qz-variant <courseId> <nodeId> <标题> <specs.json>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "标题",
+     "raw": "标题",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "specs.json",
+     "raw": "specs.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "qz-variant <courseId> <nodeId> <标题> <specs.json>（附卷至少 1 题）",
+   "notes": [
+    "参数是 JSON 文件路径"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "qz-add",
+   "usage": "qz-add <courseId> <nodeId> <specs.json>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "specs.json",
+     "raw": "specs.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [
+    "specs.json: [{type,stem,options,answer,points,analysis}]"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "qz-edit",
+   "usage": "qz-edit <courseId> <nodeId> <ref> --stem=\"..\" --analysis=\"..\" --points=5 --answer=A,B --options=\"a|b|c\"",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "ref",
+     "raw": "ref",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--stem",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--analysis",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--points",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--answer",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--options",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--type",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "qz-rm",
+   "usage": "qz-rm <courseId> <nodeId> <ref>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "ref",
+     "raw": "ref",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "qz-order",
+   "usage": "qz-order <courseId> <nodeId> <order>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "order",
+     "raw": "order",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "qz-sub",
+   "usage": "qz-sub <courseId> <nodeId> <ref> <spec.json>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "ref",
+     "raw": "ref",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "spec.json",
+     "raw": "spec.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "qz-sub <courseId> <nodeId> <题号|id> <spec.json>",
+   "notes": [
+    "参数是 JSON 文件路径"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "qz-attach",
+   "usage": "qz-attach <courseId> <nodeId> <题号|questionId> <file> [--analysis]",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "题号",
+     "raw": "题号|questionId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "file",
+     "raw": "file",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [
+    {
+     "name": "--analysis",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "qz-attach <courseId> <nodeId> <题号|id> <file> [--analysis]",
+   "notes": [],
+   "fileArg": true
+  },
+  {
+   "cmd": "import-word",
+   "usage": "import-word <courseId> <nodeId> <file.docx> [--mode=fast|smart] [--pick=1,2] [--points=5]",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "file.docx",
+     "raw": "file.docx",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [
+    {
+     "name": "--pick",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--mode",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--points",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "import-word <courseId> <nodeId> <file.docx> [--mode=fast|smart] [--pick=1,2] [--points=5]",
+   "notes": [],
+   "fileArg": true
+  },
+  {
+   "cmd": "video",
+   "usage": "video <courseId> <nodeId>   读视频模块草稿 + 未完成会话",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "video-upload",
+   "usage": "video-upload <courseId> <nodeId> <filePath> [--duration=12] [--dry]",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "filePath",
+     "raw": "filePath",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--dry",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--duration",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "video-upload <courseId> <nodeId> <filePath> [--duration=秒] [--dry]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "video-abort",
+   "usage": "video-abort <courseId> <nodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "video-sub",
+   "usage": "video-sub <courseId> <nodeId> [--gen] [--drop]",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--gen",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--drop",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "video-sub-save",
+   "usage": "video-sub-save <courseId> <nodeId> <cues.json>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "cues.json",
+     "raw": "cues.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [
+    "cues.json: [{startMs,endMs,text}, ...]"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "video-preview",
+   "usage": "video-preview <courseId> <nodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "video-retry",
+   "usage": "video-retry <courseId> <nodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--transcode",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "gc",
+   "usage": "gc <courseId> <nodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "gc-save",
+   "usage": "gc-save <courseId> <nodeId> --task=\"...\" --rubric=\"...\" --min=2 --max=4 --deadline=2026-12-25T15:59:00Z",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--task",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--rubric",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--min",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--max",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--deadline",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "gc-publish",
+   "usage": "gc-publish <courseId> <nodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "gc-reviews",
+   "usage": "`gc-reviews`（无位置参数）",
+   "args": [],
+   "flags": [
+    {
+     "name": "--page",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--status",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--project",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "gc-review",
+   "usage": "gc-review <reviewId>",
+   "args": [
+    {
+     "name": "reviewId",
+     "raw": "reviewId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "gc-applications",
+   "usage": "`gc-applications`（无位置参数）",
+   "args": [],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "sr",
+   "usage": "sr <courseId> <nodeId> [--day=7]",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--day",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "sr-set",
+   "usage": "sr-set <courseId> <nodeId> --q=3 --days=1,3,7",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--q",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--days",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "sr-set <courseId> <nodeId> --q=3 --days=1,3,7",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "quiz-draft",
+   "usage": "quiz-draft <courseId> <nodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "nodeId",
+     "raw": "nodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "读测验草稿：返回 moduleVersionId / exists / digest / 题数（只读）",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "publish-course",
+   "usage": "publish-course <manifest.json>",
+   "args": [
+    {
+     "name": "manifest.json",
+     "raw": "manifest.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "参数是 manifest **文件路径**（不是 courseId）；manifest 形如 {courseId,organizationId,nodes:[{courseNodeId,moduleType,moduleId,moduleVersionId,title}]}，内部按节点类型分别调 quiz/deck 发布",
+   "notes": [
+    "参数是 JSON 文件路径"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "structure",
+   "usage": "structure <courseId> <manifest.json>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "manifest.json",
+     "raw": "manifest.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "按 manifest.json 重排课程结构。manifest 必须列出**每一个 active 节点各一次**（缺一个报 400 \"must include every active course node exactly once\"），元素形如 {courseNodeId,nodeType,parentNodeId,title,moduleType,sortKey}，lockVersion 用 tree 打印的当前值",
+   "notes": [
+    "参数是 JSON 文件路径"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "deck-doc",
+   "usage": "deck-doc <ids.json>",
+   "args": [
+    {
+     "name": "ids.json",
+     "raw": "ids.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "同上：{\"ids\":{六字段}} 文件路径；deck 草稿无内容时 document 为空会报 nativeSlides 未定义",
+   "notes": [
+    "参数是 JSON 文件路径，内容 {\"ids\":[\"<uuid>\",...]}"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "projects",
+   "usage": "`projects`（无位置参数）",
+   "args": [],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "students",
+   "usage": "students <nameOrId>",
+   "args": [
+    {
+     "name": "nameOrId",
+     "raw": "nameOrId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "progress",
+   "usage": "progress [arg1]",
+   "args": [
+    {
+     "name": "arg1",
+     "raw": "arg1",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "classroom",
+   "usage": "classroom <nameOrId>",
+   "args": [
+    {
+     "name": "nameOrId",
+     "raw": "nameOrId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "course-perm",
+   "usage": "course-perm <courseId> --list[=admin|reuse_copy] --query=关键字",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "=admin",
+     "raw": "=admin|reuse_copy",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--list",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--query",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--grant",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--teacher",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--reason",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--revoke",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--restore",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "course-cover",
+   "usage": "course-cover <courseId> --file=本地图片路径  |  --generate --name=… --tagline=…",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--file",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--name",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--tagline",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--desc",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--generate",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "course-cover <courseId> --file=D:\\\\path\\\\cover.png  或  --generate --name=… --tagline=…",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "course-access",
+   "usage": "course-access <courseId> [--org=on|off] [--platform=on|off]",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--org",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--platform",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--class",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--dry",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "course-access <courseId> --org=on --platform=off --class=理科221,文科222",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "course-config",
+   "usage": "course-config <courseId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "course-set",
+   "usage": "course-set <courseId> --name=… --tagline=… --stage=… --grade=… --subject=… --summary=…",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--name",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--tagline",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--summary",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--stage",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--grade",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--subject",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "course-set <courseId> --tagline=… --stage=…",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "class-create",
+   "usage": "class-create <班级名称>",
+   "args": [
+    {
+     "name": "班级名称",
+     "raw": "班级名称",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "class-import",
+   "usage": "class-import <班级> <file.csv> [--dry] [--force]",
+   "args": [
+    {
+     "name": "班级",
+     "raw": "班级",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "file.csv",
+     "raw": "file.csv",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [
+    {
+     "name": "--force",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--dry",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--existing",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "CSV 表头 username,display_name,email,student_no,grade_level；student_no 必须是纯数字（S121 会 400），--dry 只预览不写",
+   "notes": [],
+   "fileArg": true
+  },
+  {
+   "cmd": "class-template",
+   "usage": "class-template <输出csv路径>",
+   "args": [
+    {
+     "name": "输出csv路径",
+     "raw": "输出csv路径",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "class-template <输出csv路径>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "class-edit",
+   "usage": "class-edit <班级|projectId> <新名称> [--desc=说明]",
+   "args": [
+    {
+     "name": "班级",
+     "raw": "班级|projectId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "新名称",
+     "raw": "新名称",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--desc",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "class-add-student",
+   "usage": "class-add-student <班级> <studentId>",
+   "args": [
+    {
+     "name": "班级",
+     "raw": "班级",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "studentId",
+     "raw": "studentId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "class-add-new",
+   "usage": "class-add-new <班级> <登录名> <显示名> [学号] [年级]",
+   "args": [
+    {
+     "name": "班级",
+     "raw": "班级",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "登录名",
+     "raw": "登录名",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "显示名",
+     "raw": "显示名",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "学号",
+     "raw": "学号",
+     "required": false,
+     "file": false
+    },
+    {
+     "name": "年级",
+     "raw": "年级",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--grade",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "class-rm-student",
+   "usage": "class-rm-student <班级> <studentId>",
+   "args": [
+    {
+     "name": "班级",
+     "raw": "班级",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "studentId",
+     "raw": "studentId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "平台拒绝教师侧删除学生路径，实测 405 portal_teacher_self_project_route_rejected",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "class-candidates",
+   "usage": "class-candidates <班级> [页码]",
+   "args": [
+    {
+     "name": "班级",
+     "raw": "班级",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "页码",
+     "raw": "页码",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "class-del",
+   "usage": "class-del <班级> --yes **⚠️ 破坏性，必须带 `--yes`**",
+   "args": [
+    {
+     "name": "班级",
+     "raw": "班级",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--yes",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track-template",
+   "usage": "track-template <courseId> [模板名]",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "模板名",
+     "raw": "模板名",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track-assign",
+   "usage": "track-assign <templateId> <班级> [天数] [--free] [--no-changes] [--due=20:00] [--force] [--dry]",
+   "args": [
+    {
+     "name": "templateId",
+     "raw": "templateId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "班级",
+     "raw": "班级",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "天数",
+     "raw": "天数",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--free",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--force",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--dry",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--no-changes",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--due",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track-unassign",
+   "usage": "track-unassign（无实际参数，仅打印提示）",
+   "args": [],
+   "flags": [],
+   "desc": "平台路由层不接受任何删除轨道的写法，这里只做提示",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track-arr",
+   "usage": "track-arr <trackId> [--json]",
+   "args": [
+    {
+     "name": "trackId",
+     "raw": "trackId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--json",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track-policy",
+   "usage": "track-policy <trackId> [--changes=on|off] [--main-seq=on|off] [--self-seq=on|off] [--page-seq=on|off] [--dry]",
+   "args": [
+    {
+     "name": "trackId",
+     "raw": "trackId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--dry",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--changes",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--main-seq",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--self-seq",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--page-seq",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "这是**写**命令（PUT assignment-policy）。未传字段沿用平台现值不会清空；只想看现值加 --dry",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track-save",
+   "usage": "track-save <trackId> <body.json>",
+   "args": [
+    {
+     "name": "trackId",
+     "raw": "trackId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "body.json",
+     "raw": "body.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "body.json 给**要改的字段**即可（如 {\"deadlineOverrides\":[]}）。平台要求 policy 非空且 learningSettingsIntent 只能是 keep|independent|follow；keep+policy 会被判「保持设置却改了有效值」400，故默认按 independent 写入平台现值",
+   "notes": [
+    "参数是 JSON 文件路径"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "track-archive",
+   "usage": "track-archive <trackId> --yes **⚠️ 破坏性，必须带 `--yes`**",
+   "args": [
+    {
+     "name": "trackId",
+     "raw": "trackId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--yes",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "平台路由拒绝 DELETE 已分配轨道，实测 405 portal_teacher_assigned_track_route_rejected，只能进平台手动取消",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "plan-show",
+   "usage": "plan-show <planId>",
+   "args": [
+    {
+     "name": "planId",
+     "raw": "planId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "plan-edit",
+   "usage": "plan-edit <planId> [--start=2026-12-09] [--end=] [--due=20:00] [--changes=on] [--main-seq=on] [--self-seq=off] [--page-seq=on] [--dry]",
+   "args": [
+    {
+     "name": "planId",
+     "raw": "planId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--dry",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--start",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--end",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--due",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--changes",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--main-seq",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--self-seq",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--page-seq",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track-stage-add",
+   "usage": "track-stage-add <templateId> <阶段序号|阶段名> <courseId> <courseNodeId> [--title=] [--type=] [--minutes=] [--day=] [--dry] [--force-topology]",
+   "args": [
+    {
+     "name": "templateId",
+     "raw": "templateId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "阶段序号",
+     "raw": "阶段序号|阶段名",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--dry",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--force-topology",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--type",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--title",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--minutes",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--day",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "走 update-preview → update-confirm（直接 PUT 模板会被平台 422 拒）；--dry 只看影响面",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track-catalog",
+   "usage": "track-catalog [--collection=created|managed|favorited|teacher-shared] [--page=1]",
+   "args": [],
+   "flags": [
+    {
+     "name": "--collection",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--page",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--size",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track-self-add",
+   "usage": "track-self-add <trackId> <courseId> <courseNodeId> [--title=] [--type=quiz] [--minutes=20] [--at=ISO]",
+   "args": [
+    {
+     "name": "trackId",
+     "raw": "trackId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--title",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--type",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--minutes",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--at",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "track-self-add <trackId> <courseId> <courseNodeId> [--title=] [--type=] [--minutes=] [--at=ISO]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track-self-clear",
+   "usage": "track-self-clear <trackId>",
+   "args": [
+    {
+     "name": "trackId",
+     "raw": "trackId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "track-self-clear <trackId>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "template-edit",
+   "usage": "template-edit <templateId> [--title=新名] [--dry] [--force-topology]",
+   "args": [
+    {
+     "name": "templateId",
+     "raw": "templateId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--dry",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--force-topology",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--title",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "template-edit <templateId> [--title=] [--dry] [--force-topology]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "market",
+   "usage": "market [--collection=marketplace|created|managed|favorited|teacher-shared] [--q=] [--page=] [--size=] [--sort=]",
+   "args": [],
+   "flags": [
+    {
+     "name": "--collection",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--q",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--page",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--size",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--sort",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "market-show",
+   "usage": "market-show <courseId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "market-show <courseId>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "star",
+   "usage": "star <courseId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--off",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "star <courseId> [--off]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "watch",
+   "usage": "watch <courseId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--off",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "watch <courseId> [--off]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "course-copy",
+   "usage": "course-copy <srcCourseId> [--name=] [--chapter=<id,id>] [--nodes=<id,id>]",
+   "args": [
+    {
+     "name": "srcCourseId",
+     "raw": "srcCourseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "id,id",
+     "raw": "id,id",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "id,id",
+     "raw": "id,id",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--name",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--chapter",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--nodes",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "course-copy <srcCourseId> [--name=副本名] [--chapter=id,id] [--nodes=id,id]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "node-copy",
+   "usage": "node-copy <srcCourseId> <courseNodeId> <targetCourseId>",
+   "args": [
+    {
+     "name": "srcCourseId",
+     "raw": "srcCourseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "targetCourseId",
+     "raw": "targetCourseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--parent",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "node-copy|node-reuse <srcCourseId> <nodeId> <targetCourseId> [--parent=uuid]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "node-reuse",
+   "usage": "node-reuse <srcCourseId> <courseNodeId> <targetCourseId>",
+   "args": [
+    {
+     "name": "srcCourseId",
+     "raw": "srcCourseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "targetCourseId",
+     "raw": "targetCourseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--parent",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "node-copy|node-reuse <srcCourseId> <nodeId> <targetCourseId> [--parent=uuid]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "node-convert",
+   "usage": "node-convert <courseId> <courseNodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "node-convert <courseId> <nodeId>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "tracks",
+   "usage": "`tracks`（无位置参数）",
+   "args": [],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "track",
+   "usage": "track <id>",
+   "args": [
+    {
+     "name": "id",
+     "raw": "id",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "templates",
+   "usage": "`templates`（无位置参数）",
+   "args": [],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "plans",
+   "usage": "`plans`（无位置参数）",
+   "args": [],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "changes",
+   "usage": "changes <status>",
+   "args": [
+    {
+     "name": "status",
+     "raw": "status",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "assessments",
+   "usage": "assessments [arg1]",
+   "args": [
+    {
+     "name": "arg1",
+     "raw": "arg1",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "groups",
+   "usage": "`groups`（无位置参数）",
+   "args": [],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "voices",
+   "usage": "`voices`（无位置参数）",
+   "args": [],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "voice-slot-req",
+   "usage": "voice-slot-req <requestNote>",
+   "args": [
+    {
+     "name": "requestNote",
+     "raw": "requestNote",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--note",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "voice-new",
+   "usage": "`voice-new`（无位置参数）",
+   "args": [],
+   "flags": [
+    {
+     "name": "--name",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--lang",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--slot",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "voice-train",
+   "usage": "voice-train <id>",
+   "args": [
+    {
+     "name": "id",
+     "raw": "id",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--denoise",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--asset",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--demo",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--lang",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "voice-train <voiceId> --asset=<uploadAssetId> [--demo=试听文案] [--denoise] [--lang=zh-CN]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "voice-stat",
+   "usage": "voice-stat <id>",
+   "args": [
+    {
+     "name": "id",
+     "raw": "id",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "agents",
+   "usage": "agents <courseId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "agents <courseId>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "agent-set",
+   "usage": "agent-set <courseId> [arg2]",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "arg2",
+     "raw": "arg2",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--off",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--on",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--name",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--lang",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--voice",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "agent-set <courseId> <teacher|assistant|classmate|agentId> [--name=] [--lang=] [--voice=] [--off|--on]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "agent-reset",
+   "usage": "agent-reset <courseId> [arg2]",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "arg2",
+     "raw": "arg2",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "agent-del",
+   "usage": "agent-del <courseId> [arg2] **⚠️ 破坏性，必须带 `--yes`**",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "arg2",
+     "raw": "arg2",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--yes",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "kb",
+   "usage": "kb <courseId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "timetable",
+   "usage": "`timetable`（无位置参数）",
+   "args": [],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "tt-new",
+   "usage": "tt-new <name>",
+   "args": [
+    {
+     "name": "name",
+     "raw": "name",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "tt-new <课表名>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "tt-rename",
+   "usage": "tt-rename <id> <name>",
+   "args": [
+    {
+     "name": "id",
+     "raw": "id",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "name",
+     "raw": "name",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "tt-rename <id> <新名字>  （PATCH 是整体校验，name 必填）",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "tt-slot-add",
+   "usage": "tt-slot-add <课表id> <星期1-7> <HH:mm> <HH:mm> <时段名>",
+   "args": [
+    {
+     "name": "课表id",
+     "raw": "课表id",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "星期1-7",
+     "raw": "星期1-7",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "HH:mm",
+     "raw": "HH:mm",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "HH:mm",
+     "raw": "HH:mm",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "时段名",
+     "raw": "时段名",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "tt-slot-add <课表id> <1-7> <08:00> <08:45> <时段名>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "tt-slot-del",
+   "usage": "tt-slot-del <id> <slotId>",
+   "args": [
+    {
+     "name": "id",
+     "raw": "id",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "slotId",
+     "raw": "slotId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "tt-slot-del <课表id> <时段id>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "tt-del",
+   "usage": "tt-del <id>",
+   "args": [
+    {
+     "name": "id",
+     "raw": "id",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "tt-del <课表id>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "reviews",
+   "usage": "reviews [projectId] [--status=]",
+   "args": [
+    {
+     "name": "projectId",
+     "raw": "projectId",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--status",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "review-show",
+   "usage": "review-show <id>",
+   "args": [
+    {
+     "name": "id",
+     "raw": "id",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "review-show <submissionId>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "review-save",
+   "usage": "review-save <submissionId> [--q=<题id>=<分>]... [--comment=]",
+   "args": [
+    {
+     "name": "submissionId",
+     "raw": "submissionId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "题id",
+     "raw": "题id",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "分",
+     "raw": "分",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--dry",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    },
+    {
+     "name": "--q",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    },
+    {
+     "name": "--comment",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "review-save <submissionId> --q=<题id>=<分> [--comment=总评] [--dry]",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "review-pubs",
+   "usage": "review-pubs <id>",
+   "args": [
+    {
+     "name": "id",
+     "raw": "id",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "review-pubs <submissionId>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "review-publish",
+   "usage": "review-publish <id> **⚠️ 破坏性，必须带 `--yes`**",
+   "args": [
+    {
+     "name": "id",
+     "raw": "id",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--yes",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "review-publish <submissionId> --yes  （会推送给学生，必须带 --yes）",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "board",
+   "usage": "board [projectId] [--sort=online_first|stage]",
+   "args": [
+    {
+     "name": "projectId",
+     "raw": "projectId",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--sort",
+     "takesValue": true,
+     "value": "",
+     "enabled": false
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "board-stu",
+   "usage": "board-stu <pid> <studentId>",
+   "args": [
+    {
+     "name": "pid",
+     "raw": "pid",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "studentId",
+     "raw": "studentId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "board-stu <projectId> <studentId>",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "srl",
+   "usage": "`srl`（无位置参数）",
+   "args": [],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "tree",
+   "usage": "tree <courseId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [
+    {
+     "name": "--ids",
+     "takesValue": false,
+     "value": true,
+     "enabled": true
+    }
+   ],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "add-chapter",
+   "usage": "add-chapter <courseId> <title>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "title",
+     "raw": "title",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "add-section",
+   "usage": "add-section <courseId> <chapterId> <title>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "chapterId",
+     "raw": "chapterId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "title",
+     "raw": "title",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "add-node",
+   "usage": "add-node <courseId> <moduleType> <parentNodeId|-> <title>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "moduleType",
+     "raw": "moduleType",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "parentNodeId",
+     "raw": "parentNodeId|-",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "title",
+     "raw": "title",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "rename",
+   "usage": "rename <courseId> <courseNodeId> <title>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "title",
+     "raw": "title",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "rm-node",
+   "usage": "rm-node <courseId> <courseNodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "copy-node",
+   "usage": "copy-node <courseId> <courseNodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "unpublish",
+   "usage": "unpublish <courseId> <courseNodeId> <publishedVersionId> <moduleLockVersion>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "publishedVersionId",
+     "raw": "publishedVersionId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "moduleLockVersion",
+     "raw": "moduleLockVersion",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "publish-node",
+   "usage": "publish-node <courseId> <courseNodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "pages",
+   "usage": "pages <ids.json>",
+   "args": [
+    {
+     "name": "ids.json",
+     "raw": "ids.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "同上：{\"ids\":{六字段}} 文件路径；自检每页元素/讲稿/音频/动画",
+   "notes": [
+    "参数是 JSON 文件路径，内容 {\"ids\":[\"<uuid>\",...]}"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "narration",
+   "usage": "narration <ids.json> [页码...]",
+   "args": [
+    {
+     "name": "ids.json",
+     "raw": "ids.json",
+     "required": true,
+     "file": true
+    },
+    {
+     "name": "页码...",
+     "raw": "页码...",
+     "required": false,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "同上：{\"ids\":{六字段}} 文件路径；不给页码=全量串行重新生成讲稿",
+   "notes": [
+    "参数是 JSON 文件路径，内容 {\"ids\":[\"<uuid>\",...]}"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "preview",
+   "usage": "preview <ids.json>",
+   "args": [
+    {
+     "name": "ids.json",
+     "raw": "ids.json",
+     "required": true,
+     "file": true
+    }
+   ],
+   "flags": [],
+   "desc": "同上：{\"ids\":{六字段}} 文件路径；建平台侧预览会话",
+   "notes": [
+    "参数是 JSON 文件路径，内容 {\"ids\":[\"<uuid>\",...]}"
+   ],
+   "fileArg": true
+  },
+  {
+   "cmd": "preview-node",
+   "usage": "preview-node <courseId> <courseNodeId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "courseNodeId",
+     "raw": "courseNodeId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "仅 reach-deck 模块有预览路径；对 quiz 节点 GET /teacher/courses/<c>/preview/<n> 返回 404",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "risks",
+   "usage": "risks <nameOrId>",
+   "args": [
+    {
+     "name": "nameOrId",
+     "raw": "nameOrId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "create-course",
+   "usage": "create-course <name> <stage> <gradeLevel> <subjectCode> <tagline>",
+   "args": [
+    {
+     "name": "name",
+     "raw": "name",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "stage",
+     "raw": "stage",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "gradeLevel",
+     "raw": "gradeLevel",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "subjectCode",
+     "raw": "subjectCode",
+     "required": true,
+     "file": false
+    },
+    {
+     "name": "tagline",
+     "raw": "tagline",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "分类必须用平台枚举，否则 400 classification_invalid：stage=小学|小学（五四制）|初中|初中（五四制）|高中；gradeLevel=高一|高二|高三；subjectCode=语文|数学|英语|物理|化学|生物|道法|历史|地理|其他（必须是中文，不能写 physics 这类英文码）",
+   "notes": [],
+   "fileArg": false
+  },
+  {
+   "cmd": "delete-course",
+   "usage": "delete-course <courseId>",
+   "args": [
+    {
+     "name": "courseId",
+     "raw": "courseId",
+     "required": true,
+     "file": false
+    }
+   ],
+   "flags": [],
+   "desc": "",
+   "notes": [],
+   "fileArg": false
+  }
+ ]
+}

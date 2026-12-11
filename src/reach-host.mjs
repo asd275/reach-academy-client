@@ -15,6 +15,9 @@ const { attachReachPlugin } = require('./reach-shell-plugin.cjs');
 const ICON = fileURLToPath(new URL('./reach-icon.png', import.meta.url));
 const REACH_ROOT = fileURLToPath(new URL('../../reach/', import.meta.url));
 const BRIDGE_JS = path.join(REACH_ROOT, 'bridge', 'server.js');
+const PLATFORM_JS = path.join(REACH_ROOT, 'tools', 'platform-client.js');
+const CONSOLE_DIR = fileURLToPath(new URL('./reach-console/', import.meta.url));
+const COMMANDS_JSON = path.join(CONSOLE_DIR, 'commands.json');
 const BRIDGE_URL = 'http://127.0.0.1:8787';
 
 // 数据目录：优先 %LOCALAPPDATA%\无垠学堂，日志也落这里（不写死任何作者机器的路径）
@@ -200,6 +203,131 @@ function ensureMcpConfig() {
   }
 }
 
+// ---------- 平台命令面板（P1） ----------
+// 把「下命令」变成「填表单」：命令清单来自 reach-console/commands.json，
+// 执行仍走平台 CLI（platform-client.js），与 Agent 用同一份实现，行为完全一致。
+function setupConsole({ win, log }) {
+  const { ipcMain, globalShortcut, dialog } = require('electron');
+  let consoleWin = null;
+
+  function execCli(cmd, args) {
+    return new Promise(resolve => {
+      let out = '', err = '';
+      let child;
+      try {
+        child = spawn(process.execPath, [PLATFORM_JS, cmd, ...(args || [])], {
+          env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }),
+          stdio: ['ignore', 'pipe', 'pipe'],
+          windowsHide: true
+        });
+      } catch (e) {
+        resolve({ code: -1, stdout: '', stderr: 'spawn 失败: ' + e.message });
+        return;
+      }
+      child.stdout.on('data', d => { out += d.toString(); });
+      child.stderr.on('data', d => { err += d.toString(); });
+      const timer = setTimeout(() => { try { child.kill(); } catch (e) {} }, 300000);
+      child.on('exit', code => { clearTimeout(timer); resolve({ code, stdout: out, stderr: err }); });
+      child.on('error', e => { clearTimeout(timer); resolve({ code: -1, stdout: out, stderr: err + '\n' + e.message }); });
+    });
+  }
+
+  ipcMain.handle('reach-console:list', async () => {
+    if (!fs.existsSync(COMMANDS_JSON)) throw new Error('缺少 ' + COMMANDS_JSON + '（组装时需复制 reach-console/）');
+    const data = JSON.parse(fs.readFileSync(COMMANDS_JSON, 'utf8'));
+    log('[console] 命令清单载入 ' + ((data.commands || []).length) + ' 条');
+    return data;
+  });
+
+  ipcMain.handle('reach-console:run', async (_e, payload) => {
+    const cmd = String((payload && payload.cmd) || '').trim();
+    if (!cmd) return { code: -1, stdout: '', stderr: '命令为空' };
+    if (!fs.existsSync(PLATFORM_JS)) return { code: -1, stdout: '', stderr: '缺少 ' + PLATFORM_JS };
+    log('[console] run ' + cmd + ' ' + JSON.stringify((payload && payload.args) || []));
+    return execCli(cmd, (payload && payload.args) || []);
+  });
+
+  ipcMain.handle('reach-console:pick', async () => {
+    const r = await dialog.showOpenDialog(consoleWin || win, {
+      properties: ['openFile'],
+      filters: [
+        { name: '数据文件', extensions: ['json'] },
+        { name: '文档', extensions: ['docx', 'txt', 'csv'] },
+        { name: '全部', extensions: ['*'] }
+      ]
+    });
+    return r.canceled || !r.filePaths.length ? null : r.filePaths[0];
+  });
+
+  ipcMain.handle('reach-console:close', e => {
+    const w = BrowserWindow.fromWebContents(e.sender);
+    if (w && !w.isDestroyed()) w.close();
+  });
+
+  function openConsole() {
+    if (consoleWin && !consoleWin.isDestroyed()) {
+      try { consoleWin.show(); consoleWin.focus(); } catch (e) {}
+      return;
+    }
+    consoleWin = new BrowserWindow({
+      width: 1020,
+      height: 730,
+      show: false,
+      title: '平台命令面板',
+      icon: ICON,
+      webPreferences: {
+        preload: path.join(CONSOLE_DIR, 'preload.cjs'),
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: false
+      }
+    });
+    try { consoleWin.setMenuBarVisibility(false); } catch (e) {}
+    consoleWin.loadFile(path.join(CONSOLE_DIR, 'index.html'));
+
+    // 面板的前端错误不能静默：全部写进 reach-host.log，否则出问题只能猜
+    consoleWin.webContents.on('console-message', (_e, level, message) => {
+      log('[console:ui] ' + (message || ''));
+    });
+    consoleWin.webContents.on('preload-error', (_e, preloadPath, err) => {
+      log('[console] preload 错误: ' + preloadPath + ' ' + ((err && err.message) || err));
+    });
+    consoleWin.webContents.on('did-fail-load', (_e, code, desc, url) => {
+      log('[console] 加载失败 code=' + code + ' ' + desc + ' ' + url);
+    });
+    consoleWin.webContents.on('did-finish-load', () => {
+      log('[console] 页面已加载: ' + consoleWin.webContents.getURL());
+    });
+    consoleWin.once('ready-to-show', () => { try { consoleWin.show(); consoleWin.focus(); } catch (e) {} });
+    consoleWin.on('closed', () => { consoleWin = null; });
+    log('[console] 打开面板');
+  }
+
+  const hotkey = process.env.REACH_CONSOLE_HOTKEY || 'Control+Shift+R';
+  let registered = false;
+  try { registered = globalShortcut.register(hotkey, openConsole); } catch (e) { registered = false; }
+  log(registered
+    ? '[console] 快捷键已注册: ' + hotkey
+    : '[console] 快捷键注册失败（可能被其他程序占用）: ' + hotkey + '，面板将无法用快捷键呼出');
+
+  globalThis.__REACH_CONSOLE__ = { open: openConsole, hotkey, registered };
+
+  // 调试：REACH_CONSOLE_AUTO=1 时启动后自动打开面板（用于自动验证，不给人用）
+  if (process.env.REACH_CONSOLE_AUTO === '1') setTimeout(openConsole, 2500);
+
+  // 调试：REACH_CONSOLE_SELFTEST=1 时自动跑一次 courses，验证「面板执行」这条路真能通
+  if (process.env.REACH_CONSOLE_SELFTEST === '1') {
+    setTimeout(async () => {
+      const r = await execCli('courses', []);
+      log('[console:selftest] code=' + r.code +
+        ' out=' + (r.stdout || '').replace(/\s+/g, ' ').slice(0, 220) +
+        ' err=' + (r.stderr || '').replace(/\s+/g, ' ').slice(0, 120));
+    }, 6000);
+  }
+
+  return { open: openConsole };
+}
+
 async function boot() {
   try {
     log('reach-host 被加载, app.isReady=' + app.isReady());
@@ -314,6 +442,9 @@ async function boot() {
     const host = attachReachPlugin({ win, log, onAuthLost });
     host.connect();
     log('plugin attached, show=' + win.isVisible());
+
+    // 平台命令面板：快捷键 Ctrl+Shift+R 呼出，执行走同一份 platform-client.js
+    try { setupConsole({ win, log }); } catch (e) { log('[console] 初始化失败: ' + (e && e.message || e)); }
 
     // 调试用：模拟登录过期，验证 3.7 的失效检测链路
     if (process.env.REACH_DEBUG_EXPIRE === '1') {
