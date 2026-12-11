@@ -25,7 +25,8 @@ const TOOLS = [
       + 'gc/gc-publish（课程广场）、assessments（测评）、agents/agent-set（智能体）、changes（变更记录）。'
       + '不确定有哪些命令时，cmd 传 help 会返回完整命令表（从文件头注释输出）。'
       + '不确定平台有没有某个对象时（例如「有没有学案」「测验是不是课件里的一页」「小组活动叫什么」），'
-      + 'cmd 传 help、args 传 ["capabilities"]，先读能力目录再动手——它写明对象模型、五种模块类型、两种页型，以及平台没有哪些对象。',
+      + 'cmd 传 help、args 传 ["capabilities"]，先读能力目录再动手——它写明对象模型、五种模块类型、两种页型，以及平台没有哪些对象。'
+      + '要查某类操作怎么做，cmd 传 help、args 传一个组名（不带参数则返回 11 个组：结构/课程/课件/测验/视频/活动/班级/课堂/轨迹/语音/广场）。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -248,13 +249,46 @@ function runTool(script, args) {
 /** 跑平台 CLI（121 条子命令）：platform-client.js <cmd> [...args] */
 function runCli(cmd, args) {
   if (cmd === 'help' || cmd === 'list') {
-    const wantsCaps = (Array.isArray(args) ? args : []).some(a => /capabilit|能力|目录|对象/i.test(String(a)));
-    const doc = path.join(TOOLS_DIR, wantsCaps ? 'capabilities.md' : 'commands.md');
+    const argv = (Array.isArray(args) ? args : []).map(String);
+    const HELP_DIR = path.join(TOOLS_DIR, 'help');
+    let groups = [];
     try {
-      return Promise.resolve({ ok: true, cmd: 'help', doc: fs.readFileSync(doc, 'utf8') });
-    } catch (e) {
-      return Promise.resolve({ ok: false, cmd: 'help', err: '命令手册缺失：' + doc });
+      groups = (JSON.parse(fs.readFileSync(path.join(HELP_DIR, 'groups.json'), 'utf8')).groups || []);
+    } catch (e) { groups = []; }
+
+    // help capabilities → 能力目录（对象模型 / 五种模块类型 / 平台没有哪些对象）
+    if (argv.some(a => /capabilit|能力|目录|对象/i.test(a))) {
+      const p = path.join(TOOLS_DIR, 'capabilities.md');
+      try { return Promise.resolve({ ok: true, cmd: 'help', doc: fs.readFileSync(p, 'utf8') }); }
+      catch (e) { return Promise.resolve({ ok: false, cmd: 'help', err: '能力目录缺失：' + p }); }
     }
+
+    const q = argv.find(a => !a.startsWith('--'));
+
+    // help <组> → 该组的分组说明（中文名或英文别名）
+    if (q && groups.length) {
+      const hit = groups.find(g => [g.key, ...(g.aliases || [])]
+        .some(k => String(k).toLowerCase() === q.toLowerCase()));
+      if (hit) {
+        const p = path.join(HELP_DIR, hit.file);
+        try { return Promise.resolve({ ok: true, cmd: 'help', group: hit.key, doc: fs.readFileSync(p, 'utf8') }); }
+        catch (e) { return Promise.resolve({ ok: false, cmd: 'help', err: '分组说明缺失：' + p }); }
+      }
+    }
+
+    // help（无参数）→ 组目录，别一次吐 121 条
+    if (!q && groups.length) {
+      const lines = ['按对象分组的说明。用法：cmd=help，args=["<组名或英文别名>"]。', ''];
+      for (const g of groups) {
+        lines.push(`- ${g.key}（${(g.aliases || []).slice(0, 3).join(' / ')}）：${g.desc}`);
+      }
+      lines.push('', '第一次接触某类操作，先 cmd=help args=["capabilities"] 看对象模型和「平台没有哪些对象」。');
+      return Promise.resolve({ ok: true, cmd: 'help', groups: groups.map(g => g.key), doc: lines.join('\n') });
+    }
+
+    const p = path.join(TOOLS_DIR, 'commands.md');
+    try { return Promise.resolve({ ok: true, cmd: 'help', doc: fs.readFileSync(p, 'utf8') }); }
+    catch (e) { return Promise.resolve({ ok: false, cmd: 'help', err: '命令手册缺失：' + p }); }
   }
   const argv = [path.join(TOOLS_DIR, 'platform-client.js'), cmd, ...(Array.isArray(args) ? args : [])];
   return new Promise(resolve => {

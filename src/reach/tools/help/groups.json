@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "groups": [
+    { "key": "结构", "aliases": ["structure", "tree", "课程结构", "骨架", "节点"], "file": "课程结构.md", "desc": "课程→章→节→模块的增删改、重排、跨课复制" },
+    { "key": "课程", "aliases": ["course", "课程设置", "发布", "配置"], "file": "课程设置与发布.md", "desc": "建课、改信息、封面、可见性、整课复制、上架下架" },
+    { "key": "课件", "aliases": ["deck", "reach-deck", "幻灯片", "课件"], "file": "课件.md", "desc": "课件文档读写、页、讲稿、预览、发布" },
+    { "key": "测验", "aliases": ["quiz", "qz", "题目", "考试", "试卷"], "file": "测验.md", "desc": "quiz 节点的题目增删改、分值、附卷、导题、发布" },
+    { "key": "视频", "aliases": ["video", "视频"], "file": "视频.md", "desc": "视频模块上传、字幕、预览、重试" },
+    { "key": "活动", "aliases": ["gc", "活动", "小组", "复习", "sr"], "file": "活动与复习.md", "desc": "小组活动、间隔复习" },
+    { "key": "班级", "aliases": ["class", "班级", "学生"], "file": "班级.md", "desc": "建班、导学生、加退学生" },
+    { "key": "课堂", "aliases": ["classroom", "课堂", "学情", "批阅", "review"], "file": "课堂与学情.md", "desc": "课堂看板、进度、风险、批阅发布、变更" },
+    { "key": "轨迹", "aliases": ["track", "轨迹", "课表", "timetable", "计划"], "file": "轨迹与课表.md", "desc": "学习轨迹模板、排到班级、计划调整、课表时段" },
+    { "key": "语音", "aliases": ["voice", "语音", "智能体", "agent", "kb"], "file": "语音与智能体.md", "desc": "音色克隆、课程智能体、知识库" },
+    { "key": "广场", "aliases": ["market", "广场", "marketplace", "找课"], "file": "广场.md", "desc": "课程市场检索、详情、收藏关注" }
+  ]
+}
