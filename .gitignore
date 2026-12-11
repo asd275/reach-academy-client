@@ -21,3 +21,6 @@ resources/default-dsh-home/
 Thumbs.db
 desktop.ini
 .DS_Store
+.r
+# wrangler 本地缓存（含账号与部署状态，不入库）
+.wrangler/
