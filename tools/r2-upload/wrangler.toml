@@ -1,0 +1,11 @@
+name = "r2-upl"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+
+# 上传口子的口令：部署前改成你自己的随机串，或用 wrangler secret put TOKEN
+[vars]
+TOKEN = "REPLACE_WITH_RANDOM_TOKEN"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "reach-client"

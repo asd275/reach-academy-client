@@ -148,32 +148,49 @@ async function checkForUpdate({ log = () => {} } = {}) {
     return { current, hasUpdate: false, error: 'bad feed' };
   }
   const hasUpdate = cmpVer(info.version, current) > 0 && !!info.url;
+  // 多下载源：url 为主，mirrors 为备用（R2 走国内较快的跨境线路，GitHub 兜底）
+  const urls = [info.url, ...(Array.isArray(info.mirrors) ? info.mirrors : [])]
+    .filter(Boolean)
+    .filter((u, i, arr) => arr.indexOf(u) === i);
   log('[update] 当前 ' + current + '，线上 ' + info.version + ' → ' + (hasUpdate ? '有更新' : '已是最新'));
-  return { current, hasUpdate, latest: info.version, url: info.url, sha256: info.sha256 || '', size: info.size || 0, notes: info.notes || '', date: info.date || '' };
+  return { current, hasUpdate, latest: info.version, url: info.url, urls, sha256: info.sha256 || '', size: info.size || 0, notes: info.notes || '', date: info.date || '' };
 }
 
 /* ---------- 下载并安装 ---------- */
 async function downloadAndInstall(r, { log = () => {}, win = null } = {}) {
   const { app, dialog } = eapi();
   const dest = path.join(app.getPath('temp'), 'reach-setup-' + r.latest + '.exe');
+  const urls = Array.isArray(r.urls) && r.urls.length ? r.urls : [r.url];
   let lastLogAt = 0;
-  log('[update] 开始下载 ' + r.url);
-  const bytes = await downloadTo(r.url, dest, got => {
-    const now = Date.now();
-    if (now - lastLogAt > 2000) { lastLogAt = now; log('[update] 已下载 ' + Math.round(got / 1048576) + ' MB'); }
-  });
-  log('[update] 下载完成 ' + Math.round(bytes / 1048576) + ' MB → ' + dest);
-
-  if (r.sha256) {
-    const got = sha256File(dest);
-    if (got.toLowerCase() !== String(r.sha256).toLowerCase()) {
-      try { fs.unlinkSync(dest); } catch (e) {}
-      throw new Error('校验失败：期望 ' + r.sha256 + '，实际 ' + got);
+  let bytes = 0;
+  let used = '';
+  let lastErr = null;
+  for (const u of urls) {
+    log('[update] 下载源：' + u);
+    try {
+      bytes = await downloadTo(u, dest, got => {
+        const now = Date.now();
+        if (now - lastLogAt > 2000) { lastLogAt = now; log('[update] 已下载 ' + Math.round(got / 1048576) + ' MB'); }
+      });
+      log('[update] 下载完成 ' + Math.round(bytes / 1048576) + ' MB → ' + dest);
+      if (r.sha256) {
+        const got = sha256File(dest);
+        if (got.toLowerCase() !== String(r.sha256).toLowerCase()) {
+          throw new Error('校验失败：期望 ' + r.sha256 + '，实际 ' + got);
+        }
+        log('[update] SHA-256 校验通过');
+      } else {
+        log('[update] 清单未提供 sha256，跳过校验（不建议这样发布）');
+      }
+      used = u;
+      break;
+    } catch (e) {
+      lastErr = e;
+      log('[update] 这个源失败（' + (e && e.message || e) + '），换下一个');
+      try { fs.unlinkSync(dest); } catch (x) {}
     }
-    log('[update] SHA-256 校验通过');
-  } else {
-    log('[update] 清单未提供 sha256，跳过校验（不建议这样发布）');
   }
+  if (!used) throw lastErr || new Error('所有下载源都失败了');
 
   const installDir = path.dirname(process.execPath);
   if (process.env.REACH_UPDATE_NOINSTALL === '1') {
