@@ -8,7 +8,7 @@
 locales/
 resources/app/
 resources/reach/
-resources/default-dsh-home/
+# resources/default-dsh-home 是出厂 profile 模板（源码，4 个小文件），必须入库
 
 # 日志
 *.log

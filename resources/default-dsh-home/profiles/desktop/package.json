@@ -1,0 +1,21 @@
+{
+  "name": "dsh-profile-desktop",
+  "private": true,
+  "dependencies": {
+    "@orderg-x/dsh-mobile": "https://github.com/OrderG-X/dsh-mobile/releases/latest/download/dsh-mobile.tgz",
+    "dsh-context": "^0.82.0",
+    "dsh-cost-meter": "^1.9.58"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "@deepseek-ai/dsh-experimental-tool-worktree",
+        "dsh-cost-meter",
+        "dsh-context",
+        "@orderg-x/dsh-mobile"
+      ]
+    }
+  }
+}
