@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 29" width="28" height="29" role="img" aria-label="无垠学堂">
+  <!-- 无垠学堂标记：方框的左上角与右下角两段直角折线，中间断开。
+       几何取自平台页头真实 Logo（原图 28×29 px，线宽 3 px），此处按 1:1 归一化。 -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="miter" stroke-linecap="butt">
+    <path d="M12 1.5 H1.5 V14" />
+    <path d="M26 11 V27.5 H15" />
+  </g>
+</svg>

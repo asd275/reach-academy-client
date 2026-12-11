@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无垠学堂 客户端 · 给老师用的 AI 备课台</title>
+<meta name="description" content="无垠学堂定制客户端：把平台课程、章节和课件状态收进一个窗口，点几下就能发布、交给 Agent 生成。Windows 版直接下载安装。">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --ink:#1E2740;
+  --ink-2:#3A4460;
+  --muted:#727C93;
+  --line:#E6E9F0;
+  --bg:#FFFFFF;
+  --bg-soft:#F7F8FB;
+  --accent:#2B6EF6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Noto Sans SC",-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+/* ── 导航 ── */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.nav-in{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:28px;height:28px}
+.brand span{font-size:16px;font-weight:700;letter-spacing:.02em}
+.nav-links{display:flex;gap:26px;margin-left:auto;margin-right:8px}
+.nav-links a{font-size:14px;color:var(--muted)}
+.nav-links a:hover{color:var(--ink)}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--ink);color:#fff;border-radius:10px;
+  padding:10px 18px;font-size:14px;font-weight:500;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(30,39,64,.22)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{box-shadow:0 6px 18px rgba(30,39,64,.08)}
+
+/* ── Hero ── */
+.hero{padding:84px 0 64px;background:
+  radial-gradient(900px 420px at 78% 6%,#EFF4FF 0%,transparent 62%),
+  radial-gradient(700px 380px at 8% 96%,#F4F7FB 0%,transparent 60%);
+}
+.hero-in{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12.5px;color:var(--ink-2);
+  background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:6px 13px;margin-bottom:22px;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:#22C55E}
+h1{font-size:42px;line-height:1.28;letter-spacing:-.01em;font-weight:700}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{margin-top:18px;font-size:16px;color:var(--ink-2);max-width:30em}
+.hero-actions{display:flex;align-items:center;gap:14px;margin-top:30px;flex-wrap:wrap}
+.btn-lg{padding:14px 24px;font-size:15px;border-radius:12px}
+.meta{margin-top:16px;font-size:12.5px;color:var(--muted)}
+.hero-shot{position:relative}
+.hero-shot img{
+  border-radius:14px;border:1px solid var(--line);
+  box-shadow:0 26px 60px -22px rgba(30,39,64,.35);
+}
+
+/* ── 通用小节 ── */
+section{padding:76px 0}
+.alt{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec-head{max-width:640px;margin-bottom:44px}
+.kicker{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+h2{font-size:30px;line-height:1.34;letter-spacing:-.01em}
+.sub{margin-top:12px;font-size:15px;color:var(--ink-2)}
+
+/* ── 三窗口 ── */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  display:flex;flex-direction:column;
+  transition:box-shadow .2s ease,transform .2s ease;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 18px 40px -20px rgba(30,39,64,.28)}
+.card-shot{background:#F2F4F9;border-bottom:1px solid var(--line);padding:16px 16px 0}
+.card-shot img{border-radius:8px 8px 0 0;border:1px solid var(--line);border-bottom:none}
+.card-body{padding:20px 22px 24px}
+.card-body h3{font-size:17px;display:flex;align-items:center;gap:9px}
+.key{
+  font-size:11px;font-weight:500;color:var(--muted);
+  border:1px solid var(--line);border-radius:6px;padding:2px 7px;
+  background:var(--bg-soft);font-family:ui-monospace,Menlo,Consolas,monospace;
+}
+.card-body ul{margin-top:14px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.card-body li{font-size:13.5px;color:var(--ink-2);display:flex;gap:9px}
+.card-body li::before{content:"";flex:0 0 5px;height:5px;margin-top:9px;border-radius:50%;background:#C9D2E4}
+
+/* ── 差异 ── */
+.diff{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 40px;margin-top:8px}
+.item{display:flex;gap:16px;padding:22px 0;border-top:1px solid var(--line)}
+.item .no{font-size:12.5px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;padding-top:4px}
+.item h4{font-size:15.5px;margin-bottom:6px}
+.item p{font-size:13.5px;color:var(--ink-2)}
+
+/* ── 安装 ── */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 24px;position:relative}
+.step .num{
+  width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;
+  font-size:13px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+}
+.step h4{font-size:15.5px;margin-bottom:8px}
+.step p{font-size:13.5px;color:var(--ink-2)}
+.step code{
+  display:inline-block;margin-top:10px;background:var(--bg-soft);border:1px solid var(--line);
+  border-radius:6px;padding:3px 8px;font-size:12.5px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink);
+}
+.note{
+  margin-top:26px;display:flex;gap:12px;align-items:flex-start;
+  background:#FFFBF0;border:1px solid #F3E3BC;border-radius:12px;padding:16px 20px;
+}
+.note b{font-size:13.5px;white-space:nowrap}
+.note span{font-size:13px;color:#8A6D2F}
+
+/* ── 下载 ── */
+.dl{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:stretch}
+.dl-main{
+  background:var(--ink);color:#fff;border-radius:18px;padding:38px 40px;
+  display:flex;flex-direction:column;justify-content:center;gap:6px;
+  background-image:radial-gradient(500px 240px at 90% 0%,rgba(255,255,255,.12),transparent 70%);
+}
+.dl-main .tag{font-size:12.5px;opacity:.72;letter-spacing:.06em}
+.dl-main h3{font-size:24px;font-weight:700;margin-top:6px}
+.dl-main .spec{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.dl-main .spec span{
+  font-size:12.5px;padding:4px 11px;border-radius:999px;
+  background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);
+}
+.dl-main .btn{background:#fff;color:var(--ink);margin-top:26px;align-self:flex-start;padding:13px 22px}
+.dl-main .btn:hover{box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.dl-side{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px}
+.dl-side h4{font-size:15px;margin-bottom:14px}
+.dl-side dl{display:grid;grid-template-columns:auto 1fr;gap:11px 16px;font-size:13px}
+.dl-side dt{color:var(--muted)}
+.dl-side dd{color:var(--ink);word-break:break-all}
+.hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;color:var(--ink-2)}
+
+/* ── FAQ ── */
+.faq{max-width:820px}
+.qa{border-bottom:1px solid var(--line);padding:20px 0}
+.qa button{
+  width:100%;background:none;border:none;cursor:pointer;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  font-family:inherit;font-size:15.5px;color:var(--ink);font-weight:500;padding:0;
+}
+.qa .plus{flex:0 0 auto;color:var(--muted);font-size:18px;line-height:1;transition:transform .2s ease}
+.qa[open] .plus,.qa.open .plus{transform:rotate(45deg)}
+.qa-body{
+  display:none;font-size:13.8px;color:var(--ink-2);padding:14px 0 2px;max-width:44em;
+}
+.qa.open .qa-body{display:block}
+
+/* ── 页脚 ── */
+footer{border-top:1px solid var(--line);padding:48px 0 64px;background:var(--bg-soft)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.foot-l{display:flex;align-items:center;gap:10px}
+.foot-l img{width:22px;height:22px;opacity:.85}
+.foot-l span{font-size:13.5px;color:var(--ink-2)}
+.foot-r{display:flex;gap:22px;font-size:13px;color:var(--muted)}
+.foot-r a:hover{color:var(--ink)}
+.copy{margin-top:22px;font-size:12px;color:#9AA3B8}
+
+@media (max-width:900px){
+  .hero-in{grid-template-columns:1fr;gap:36px}
+  h1{font-size:33px}
+  .cards,.steps{grid-template-columns:1fr}
+  .diff,.dl{grid-template-columns:1fr}
+  .nav-links{display:none}
+  section{padding:58px 0}
+}
+</style>
+</head>
+<body>
+
+<!-- ── 导航 ── -->
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="无垠学堂">
+      <span>无垠学堂</span>
+    </div>
+    <div class="nav-links">
+      <a href="#windows">三个窗口</a>
+      <a href="#diff">和原版有什么不同</a>
+      <a href="#install">安装</a>
+      <a href="#faq">常见问题</a>
+    </div>
+    <a class="btn" href="#download">下载</a>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <div class="eyebrow"><i class="dot"></i><span>v0.1.0 · Windows x64 · 已发布</span></div>
+      <h1>把备课的活儿<br><em>收进一个窗口</em></h1>
+      <p class="lede">
+        课程、章节、课件，全在左边一列。点一下就知道这一项有几页、有没有讲稿、有没有音频，
+        要发布还是交给 Agent 去生成，也在同一个地方。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-lg" href="#download">下载 Windows 版</a>
+        <a class="btn btn-lg ghost" href="#windows">先看看是什么样</a>
+      </div>
+      <div class="meta">503 MB · 解压即用 · 不需要装 Node，也不需要自己配环境</div>
+    </div>
+    <div class="hero-shot">
+      <img src="assets/main.png" alt="无垠学堂主界面">
+    </div>
+  </div>
+</div>
+
+<!-- ── 三个窗口 ── -->
+<section id="windows">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">三个窗口</div>
+      <h2>不用记命令，也不用翻文档</h2>
+      <p class="sub">每个窗口只做一件事，快捷键直接调出来。</p>
+    </div>
+    <div class="cards">
+
+      <article class="card">
+        <div class="card-shot"><img src="assets/teacher.png" alt="我的教学台"></div>
+        <div class="card-body">
+          <h3><span>我的教学台</span><span class="key">Ctrl+Shift+T</span></h3>
+          <ul>
+            <li>左边课程，中间章节，右边这一项的详情</li>
+            <li>只看中文课程名和「已发布 / 草稿」，没有一串乱码 ID</li>
+            <li>课件直接告诉你几页、有讲稿几页、有音频几页</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-shot"><img src="assets/console.png" alt="平台控制台"></div>
+        <div class="card-body">
+          <h3><span>平台控制台</span><span class="key">Ctrl+Shift+D</span></h3>
+          <ul>
+            <li>未读消息、我的课程，两张卡一目了然</li>
+            <li>点开就进教学台，不用来回切</li>
+            <li>出错只说人话，不甩一屏报错堆栈</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-shot"><img src="assets/panel.png" alt="平台命令面板"></div>
+        <div class="card-body">
+          <h3><span>平台命令面板</span><span class="key">Ctrl+Shift+R</span></h3>
+          <ul>
+            <li>121 条平台命令，按分组排好</li>
+            <li>每条都实测跑通，不是摆设</li>
+            <li>给习惯动手的人留的后门</li>
+          </ul>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── 差异 ── -->
+<section class="alt" id="diff">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">和原版有什么不同</div>
+      <h2>不是换了个皮肤</h2>
+      <p class="sub">底座还是 DeepSeek Harness，外面这层是照老师的动线重做的。</p>
+    </div>
+    <div class="diff">
+      <div class="item"><div class="no">01</div><div><h4>课程状态说人话</h4><p>原版返回的是一堆嵌套字段，这里翻成「3 页 / 有讲稿 3 页 / 还没音频」。</p></div></div>
+      <div class="item"><div class="no">02</div><div><h4>没生成过的课件不报错</h4><p>空课件显示「这个课件还没有生成内容」，而不是弹一个字段缺失的异常。</p></div></div>
+      <div class="item"><div class="no">03</div><div><h4>发布不用碰文件</h4><p>发布要的那串 ID 由程序按当前选中项自动生成，老师不用打开任何 json。</p></div></div>
+      <div class="item"><div class="no">04</div><div><h4>交给 Agent 只要一次点击</h4><p>选了哪一项，交接内容自动带好，直接粘给 Agent 就能开工。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 安装 ── -->
+<section id="install">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">安装</div>
+      <h2>三步，两分钟</h2>
+      <p class="sub">整个目录解压，别只把 exe 拎出来——它要和旁边那一堆文件一起跑。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h4>解压</h4>
+        <p>把下载的 zip 解到任意目录，比如 <code>D:\无垠学堂</code>。等解压完再动手。</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h4>启动</h4>
+        <p>双击目录里的 <code>无垠学堂.exe</code>。第一次会慢一点，属正常。</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h4>登一次</h4>
+        <p>欢迎页填 DeepSeek API Key，弹登录页用教师账号登。之后就记住了。</p>
+      </div>
+    </div>
+    <div class="note">
+      <b>提示</b>
+      <span>程序没有做数字签名，Windows 可能弹「未知发布者」。点「更多信息 → 仍要运行」即可，这是自签客户的普遍情况。</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── 下载 ── -->
+<section class="alt" id="download">
+  <div class="wrap dl">
+    <div class="dl-main">
+      <div class="tag">WINDOWS · X64</div>
+      <h3>无垠学堂 客户端 v0.1.0</h3>
+      <div class="spec">
+        <span>503 MB</span>
+        <span>解压后 1.3 GB</span>
+        <span>Windows 10 / 11</span>
+      </div>
+      <a class="btn" href="https://github.com/asd275/reach-academy-client/releases/download/v0.1.0-win64/reach-academy-client-win64-v0.1.0.zip">下载安装包</a>
+      <div class="meta" style="color:rgba(255,255,255,.62);margin-top:12px">503 MB，点开即下。国内个别网络偏慢时，换条网络或稍后再试。</div>
+    </div>
+    <div class="dl-side">
+      <h4>文件信息</h4>
+      <dl>
+        <dt>版本</dt><dd>v0.1.0-win64</dd>
+        <dt>大小</dt><dd>528,193,057 字节</dd>
+        <dt>系统</dt><dd>Windows 10 / 11 · 64 位</dt>
+        <dt>内存</dt><dd>建议 8 GB 以上</dd>
+        <dt>SHA-256</dt><dd class="hash">1392d1995f997b4924c0520e2845bdd38d038975c519d4c99cd72667b22bc589</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ── -->
+<section id="faq">
+  <div class="wrap faq">
+    <div class="sec-head">
+      <div class="kicker">常见问题</div>
+      <h2>会卡住的几个地方</h2>
+    </div>
+
+    <div class="qa">
+      <button onclick="toggle(this)"><span>双击没反应，或者闪一下就没了</span><span class="plus">+</span></button>
+      <div class="qa-body">九成是只把 exe 拎出来了。整个目录必须一起解压，包括 <em>resources</em>、几个 .dll 和 .pak 文件，缺一个都起不来。</div>
+    </div>
+    <div class="qa">
+      <button onclick="toggle(this)"><span>界面能开，但课程是空的</span><span class="plus">+</span></button>
+      <div class="qa-body">登录态没带上，或者本地桥没起来。在主窗口重新用教师账号登一次；再看 <em>%LOCALAPPDATA%\无垠学堂\reach-host.log</em> 里有没有「插件已连接」。</div>
+    </div>
+    <div class="qa">
+      <button onclick="toggle(this)"><span>提示「这个课件还没有生成内容」</span><span class="plus">+</span></button>
+      <div class="qa-body">不是故障。这门课的课件还没让 Agent 生成过，所以没有页数可看。点「交给 Agent」生成一次，回来就有数了。</div>
+    </div>
+    <div class="qa">
+      <button onclick="toggle(this)"><span>数据存在哪？会不会上传到别处</span><span class="plus">+</span></button>
+      <div class="qa-body">登录态和配置放在本机 <em>%LOCALAPPDATA%\无垠学堂</em>。课件内容的读写都走平台自己的接口，客户端只在中间做展示和一个本地转发，不往外发。</div>
+    </div>
+    <div class="qa">
+      <button onclick="toggle(this)"><span>以后怎么更新</span><span class="plus">+</span></button>
+      <div class="qa-body">目前是手动换包：下新版压缩包，解到新目录，把旧的登录目录指过去就不必重登。自动更新还没做。</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="foot-l">
+        <img src="assets/logo.svg" alt="">
+        <span>无垠学堂 · 为老师做的备课客户端</span>
+      </div>
+      <div class="foot-r">
+        <a href="https://github.com/asd275/reach-academy-client">源码仓库</a>
+        <a href="https://github.com/asd275/reach-academy-client/releases">历史版本</a>
+        <a href="https://github.com/asd275/reach-academy-client/blob/main/docs/新电脑安装.md">安装说明</a>
+      </div>
+    </div>
+    <div class="copy">底座为 DeepSeek Harness 桌面版（MIT），二进制随包分发并保留其版权声明。本站为内部使用页面，不对外推广。</div>
+  </div>
+</footer>
+
+<script>
+function toggle(btn){
+  var qa = btn.parentElement;
+  var open = qa.classList.contains('open');
+  document.querySelectorAll('.qa.open').forEach(function(n){ n.classList.remove('open'); });
+  if(!open) qa.classList.add('open');
+}
+</script>
+</body>
+</html>
