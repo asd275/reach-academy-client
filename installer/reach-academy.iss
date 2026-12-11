@@ -9,7 +9,7 @@
 ;   - 压缩用 lzma2/normal + solid：1.3 GB、近 3 万文件，ultra64 会跑到半小时以上
 
 #define MyAppName "无垠学堂"
-#define MyAppVersion "0.1.1"
+#define MyAppVersion "0.1.2"
 #define MyAppPublisher "Raysun"
 #define MyAppExeName "无垠学堂.exe"
 #define MySrcDir "E:\插件\无垠学堂"
@@ -25,7 +25,7 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=E:\插件\_release
-OutputBaseFilename=无垠学堂-Setup-0.1.1
+OutputBaseFilename=无垠学堂-Setup-0.1.2
 SetupIconFile=E:\插件\reach-academy-client\assets\reach-icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
@@ -47,7 +47,7 @@ Name: "cn"; MessagesFile: "E:\插件\reach-academy-client\installer\ChineseSimpl
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加任务："; Flags: unchecked
 
 [Files]
-Source: "{#MySrcDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.log,*.bak*,debug.log"
+Source: "{#MySrcDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.log,*.bak*,debug.log,unins000.exe,unins000.dat"
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"

@@ -771,6 +771,10 @@ async function boot() {
       }, 15000);
     }
 
+    // 自更新：延迟检查 version.json，有新版本时提示并就地安装
+    try { require('./reach-update.cjs').startUpdateCheck({ log, win }); }
+    catch (e) { log('[update] 初始化失败: ' + (e && e.message || e)); }
+
     app.on('will-quit', () => {
       try { host.close(); } catch (e) {}
       try { if (bridgeChild && !bridgeChild.killed) bridgeChild.kill(); } catch (e) {}
