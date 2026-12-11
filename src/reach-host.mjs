@@ -303,17 +303,103 @@ function setupConsole({ win, log }) {
     log('[console] 打开面板');
   }
 
+  // ---------- P2 控制台：只读卡片 ----------
+  async function bridgeApi(p) {
+    try {
+      const r = await fetch(BRIDGE_URL + '/tool/api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: p, method: 'GET' }),
+        signal: AbortSignal.timeout(12000)
+      });
+      const j = await r.json().catch(() => null);
+      if (!j) return { ok: false, error: '桥返回非 JSON（HTTP ' + r.status + '）' };
+      if (!j.ok) return { ok: false, error: j.error || ('HTTP ' + r.status) };
+      // 桥的响应是两层：{ok:true, result:{ok, status, data}}，真实状态在内层
+      const res = j.result || j;
+      if (res.ok === false) return { ok: false, error: res.error || '桥内层失败' };
+      return { ok: true, status: res.status, data: res.data };
+    } catch (e) {
+      return { ok: false, error: String(e && e.message || e) };
+    }
+  }
+
+  let dashWin = null;
+
+  function openDashboard() {
+    if (dashWin && !dashWin.isDestroyed()) {
+      try { dashWin.show(); dashWin.focus(); refreshDash(); } catch (e) {}
+      return;
+    }
+    dashWin = new BrowserWindow({
+      width: 860,
+      height: 560,
+      show: false,
+      title: '平台控制台',
+      icon: ICON,
+      webPreferences: {
+        preload: path.join(CONSOLE_DIR, 'preload.cjs'),
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: false
+      }
+    });
+    try { dashWin.setMenuBarVisibility(false); } catch (e) {}
+    dashWin.loadFile(path.join(CONSOLE_DIR, 'dashboard.html'));
+    dashWin.webContents.on('console-message', (_e, level, message) => log('[dash:ui] ' + (message || '')));
+    dashWin.webContents.on('preload-error', (_e, p, err) => log('[dash] preload 错误 ' + ((err && err.message) || err)));
+    dashWin.webContents.on('did-finish-load', () => log('[dash] 页面已加载'));
+    dashWin.once('ready-to-show', () => { try { dashWin.show(); dashWin.focus(); } catch (e) {} });
+    dashWin.on('closed', () => { dashWin = null; });
+    log('[dash] 打开控制台');
+  }
+
+  function refreshDash() {
+    try { if (dashWin && !dashWin.isDestroyed()) dashWin.webContents.send('reach-dash:refresh'); } catch (e) {}
+  }
+
+  ipcMain.handle('reach-console:open', () => { openConsole(); return true; });
+
+  ipcMain.handle('reach-dash:unread', async () => {
+    // 平台真实路径：/api/teacher/messages/unread-count → {code:0,data:{count}}
+    const r = await bridgeApi('/api/teacher/messages/unread-count');
+    log('[dash] unread ok=' + r.ok + ' status=' + (r.status || '-') + ' data=' + JSON.stringify(r.data || {}).slice(0, 80));
+    return r;
+  });
+
+  ipcMain.handle('reach-dash:courses', async () => {
+    const r = await execCli('courses', []);
+    if (r.code !== 0) {
+      log('[dash] courses 失败 code=' + r.code + ' ' + (r.stderr || '').slice(0, 200));
+      return { ok: false, error: (r.stderr || '未知错误').trim().slice(0, 300) };
+    }
+    const courses = (r.stdout || '').split(/\r?\n/).filter(Boolean).map(line => {
+      const parts = line.split('\t').filter(Boolean);
+      return { id: parts[0] || '', grade: parts[1] || '', modules: parts[2] || '' };
+    });
+    log('[dash] courses ' + courses.length + ' 门');
+    return { ok: true, courses };
+  });
+
+  // ---------- 快捷键 ----------
   const hotkey = process.env.REACH_CONSOLE_HOTKEY || 'Control+Shift+R';
-  let registered = false;
+  const hotkeyDash = process.env.REACH_DASH_HOTKEY || 'Control+Shift+D';
+  let registered = false, registeredDash = false;
   try { registered = globalShortcut.register(hotkey, openConsole); } catch (e) { registered = false; }
+  try { registeredDash = globalShortcut.register(hotkeyDash, openDashboard); } catch (e) { registeredDash = false; }
   log(registered
     ? '[console] 快捷键已注册: ' + hotkey
-    : '[console] 快捷键注册失败（可能被其他程序占用）: ' + hotkey + '，面板将无法用快捷键呼出');
+    : '[console] 快捷键注册失败（可能被占用）: ' + hotkey);
+  log(registeredDash
+    ? '[dash] 快捷键已注册: ' + hotkeyDash
+    : '[dash] 快捷键注册失败（可能被占用）: ' + hotkeyDash);
 
-  globalThis.__REACH_CONSOLE__ = { open: openConsole, hotkey, registered };
+  globalThis.__REACH_CONSOLE__ = { open: openConsole, openDash: openDashboard, hotkey, hotkeyDash, registered, registeredDash };
 
   // 调试：REACH_CONSOLE_AUTO=1 时启动后自动打开面板（用于自动验证，不给人用）
   if (process.env.REACH_CONSOLE_AUTO === '1') setTimeout(openConsole, 2500);
+  // 调试：REACH_DASH_AUTO=1 时启动后自动打开控制台
+  if (process.env.REACH_DASH_AUTO === '1') setTimeout(openDashboard, 5000);
 
   // 调试：REACH_CONSOLE_SELFTEST=1 时自动跑一次 courses，验证「面板执行」这条路真能通
   if (process.env.REACH_CONSOLE_SELFTEST === '1') {
