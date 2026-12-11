@@ -1,0 +1,345 @@
+// reach 壳内宿主（ESM）
+// 职责：起窗口 → 确保有 reach 登录态 → 连桥 → 让 121 条平台命令有执行者
+// 由 lib/main.js 末尾的 dynamic import() 拉起；不修改 DSH 原有任何逻辑。
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+import fs from 'node:fs';
+import os from 'node:os';
+
+const require = createRequire(import.meta.url);
+const { app, BrowserWindow } = require('electron');
+const { attachReachPlugin } = require('./reach-shell-plugin.cjs');
+
+const ICON = fileURLToPath(new URL('./reach-icon.png', import.meta.url));
+const REACH_ROOT = fileURLToPath(new URL('../../reach/', import.meta.url));
+const BRIDGE_JS = path.join(REACH_ROOT, 'bridge', 'server.js');
+const BRIDGE_URL = 'http://127.0.0.1:8787';
+
+// 数据目录：优先 %LOCALAPPDATA%\无垠学堂，日志也落这里（不写死任何作者机器的路径）
+const DATA_DIR = process.env.LOCALAPPDATA
+  ? path.join(process.env.LOCALAPPDATA, '无垠学堂')
+  : path.join(os.homedir(), 'AppData', 'Local', '无垠学堂');
+const LOG = path.join(DATA_DIR, 'reach-host.log');
+
+// 统一 Electron 数据目录（必须在 app ready 前设置才生效），避免落到 %APPDATA%\@deepseek-ai\dsh-desktop
+try { app.setPath('userData', path.join(DATA_DIR, 'electron')); } catch (e) {}
+const TARGET = 'https://teacher.reachacademy.cn/teacher';
+const PARTITION = 'persist:reach-auth';
+const USER = process.env.REACH_USER || '';
+const PASS = process.env.REACH_PASS || '';
+
+let logReady = false;
+function log(s) {
+  try {
+    if (!logReady) { fs.mkdirSync(path.dirname(LOG), { recursive: true }); logReady = true; }
+    fs.appendFileSync(LOG, `[${new Date().toISOString().slice(11, 19)}] ${s}\n`, 'utf8');
+  } catch (e) {}
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function bridgeAlive() {
+  try {
+    const r = await fetch(BRIDGE_URL + '/health', { signal: AbortSignal.timeout(3000) });
+    return r.ok;
+  } catch (e) { return false; }
+}
+
+// 出厂即用：桥没起就自己拉起来（用 Electron exe 当 node 跑，零外部依赖）
+async function ensureBridge() {
+  if (await bridgeAlive()) { log('桥已在运行，直接复用'); return null; }
+  log('桥未运行，启动内置桥: ' + BRIDGE_JS);
+  let child;
+  try {
+    child = spawn(process.execPath, [BRIDGE_JS], {
+      env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }),
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true
+    });
+  } catch (e) {
+    log('桥启动失败: ' + e.message);
+    return null;
+  }
+  child.stdout.on('data', d => log('[bridge] ' + d.toString().trim()));
+  child.stderr.on('data', d => log('[bridge:err] ' + d.toString().trim()));
+  child.on('exit', c => log('[bridge] 子进程退出 code=' + c));
+  for (let i = 0; i < 24; i++) {
+    await sleep(500);
+    if (await bridgeAlive()) { log('桥已就绪（第' + (i + 1) + '次探测）'); return child; }
+  }
+  log('桥启动超时（12 秒）');
+  return child;
+}
+
+async function hasTeacherSession(sess) {
+  const list = await sess.cookies.get({ url: 'https://teacher.reachacademy.cn' });
+  return list.some(c => c.name === 'reachany_teacher_session_prod');
+}
+
+// 在登录页执行一次填充 + 提交；幂等，可反复调用
+function loginScript(user, pass) {
+  return `(() => {
+    try {
+      const roleBtn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '教师端');
+      if (roleBtn) roleBtn.click();
+
+      const setVal = (el, v) => {
+        const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value');
+        d.set.call(el, v);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+
+      const u = document.querySelector('input[name=username]');
+      const p = document.querySelector('input[name=password]');
+      const cb = document.querySelector('input[name=agreement]');
+      if (!u || !p) return 'no-form';
+
+      setVal(u, ${JSON.stringify(user)});
+      setVal(p, ${JSON.stringify(pass)});
+      if (cb && !cb.checked) cb.click();
+
+      const submit = [...document.querySelectorAll('button')].find(b => b.type === 'submit');
+      if (!submit) return 'no-submit';
+      setTimeout(() => { try { submit.click(); } catch (e) {} }, 300);
+      return 'submitted';
+    } catch (e) { return 'err:' + e.message; }
+  })()`;
+}
+
+// 首次运行：没有可用 DSH_HOME 时自建隔离目录，并从出厂模板复制 profile
+// 规则：显式 DSH_HOME > 已有的 ~/.dsh（复用用户配置） > 自建 %LOCALAPPDATA%\无垠学堂\dsh
+function seedTemplate(target, why) {
+  try {
+    const tpl = path.join(REACH_ROOT, '..', 'default-dsh-home');
+    if (fs.existsSync(path.join(target, 'profiles', 'desktop', 'cordis.patch.yml'))) {
+      log('[home] ' + why + '，profile 已存在，跳过');
+      return;
+    }
+    if (!fs.existsSync(tpl)) { log('[home] 模板缺失: ' + tpl); return; }
+    fs.mkdirSync(target, { recursive: true });
+    fs.cpSync(tpl, target, { recursive: true, force: true });
+    log('[home] ' + why + ' → ' + target);
+  } catch (e) {
+    log('[home] 模板复制失败: ' + (e && e.message || e));
+  }
+}
+
+function ensureDshHome() {
+  try {
+    const explicit = (process.env.DSH_HOME || '').trim();
+    if (explicit) { seedTemplate(explicit, 'DSH_HOME 已指定'); return; }
+    const userDsh = path.join(os.homedir(), '.dsh');
+    if (fs.existsSync(path.join(userDsh, 'profiles'))) {
+      log('[home] 检测到已有 ~/.dsh，复用用户配置');
+      return;
+    }
+    const localDsh = path.join(DATA_DIR, 'dsh');
+    process.env.DSH_HOME = localDsh;
+    seedTemplate(localDsh, '首次运行，建立隔离 DSH_HOME');
+  } catch (e) {
+    log('[home] 初始化失败: ' + (e && e.message || e));
+  }
+}
+
+// 出厂自注册：把 mcp-reach 写进 DSH profile
+// - 没有条目：追加
+// - 有条目但 command/args 不是本 exe + 内置 mcp：整块替换（用户机器上常留有旧路径）
+// - 已指向本程序：保留不动
+function ensureMcpConfig() {
+  try {
+    const home = (process.env.DSH_HOME && process.env.DSH_HOME.trim()) || path.join(os.homedir(), '.dsh');
+    const file = path.join(home, 'profiles', 'desktop', 'cordis.patch.yml');
+    if (!fs.existsSync(file)) { log('[mcp] profile 不存在，跳过: ' + file); return; }
+    const text = fs.readFileSync(file, 'utf8');
+    const q = s => "'" + String(s).replace(/'/g, "''") + "'";
+    const mcpJs = path.join(REACH_ROOT, 'mcp', 'server.js');
+    const block =
+      '- insert:\n' +
+      '    - id: mcp-reach\n' +
+      "      name: '@deepseek-ai/dsh-mcp-client'\n" +
+      '      config:\n' +
+      '        serverName: reach\n' +
+      '        transport: stdio\n' +
+      '        command: ' + q(process.execPath) + '\n' +
+      '        env:\n' +
+      "          ELECTRON_RUN_AS_NODE: '1'\n" +
+      (process.env.REACH_ORG ? "          REACH_ORG: '" + process.env.REACH_ORG + "'\n" : '') +
+      '        args:\n' +
+      '          - ' + q(mcpJs) + '\n' +
+      '        toolCallTimeoutMs: 240000';
+
+    if (!text.includes('id: mcp-reach')) {
+      fs.appendFileSync(file, '\n' + block + '\n', 'utf8');
+      log('[mcp] 已写入 mcp-reach → ' + file);
+      return;
+    }
+
+    // 已存在：定位整块（从 `- insert:` 起，到下一个顶层 `- ` 或文件尾）
+    const lines = text.split('\n');
+    let start = -1, end = lines.length;
+    for (let i = 0; i + 1 < lines.length; i++) {
+      if (lines[i].trim() === '- insert:' && /id:\s*mcp-reach/.test(lines[i + 1])) { start = i; break; }
+    }
+    if (start === -1) { log('[mcp] 检测到 mcp-reach 但无法定位块，跳过'); return; }
+    for (let j = start + 1; j < lines.length; j++) {
+      if (/^- \S/.test(lines[j])) { end = j; break; }
+    }
+    const norm = s => String(s).replace(/\\/g, '/');
+    const current = norm(lines.slice(start, end).join('\n'));
+    if (current.includes(norm(process.execPath)) && current.includes(norm(mcpJs))) {
+      log('[mcp] mcp-reach 已指向本程序，保留');
+      return;
+    }
+    const next = lines.slice(0, start).concat(block.split('\n')).concat(lines.slice(end));
+    fs.writeFileSync(file, next.join('\n'), 'utf8');
+    log('[mcp] mcp-reach 已更新为当前路径 → ' + file);
+  } catch (e) {
+    log('[mcp] 写入失败: ' + (e && e.message || e));
+  }
+}
+
+async function boot() {
+  try {
+    log('reach-host 被加载, app.isReady=' + app.isReady());
+    log('REACH_ROOT=' + REACH_ROOT + ' 存在=' + fs.existsSync(BRIDGE_JS));
+    ensureDshHome();
+    ensureMcpConfig();
+    const bridgeChild = await ensureBridge();
+    if (!app.isReady()) await app.whenReady();
+
+    const hasCreds = !!(USER && PASS);
+    log('凭证来源: ' + (hasCreds ? 'env(REACH_USER/REACH_PASS)' : '无，将等待人工登录'));
+
+    const win = new BrowserWindow({
+      width: 1100,
+      height: 820,
+      show: !hasCreds,          // 有凭证先隐藏，登录完成再决定；无凭证直接给用户看
+      icon: ICON,
+      webPreferences: {
+        partition: PARTITION,
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: false
+      }
+    });
+
+    const sess = win.webContents.session;
+    await win.loadURL(TARGET).catch(e => log('load-err ' + e.message));
+    await sleep(4000);
+
+    let logged = await hasTeacherSession(sess);
+    log('初始登录态: ' + (logged ? '已登录' : '未登录') + ' url=' + win.webContents.getURL());
+
+    if (!logged) {
+      if (!hasCreds) {
+        log('等待人工登录…（窗口已显示）');
+        win.show();
+      } else {
+        log('开始自动登录');
+        for (let i = 0; i < 8 && !logged; i++) {
+          const r = await win.webContents.executeJavaScript(loginScript(USER, PASS)).catch(e => 'exec-err:' + e.message);
+          log('  第' + (i + 1) + '次填充: ' + r);
+          await sleep(2500);
+          logged = await hasTeacherSession(sess);
+          if (logged) break;
+          // 若被弹回登录页，重新加载一次再试
+          const url = win.webContents.getURL();
+          if (!url.includes('/teacher')) await win.loadURL(TARGET).catch(() => {});
+          await sleep(1500);
+        }
+      }
+    }
+
+    logged = logged || await hasTeacherSession(sess);
+    if (!logged) {
+      log('登录未完成，仍连桥（桥会连上，但 api 会返回未登录）');
+    }
+    log('最终登录态: ' + (logged ? '已登录' : '未登录'));
+
+    // 确保停在教师台
+    const url = win.webContents.getURL();
+    if (!url.includes('teacher.reachacademy.cn/teacher')) {
+      await win.loadURL(TARGET).catch(() => {});
+      await sleep(3000);
+    }
+    log('宿主 url=' + win.webContents.getURL());
+
+    // 2.2 品牌：把 DSH 主窗口标题改成自己的（不碰 main.js，只从外部抢）
+    const APP_NAME = '无垠学堂';
+    const retitle = () => {
+      const others = BrowserWindow.getAllWindows().filter(w => w !== win && !w.isDestroyed());
+      for (const w of others) {
+        try {
+          if (w.getTitle() !== APP_NAME) w.setTitle(APP_NAME);
+          try { w.setIcon(ICON); } catch (x) {}
+          // 拦掉页面 <title> 回写，否则会被 DSH 自己的 title 覆盖
+          if (!w.__reachRetitled) {
+            w.__reachRetitled = true;
+            w.on('page-title-updated', (e) => { e.preventDefault(); try { w.setTitle(APP_NAME); } catch (x) {} });
+          }
+        } catch (e) {}
+      }
+      return others.length;
+    };
+    log('可改名窗口数: ' + retitle());
+    const titleTimer = setInterval(retitle, 2000);
+    setTimeout(() => clearInterval(titleTimer), 90000);
+
+    let reauthing = false;
+    const onAuthLost = async () => {
+      if (reauthing) return;
+      reauthing = true;
+      log('[auth] 检测到登录失效，开始重登');
+      try { win.show(); } catch (e) {}
+      await win.loadURL(TARGET).catch(() => {});
+      await sleep(2500);
+      if (hasCreds) {
+        for (let i = 0; i < 6; i++) {
+          const r = await win.webContents.executeJavaScript(loginScript(USER, PASS)).catch(e => 'exec-err:' + e.message);
+          log('  重登第' + (i + 1) + '次: ' + r);
+          await sleep(2500);
+          if (await hasTeacherSession(win.webContents.session)) break;
+          if (!win.webContents.getURL().includes('/teacher')) await win.loadURL(TARGET).catch(() => {});
+          await sleep(1200);
+        }
+      }
+      const ok = await hasTeacherSession(win.webContents.session);
+      log('[auth] 重登结果: ' + (ok ? '成功' : '失败，需人工接管'));
+      if (ok) { await win.loadURL(TARGET).catch(() => {}); try { win.hide(); } catch (e) {} }
+      reauthing = false;
+    };
+
+    const host = attachReachPlugin({ win, log, onAuthLost });
+    host.connect();
+    log('plugin attached, show=' + win.isVisible());
+
+    // 调试用：模拟登录过期，验证 3.7 的失效检测链路
+    if (process.env.REACH_DEBUG_EXPIRE === '1') {
+      setTimeout(async () => {
+        try {
+          log('[debug] 清除 teacher cookie 模拟过期');
+          const c = await win.webContents.session.cookies.get({ url: 'https://teacher.reachacademy.cn' });
+          for (const x of c) await win.webContents.session.cookies.remove('https://teacher.reachacademy.cn', x.name).catch(() => {});
+          log('[debug] 剩余 cookie: ' + (await win.webContents.session.cookies.get({ url: 'https://teacher.reachacademy.cn' })).map(x => x.name).join(',') || '(空)');
+          const r = await host.api({ path: '/api/teacher/messages/unread-count', method: 'GET' });
+          log('[debug] 调试 api 返回 status=' + r.status);
+        } catch (e) {
+          log('[debug] 异常: ' + (e && e.message || e));
+        }
+      }, 15000);
+    }
+
+    app.on('will-quit', () => {
+      try { host.close(); } catch (e) {}
+      try { if (bridgeChild && !bridgeChild.killed) bridgeChild.kill(); } catch (e) {}
+      log('宿主退出，桥已带走');
+    });
+    globalThis.__REACH_HOST__ = { win, host };
+  } catch (e) {
+    log('boot 失败: ' + (e && e.stack || e));
+  }
+}
+
+boot();

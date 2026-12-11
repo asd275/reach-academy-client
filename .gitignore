@@ -1,0 +1,23 @@
+# 成品与运行时（体积大，不入库）
+无垠学堂.exe
+*.exe
+*.dll
+*.pak
+*.dat
+*.bin
+locales/
+resources/app/
+resources/reach/
+resources/default-dsh-home/
+
+# 日志
+*.log
+
+# 本地环境
+.env
+*.local
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
