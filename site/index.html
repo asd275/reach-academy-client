@@ -224,7 +224,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;background:var(--bg-
         <a class="btn btn-lg" href="#download">下载 Windows 版</a>
         <a class="btn btn-lg ghost" href="#windows">先看看是什么样</a>
       </div>
-      <div class="meta">503 MB · 解压即用 · 不需要装 Node，也不需要自己配环境</div>
+      <div class="meta">335 MB 安装包 · 双击装完就能用 · 不需要 Node，也不用自己配环境</div>
     </div>
     <div class="hero-shot">
       <img src="assets/main.png" alt="无垠学堂主界面">
@@ -305,18 +305,18 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;background:var(--bg-
     <div class="sec-head">
       <div class="kicker">安装</div>
       <h2>三步，两分钟</h2>
-      <p class="sub">整个目录解压，别只把 exe 拎出来——它要和旁边那一堆文件一起跑。</p>
+      <p class="sub">双击安装包，选个目录，点几下就完事。装完桌面和开始菜单都有图标，卸载在「添加或删除程序」里。</p>
     </div>
     <div class="steps">
       <div class="step">
         <div class="num">1</div>
-        <h4>解压</h4>
-        <p>把下载的 zip 解到任意目录，比如 <code>D:\无垠学堂</code>。等解压完再动手。</p>
+        <h4>安装</h4>
+        <p>双击下载的安装包，跟着点「下一步」。目录默认在 <code>%LOCALAPPDATA%\Programs\无垠学堂</code>，不改也行。</p>
       </div>
       <div class="step">
         <div class="num">2</div>
-        <h4>启动</h4>
-        <p>双击目录里的 <code>无垠学堂.exe</code>。第一次会慢一点，属正常。</p>
+        <h4>打开</h4>
+        <p>桌面或开始菜单里点「无垠学堂」。第一次启动会慢一点，属正常。</p>
       </div>
       <div class="step">
         <div class="num">3</div>
@@ -326,7 +326,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;background:var(--bg-
     </div>
     <div class="note">
       <b>提示</b>
-      <span>程序没有做数字签名，Windows 可能弹「未知发布者」。点「更多信息 → 仍要运行」即可，这是自签客户的普遍情况。</span>
+      <span>安装包没有做数字签名，Windows 会弹「未知发布者」。点「更多信息 → 仍要运行」继续，之后正常安装。</span>
     </div>
   </div>
 </section>
@@ -338,21 +338,23 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;background:var(--bg-
       <div class="tag">WINDOWS · X64</div>
       <h3>无垠学堂 客户端 v0.1.1</h3>
       <div class="spec">
-        <span>503 MB</span>
-        <span>解压后 1.3 GB</span>
-        <span>Windows 10 / 11</span>
+        <span>335 MB</span>
+        <span>安装后 1.3 GB</span>
+        <span>Windows 10 / 11 · 64 位</span>
       </div>
-      <a class="btn" href="https://github.com/asd275/reach-academy-client/releases/download/v0.1.1-win64/reach-academy-client-win64-v0.1.1.zip">下载安装包</a>
-      <div class="meta" style="color:rgba(255,255,255,.62);margin-top:12px">503 MB，点开即下。国内个别网络偏慢时，换条网络或稍后再试。</div>
+      <a class="btn" href="https://github.com/asd275/reach-academy-client/releases/download/v0.1.1-win64/reach-academy-client-setup-0.1.1.exe">下载安装版（推荐）</a>
+      <div class="meta" style="color:rgba(255,255,255,.62);margin-top:10px">
+        不想装、只想解压就用免安装版：<a href="https://github.com/asd275/reach-academy-client/releases/download/v0.1.1-win64/reach-academy-client-win64-v0.1.1.zip" style="color:#fff;text-decoration:underline">zip 包 503 MB</a>
+      </div>
     </div>
     <div class="dl-side">
       <h4>文件信息</h4>
       <dl>
-        <dt>版本</dt><dd>v0.1.1-win64</dd>
-        <dt>大小</dt><dd>528,197,889 字节</dd>
+        <dt>版本</dt><dd>v0.1.1</dd>
+        <dt>大小</dt><dd>350,974,173 字节（334.7 MB）</dd>
         <dt>系统</dt><dd>Windows 10 / 11 · 64 位</dt>
-        <dt>内存</dt><dd>建议 8 GB 以上</dd>
-        <dt>SHA-256</dt><dd class="hash">f081ce90806cde199aa2e53cab580d654419836ac82cb4fb5bfa6e8b61035c74</dd>
+        <dt>安装后</dt><dd>1,338.6 MB · 29,645 个文件</dd>
+        <dt>SHA-256</dt><dd class="hash">5caa1dad7be47ba9d9ac2b028bd08fbc581077b3146a92870e09b7a84447a8b6</dd>
       </dl>
     </div>
   </div>
@@ -367,8 +369,8 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;background:var(--bg-
     </div>
 
     <div class="qa">
-      <button onclick="toggle(this)"><span>双击没反应，或者闪一下就没了</span><span class="plus">+</span></button>
-      <div class="qa-body">九成是只把 exe 拎出来了。整个目录必须一起解压，包括 <em>resources</em>、几个 .dll 和 .pak 文件，缺一个都起不来。</div>
+      <button onclick="toggle(this)"><span>安装时跳「Windows 已保护你的电脑」</span><span class="plus">+</span></button>
+      <div class="qa-body">发布者未做数字签名，属正常。点「更多信息」→「仍要运行」，然后正常往下装。装完不会再有这个提示。</div>
     </div>
     <div class="qa">
       <button onclick="toggle(this)"><span>界面能开，但课程是空的</span><span class="plus">+</span></button>
