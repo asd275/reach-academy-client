@@ -112,7 +112,19 @@ function loginScript(user, pass) {
 }
 
 // 首次运行：没有可用 DSH_HOME 时自建隔离目录，并从出厂模板复制 profile
-// 规则：显式 DSH_HOME > 已有的 ~/.dsh（复用用户配置） > 自建 %LOCALAPPDATA%\无垠学堂\dsh
+// 隔离策略（2026-12-11 修正）：无垠学堂与官方 DeepSeek Harness 是两个应用，配置目录必须分开。
+//   - 显式 DSH_HOME（不指向官方 ~/.dsh） > %LOCALAPPDATA%\无垠学堂\dsh
+//   - 绝不复用 ~/.dsh。0.1.2 及更早复用过，结果把 mcp-reach 写进官方 profile，
+//     用户打开桌面上的 DeepSeek 就发现被改了。这条是硬规则，不留开关。
+const OFFICIAL_DSH_HOME = path.join(os.homedir(), '.dsh');
+
+function resolveDshHome() {
+  const explicit = (process.env.DSH_HOME || '').trim();
+  if (explicit && path.resolve(explicit) !== path.resolve(OFFICIAL_DSH_HOME)) return explicit;
+  if (explicit) log('[home] 拒绝把官方 ~/.dsh 当数据目录，改用隔离目录');
+  return path.join(DATA_DIR, 'dsh');
+}
+
 function seedTemplate(target, why) {
   try {
     const tpl = path.join(REACH_ROOT, '..', 'default-dsh-home');
@@ -120,7 +132,7 @@ function seedTemplate(target, why) {
       log('[home] ' + why + '，profile 已存在，跳过');
       return;
     }
-    if (!fs.existsSync(tpl)) { log('[home] 模板缺失: ' + tpl); return; }
+    if (!fs.existsSync(tpl)) { log('[home] 模板缺失: ' + tpl + '（交给 DSH 自行初始化）'); return; }
     fs.mkdirSync(target, { recursive: true });
     fs.cpSync(tpl, target, { recursive: true, force: true });
     log('[home] ' + why + ' → ' + target);
@@ -131,18 +143,47 @@ function seedTemplate(target, why) {
 
 function ensureDshHome() {
   try {
-    const explicit = (process.env.DSH_HOME || '').trim();
-    if (explicit) { seedTemplate(explicit, 'DSH_HOME 已指定'); return; }
-    const userDsh = path.join(os.homedir(), '.dsh');
-    if (fs.existsSync(path.join(userDsh, 'profiles'))) {
-      log('[home] 检测到已有 ~/.dsh，复用用户配置');
-      return;
-    }
-    const localDsh = path.join(DATA_DIR, 'dsh');
-    process.env.DSH_HOME = localDsh;
-    seedTemplate(localDsh, '首次运行，建立隔离 DSH_HOME');
+    const home = resolveDshHome();
+    process.env.DSH_HOME = home;
+    seedTemplate(home, '隔离 DSH_HOME');
+    healOfficialProfile();
   } catch (e) {
     log('[home] 初始化失败: ' + (e && e.message || e));
+  }
+}
+
+// 迁移修复：0.1.2 及更早版本把 mcp-reach 写进了官方 ~/.dsh，用户桌面上的 DeepSeek 因此被改。
+// 新版启动时把官方 profile 里指向本客户端的残留块摘掉，原文件先存 .bak，用户自己的配置一行不动。
+function healOfficialProfile() {
+  try {
+    const profiles = path.join(OFFICIAL_DSH_HOME, 'profiles');
+    if (!fs.existsSync(profiles)) return;
+    for (const name of fs.readdirSync(profiles)) {
+      const file = path.join(profiles, name, 'cordis.patch.yml');
+      if (!fs.existsSync(file)) continue;
+      let text = fs.readFileSync(file, 'utf8');
+      if (!text.includes('id: mcp-reach')) continue;
+      const lines = text.split('\n');
+      let touched = false;
+      for (let i = 0; i + 1 < lines.length; i++) {
+        if (lines[i].trim() !== '- insert:' || !/id:\s*mcp-reach/.test(lines[i + 1])) continue;
+        let end = lines.length;
+        for (let j = i + 1; j < lines.length; j++) { if (/^- \S/.test(lines[j])) { end = j; break; } }
+        const body = lines.slice(i, end).join('\n');
+        // 只摘指向本客户端的块，别动用户自己配的 reach MCP
+        if (!/无垠学堂|reach[\\/]mcp[\\/]server\.js/.test(body)) continue;
+        const stamp = new Date().toISOString().replace(/[:T]/g, '').slice(0, 15);
+        fs.writeFileSync(file + '.bak-heal-reach-' + stamp, text, 'utf8');
+        lines.splice(i, end - i);
+        fs.writeFileSync(file, lines.join('\n'), 'utf8');
+        touched = true;
+        log('[migrate] 已从官方 profile 摘除遗留注入: ' + file);
+        break;
+      }
+      if (!touched) log('[migrate] ' + file + ' 里的 mcp-reach 不是本客户端写的，保持不动');
+    }
+  } catch (e) {
+    log('[migrate] 清理失败: ' + (e && e.message || e));
   }
 }
 
@@ -152,7 +193,11 @@ function ensureDshHome() {
 // - 已指向本程序：保留不动
 function ensureMcpConfig() {
   try {
-    const home = (process.env.DSH_HOME && process.env.DSH_HOME.trim()) || path.join(os.homedir(), '.dsh');
+    const home = resolveDshHome();
+    if (path.resolve(home) === path.resolve(OFFICIAL_DSH_HOME)) {
+      log('[mcp] 拒绝写官方 ~/.dsh，跳过注入');
+      return;
+    }
     const file = path.join(home, 'profiles', 'desktop', 'cordis.patch.yml');
     if (!fs.existsSync(file)) { log('[mcp] profile 不存在，跳过: ' + file); return; }
     const text = fs.readFileSync(file, 'utf8');

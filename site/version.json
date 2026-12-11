@@ -1,8 +1,8 @@
 {
-  "version": "0.1.2",
-  "url": "https://github.com/asd275/reach-academy-client/releases/download/v0.1.2-win64/reach-academy-client-setup-0.1.2.exe",
-  "size": 350985496,
-  "sha256": "3fba342bd3a4601f4eccf6343911b73f58302e3e718fd2715cbccb721a6de600",
-  "notes": "加上自动更新：启动后检查新版本，一键下载安装。壳插件维持 20 条指令全量可用。",
+  "version": "0.1.3",
+  "url": "https://github.com/asd275/reach-academy-client/releases/download/v0.1.3-win64/reach-academy-client-setup-0.1.3.exe",
+  "size": 351003936,
+  "sha256": "5b4799be8acd36f83796e3434d1d022a4248f6e53da8cee81afe57eef239fc4c",
+  "notes": "与官方 DeepSeek Harness 彻底隔离：客户端只用自己的数据目录，绝不改 ~/.dsh。",
   "date": "2026-12-11"
 }

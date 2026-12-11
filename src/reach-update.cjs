@@ -30,7 +30,7 @@ const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 
 /** 当前版本：与 installer/reach-academy.iss 的 MyAppVersion 必须一致 */
-const APP_VERSION = '0.1.2'; // 每次发新版必须同步改这里，否则装完会自认旧版、反复提示更新
+const APP_VERSION = '0.1.3'; // 每次发新版必须同步改这里，否则装完会自认旧版、反复提示更新
 const DEFAULT_FEED = 'https://reach-academy.pages.dev/version.json';
 
 function eapi() {
@@ -54,19 +54,35 @@ function cmpVer(a, b) {
 }
 
 /* ---------- 基于 Electron net 的请求：走系统代理，不另配 ---------- */
-async function netGet(url) {
+async function netGet(url, connectTimeoutMs = 12000) {
   const { net } = eapi();
   return new Promise((resolve, reject) => {
-    let req;
+    let req, settled = false;
+    let timer = null;
+    const fail = e => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      reject(e);
+    };
+    timer = setTimeout(() => {
+      try { if (req) req.abort(); } catch (e) {}
+      fail(new Error('连接超时 ' + Math.round(connectTimeoutMs / 1000) + 's'));
+    }, connectTimeoutMs);
     try { req = net.request({ url, redirect: 'follow', cache: 'no-store' }); }
-    catch (e) { return reject(e); }
-    req.on('response', res => resolve(res));
-    req.on('error', reject);
+    catch (e) { if (timer) clearTimeout(timer); return reject(e); }
+    req.on('response', res => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      resolve(res);
+    });
+    req.on('error', fail);
     req.end();
   });
 }
 
-async function getText(url, timeoutMs = 15000) {
+async function getTextOnce(url, timeoutMs) {
   const res = await netGet(url);
   if (res.statusCode >= 400) throw new Error('HTTP ' + res.statusCode);
   const chunks = [];
@@ -76,6 +92,19 @@ async function getText(url, timeoutMs = 15000) {
     res.on('end', () => { clearTimeout(timer); resolve(Buffer.concat(chunks).toString('utf8')); });
     res.on('error', e => { clearTimeout(timer); reject(e); });
   });
+}
+
+// 版本清单只有 200 字节，在国内直连 Pages 偶尔会 ERR_TIMED_OUT，失败重试两次
+async function getText(url, timeoutMs = 15000, tries = 3) {
+  let last = null;
+  for (let i = 1; i <= tries; i++) {
+    try { return await getTextOnce(url, timeoutMs); }
+    catch (e) {
+      last = e;
+      if (i < tries) await new Promise(r => setTimeout(r, 1500 * i));
+    }
+  }
+  throw last;
 }
 
 async function downloadTo(url, dest, onProgress) {
