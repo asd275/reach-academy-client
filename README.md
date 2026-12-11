@@ -39,6 +39,7 @@
 3. 在 `resources/app/lib/main.js` 末尾追加一行动态 `import('./reach-host.mjs')`
 4. 把本仓库 `src/reach/`（`bridge/`、`mcp/`、`tools/`）整体拷到 `resources/reach/`，再把 `docs/命令行手册.md` 复制成 `resources/reach/tools/commands.md`（MCP 调 `reach_cli` 时要读它）
 5. 改标题与 i18n 文案为「无垠学堂」
+6. **运行 `scripts/patch-app.ps1 -AppDir <resources/app 绝对路径>`**（幂等，必做）。它做两件不可省的事：把 `package.json` 的 `name` 从官方的 `@deepseek-ai/dsh-desktop` 改成 `wuyan-academy`（否则 Electron 用同一个默认 userData，和正在跑的官方 DeepSeek Harness 抢 lockfile，第二个实例静默 `app.quit()`，表现为双击没反应、退出码 0、无日志）；把 `userData` / `DSH_HOME` 固定到 `%LOCALAPPDATA%\无垠学堂\` 的代码插到 `main.js` **单实例锁之前**（`reach-host.mjs` 是在文件末尾动态 import 的，它里面的 `setPath` 执行时锁早已判完，等于没生效）
 
 细节与踩坑记录见 `docs/定制客户端计划.md`。
 
