@@ -12,7 +12,7 @@
  *   node deck.js replace <courseId> <courseNodeId> "旧文字" "新文字" [--dry] [--page=N]
  *   node deck.js json    <courseId> <courseNodeId>              // 打印 materialization（rev / digest）
  *
- * 依赖：本机桥 http://127.0.0.1:8787 + Chrome 里的「无垠学堂 · AI 桥」扩展（0.3.1+）
+ * 依赖：本机桥 http://127.0.0.1:8787 + 客户端壳内的 reach-shell-plugin（不再需要 Chrome 扩展）
  */
 
 const fs = require('fs');
