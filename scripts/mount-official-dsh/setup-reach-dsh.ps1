@@ -7,7 +7,7 @@
 #   .\setup-reach-dsh.ps1            正常执行
 #   .\setup-reach-dsh.ps1 -DryRun    只说会做什么，不改任何文件
 #   .\setup-reach-dsh.ps1 -NoStart   不自动起桥
-#   .\setup-reach-dsh.ps1 -RepoRoot <路径>   仓库不在默认位置时显式指定
+#   .\setup-reach-dsh.ps1 -RepoRootOverride <路径>   仓库不在默认位置时显式指定
 
 param(
     [switch]$DryRun,
@@ -18,14 +18,18 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # ---------- 路径常量 ----------
-$RepoRoot  = if ($RepoRootOverride) { $RepoRootOverride } else { Split-Path -Parent $PSScriptRoot }
-if (-not (Test-Path (Join-Path $RepoRoot 'mcp\server.js'))) {
-    Write-Host "定位不到 reach-ai-bridge（当前推导: $RepoRoot）" -ForegroundColor Red
-    Write-Host "请显式指定：.\setup-reach-dsh.ps1 -RepoRoot <reach-ai-bridge 的绝对路径>" -ForegroundColor Gray
+# 脚本位于 <仓库根>/scripts/mount-official-dsh/，默认按上两级定位仓库根
+$RepoRoot  = if ($RepoRootOverride) { $RepoRootOverride } else { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
+$ReachSrc  = Join-Path $RepoRoot 'src\reach'
+if (-not (Test-Path (Join-Path $ReachSrc 'mcp\server.js'))) {
+    Write-Host "定位不到 src\reach（当前推导: $ReachSrc）" -ForegroundColor Red
+    Write-Host "请显式指定：.\setup-reach-dsh.ps1 -RepoRootOverride <reach-academy-client 的绝对路径>" -ForegroundColor Gray
     exit 1
 }
-$McpServer  = Join-Path $RepoRoot 'mcp\server.js'
-$BridgeJs   = Join-Path $RepoRoot 'bridge\server.js'
+$McpServer  = Join-Path $ReachSrc 'mcp\server.js'
+$BridgeJs   = Join-Path $ReachSrc 'bridge\server.js'
+$PlatformJs = Join-Path $ReachSrc 'tools\platform-client.js'
+$CommandsMd = Join-Path $ReachSrc 'tools\commands.md'
 $DshHome    = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.dsh' }
 $PatchFile  = Join-Path $DshHome 'profiles\desktop\cordis.patch.yml'
 
@@ -91,8 +95,24 @@ Ok "安装目录: $App"
 
 # ---------- 3 检查业务文件 ----------
 Step 3 '检查 reach 业务文件'
-foreach ($f in @($McpServer, $BridgeJs)) {
+foreach ($f in @($McpServer, $BridgeJs, $PlatformJs)) {
     if (Test-Path $f) { Ok (Split-Path -Leaf $f) } else { Bad "缺失: $f"; exit 1 }
+}
+# commands.md 不随仓库保存，reach_cli 调用时才读；缺了就从 docs 手册复制一份
+if (Test-Path $CommandsMd) {
+    Ok 'commands.md 已在位'
+} else {
+    $man = Join-Path $RepoRoot 'docs\命令行手册.md'
+    if (Test-Path $man) {
+        if ($DryRun) {
+            Warn "将复制 docs\命令行手册.md -> tools\commands.md"
+        } else {
+            Copy-Item -LiteralPath $man -Destination $CommandsMd -Force
+            Ok '已从 docs 手册补齐 commands.md'
+        }
+    } else {
+        Warn '没有 commands.md，reach_cli 将读不到参数手册'
+    }
 }
 
 # ---------- 4 起桥 ----------
@@ -194,6 +214,6 @@ setTimeout(() => { if (!done) { console.log('TIMEOUT'); p.kill(); process.exit(1
 Step 7 '下一步'
 Write-Host '    1. 完全退出 DeepSeek Harness（托盘也要退），再重新打开' -ForegroundColor Gray
 Write-Host '    2. 设置 -> 插件，应能看到 reach' -ForegroundColor Gray
-Write-Host '    3. 打开浏览器并让 extension 连上桥，/health 的 connected 才会变 true' -ForegroundColor Gray
+Write-Host '    3. 启动客户端（双击 无垠学堂.exe），壳内插件自动连上桥后 /health 的 connected 才变 true' -ForegroundColor Gray
 Write-Host ''
 Write-Host '完成。' -ForegroundColor Green
