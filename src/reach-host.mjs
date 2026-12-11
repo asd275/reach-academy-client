@@ -207,7 +207,7 @@ function ensureMcpConfig() {
 // 把「下命令」变成「填表单」：命令清单来自 reach-console/commands.json，
 // 执行仍走平台 CLI（platform-client.js），与 Agent 用同一份实现，行为完全一致。
 function setupConsole({ win, log }) {
-  const { ipcMain, globalShortcut, dialog } = require('electron');
+  const { ipcMain, globalShortcut, dialog, clipboard } = require('electron');
   let consoleWin = null;
 
   function execCli(cmd, args) {
@@ -283,7 +283,8 @@ function setupConsole({ win, log }) {
       }
     });
     try { consoleWin.setMenuBarVisibility(false); } catch (e) {}
-    consoleWin.loadFile(path.join(CONSOLE_DIR, 'index.html'));
+    const demoCmd = process.env.REACH_CONSOLE_DEMO;
+    consoleWin.loadFile(path.join(CONSOLE_DIR, 'index.html'), demoCmd ? { query: { demo: demoCmd } } : undefined);
 
     // 面板的前端错误不能静默：全部写进 reach-host.log，否则出问题只能猜
     consoleWin.webContents.on('console-message', (_e, level, message) => {
@@ -332,8 +333,8 @@ function setupConsole({ win, log }) {
       return;
     }
     dashWin = new BrowserWindow({
-      width: 860,
-      height: 560,
+      width: 900,
+      height: 720,
       show: false,
       title: '平台控制台',
       icon: ICON,
@@ -354,11 +355,60 @@ function setupConsole({ win, log }) {
     log('[dash] 打开控制台');
   }
 
+  // ---------- P5 我的教学台 ----------
+  let teacherWin = null;
+
+  function openTeacher() {
+    if (teacherWin && !teacherWin.isDestroyed()) {
+      try { teacherWin.show(); teacherWin.focus(); } catch (e) {}
+      return;
+    }
+    teacherWin = new BrowserWindow({
+      width: 1180,
+      height: 780,
+      minWidth: 940,
+      show: false,
+      title: '我的教学台',
+      icon: ICON,
+      webPreferences: {
+        preload: path.join(CONSOLE_DIR, 'preload.cjs'),
+        contextIsolation: true,
+        sandbox: false
+      }
+    });
+    try { teacherWin.setMenuBarVisibility(false); } catch (e) {}
+    teacherWin.loadFile(path.join(CONSOLE_DIR, 'teacher.html'),
+      process.env.REACH_TEACHER_DEMO ? { search: 'demo=' + encodeURIComponent(process.env.REACH_TEACHER_DEMO) } : undefined);
+    teacherWin.webContents.on('console-message', (_e, level, message) => log('[teacher:ui] ' + (message || '')));
+    teacherWin.webContents.on('preload-error', (_e, p, err) => log('[teacher] preload 错误 ' + ((err && err.message) || err)));
+    teacherWin.webContents.on('did-finish-load', () => log('[teacher] 页面已加载'));
+    teacherWin.once('ready-to-show', () => { try { teacherWin.show(); teacherWin.focus(); } catch (e) {} });
+    teacherWin.on('closed', () => { teacherWin = null; });
+    log('[teacher] 打开教学台');
+  }
+
   function refreshDash() {
     try { if (dashWin && !dashWin.isDestroyed()) dashWin.webContents.send('reach-dash:refresh'); } catch (e) {}
   }
 
   ipcMain.handle('reach-console:open', () => { openConsole(); return true; });
+  ipcMain.handle('reach-teacher:open', () => { openTeacher(); return true; });
+
+  // P4 交接：提示词进剪贴板 + 主窗口置前，用户在聊天框 Ctrl+V 即可
+  ipcMain.handle('reach-console:handoff', async (_e, payload) => {
+    const prompt = String((payload && payload.prompt) || '').trim();
+    if (!prompt) return { ok: false, error: '提示词为空' };
+    try { clipboard.writeText(prompt); } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+    try {
+      if (win && !win.isDestroyed()) {
+        if (win.isMinimized()) win.restore();
+        win.show();
+        win.focus();
+      }
+    } catch (e) {}
+    log('[handoff] 已复制 ' + prompt.length + ' 字到剪贴板，并切到主窗口');
+    return { ok: true, chars: prompt.length };
+  });
 
   ipcMain.handle('reach-dash:unread', async () => {
     // 平台真实路径：/api/teacher/messages/unread-count → {code:0,data:{count}}
@@ -381,25 +431,191 @@ function setupConsole({ win, log }) {
     return { ok: true, courses };
   });
 
+  // ---------- P5 教师视图：只给名字和状态，不暴露 UUID ----------
+  const NOISE = /crashpad|TransactNamedPipe|third_party|\bERROR:/;
+  const cleanText = s => String(s || '').split(/\r?\n/).filter(l => l.trim() && !NOISE.test(l)).join('\n').trim();
+
+  function parseCourses(text) {
+    const rows = [];
+    cleanText(text).split('\n').forEach(line => {
+      const parts = line.split('\t');
+      if (parts.length < 2) return;
+      const id = (parts[0] || '').trim();
+      if (!/^[0-9a-f-]{30,}$/i.test(id)) return;
+      rows.push({
+        id,
+        name: (parts[1] || '').trim(),
+        grade: (parts[2] || '').trim(),
+        modules: parseInt((parts[3] || '').replace(/[^\d]/g, ''), 10) || 0
+      });
+    });
+    return rows;
+  }
+
+  const courseTitleOf = text => {
+    const m = /课程\s+(.+?)\s+·\s+lockVersion/.exec(String(text || ''));
+    return m ? m[1].trim() : '';
+  };
+
+  function parseTree(text) {
+    const out = [];
+    cleanText(text).split('\n').forEach(line => {
+      const m = /^( *)\[([^\]]+)\]\s*(.*?)\s*\(([0-9a-f-]{36})\)\s*$/.exec(line);
+      if (!m) return;
+      out.push({
+        depth: m[1].length,
+        type: m[2].trim(),
+        title: m[3].replace(/·?已发布/g, '').replace(/·?草稿/g, '').trim(),
+        id: m[4],
+        published: /已发布/.test(m[3])
+      });
+    });
+    return out;
+  }
+
+  // 教师点「看课件」时，ids.json 由宿主自己拼好，不让用户碰文件
+  async function idsFileFor(courseId, nodeId) {
+    const r = await execCli('tree', [String(courseId), '--ids']);
+    let arr = [];
+    try { arr = JSON.parse(cleanText(r.stdout) || '[]'); } catch (e) { arr = []; }
+    const item = (Array.isArray(arr) ? arr : []).find(x => String(x.courseNodeId) === String(nodeId));
+    if (!item) throw new Error('课程结构里找不到这个节点，刷新后再试');
+    // CLI 的 readIds 取 .ids，且 deckQS 要的是单个对象 → 必须写 {ids:{...}}，不能直接放数组
+    const file = path.join(os.tmpdir(), 'reach-ids-' + String(nodeId).slice(0, 8) + '.json');
+    fs.writeFileSync(file, JSON.stringify({ ids: item }), 'utf8');
+    return file;
+  }
+
+  ipcMain.handle('reach-teacher:overview', async () => {
+    try {
+      const [cRes, pRes, uRes] = await Promise.all([
+        execCli('courses', []),
+        execCli('projects', []),
+        bridgeApi('/api/teacher/messages/unread-count')
+      ]);
+      const courses = parseCourses(cRes.stdout);
+      await Promise.all(courses.map(async c => {
+        const t = await execCli('tree', [c.id]);
+        if (!c.name) c.name = courseTitleOf(t.stdout) || ('课程 ' + c.id.slice(0, 6));
+      }));
+
+      let project = { id: '', name: '', count: 0 };
+      const firstRow = cleanText(pRes.stdout).split('\n').find(l => l.includes('\t'));
+      if (firstRow) {
+        const p = firstRow.split('\t');
+        project = { id: (p[0] || '').trim(), name: (p[1] || '').trim(), count: 0 };
+        if (project.id) {
+          const s = await execCli('students', [project.id]);
+          const m = /共\s*(\d+)\s*人/.exec(cleanText(s.stdout));
+          if (m) project.count = parseInt(m[1], 10);
+        }
+      }
+
+      let unread = null;
+      const d = uRes && uRes.ok ? uRes.data : null;
+      if (d && d.data && typeof d.data.count === 'number') unread = d.data.count;
+
+      log('[teacher] 课程 ' + courses.length + ' 门 · 班级 ' + (project.name || '-') + ' ' + project.count + ' 人 · 未读 ' + unread);
+      return { ok: true, project, unread, courses, at: Date.now() };
+    } catch (e) {
+      log('[teacher] overview 失败 ' + ((e && e.message) || e));
+      return { ok: false, error: String((e && e.message) || e) };
+    }
+  });
+
+  ipcMain.handle('reach-teacher:tree', async (_e, courseId) => {
+    const r = await execCli('tree', [String(courseId || '')]);
+    if (r.code !== 0) return { ok: false, error: cleanText(r.stderr).slice(0, 300) };
+    return { ok: true, title: courseTitleOf(r.stdout), nodes: parseTree(r.stdout) };
+  });
+
+  ipcMain.handle('reach-teacher:node', async (_e, payload) => {
+    const { courseId, nodeId, moduleType } = payload || {};
+    if (!courseId || !nodeId) return { ok: false, error: '缺少课程或节点' };
+    const type = String(moduleType || '');
+    try {
+      if (type === 'quiz') {
+        const r = await execCli('qz', [courseId, nodeId]);
+        const txt = cleanText(r.stdout);
+        const qn = (txt.match(/^\s*Q[0-9]/gm) || []).length;
+        return {
+          ok: r.code === 0, kind: 'quiz', questions: qn || null,
+          text: txt.slice(0, 4000),
+          error: r.code === 0 ? '' : cleanText(r.stderr).slice(0, 300)
+        };
+      }
+      if (type === 'reach-deck') {
+        const file = await idsFileFor(courseId, nodeId);
+        const r = await execCli('deck-doc', [file]);
+        const txt = cleanText(r.stdout);
+        // 平台对没生成过文档的课件只回 {materialized:false}
+        if (/materialized=false/.test(txt)) {
+          return { ok: true, kind: 'deck', materialized: false, pages: 0, narration: 0, audio: 0, text: txt, error: '' };
+        }
+        if (/结构异常/.test(txt)) {
+          return { ok: false, kind: 'deck', error: txt.slice(0, 200), text: txt };
+        }
+        const pg = /pages=(\d+)/.exec(txt);
+        const nm = /有讲稿=(\d+)/.exec(txt);
+        const am = /有音频=(\d+)/.exec(txt);
+        return {
+          ok: r.code === 0, kind: 'deck',
+          pages: pg ? +pg[1] : null,
+          narration: nm ? +nm[1] : null,
+          audio: am ? +am[1] : null,
+          text: txt.slice(0, 4000),
+          error: r.code === 0 ? '' : cleanText(r.stderr).slice(0, 300)
+        };
+      }
+      if (type === 'spaced-review') {
+        const r = await execCli('sr', [courseId, nodeId]);
+        return {
+          ok: r.code === 0, kind: 'sr',
+          text: cleanText(r.stdout).slice(0, 2000),
+          error: r.code === 0 ? '' : cleanText(r.stderr).slice(0, 300)
+        };
+      }
+      return { ok: true, kind: 'other', text: '' };
+    } catch (e) {
+      return { ok: false, error: String((e && e.message) || e) };
+    }
+  });
+
+  ipcMain.handle('reach-teacher:publish', async (_e, payload) => {
+    const { courseId, nodeId } = payload || {};
+    if (!courseId || !nodeId) return { ok: false, error: '缺少课程或节点' };
+    const r = await execCli('publish-node', [courseId, nodeId]);
+    const txt = cleanText(r.stdout);
+    log('[teacher] publish-node ' + (r.code === 0 ? 'ok' : 'fail ' + cleanText(r.stderr).slice(0, 120)));
+    return { ok: r.code === 0, text: txt.slice(0, 500), error: r.code === 0 ? '' : cleanText(r.stderr).slice(0, 300) };
+  });
+
   // ---------- 快捷键 ----------
   const hotkey = process.env.REACH_CONSOLE_HOTKEY || 'Control+Shift+R';
   const hotkeyDash = process.env.REACH_DASH_HOTKEY || 'Control+Shift+D';
-  let registered = false, registeredDash = false;
+  const hotkeyTeacher = process.env.REACH_TEACHER_HOTKEY || 'Control+Shift+T';
+  let registered = false, registeredDash = false, registeredTeacher = false;
   try { registered = globalShortcut.register(hotkey, openConsole); } catch (e) { registered = false; }
   try { registeredDash = globalShortcut.register(hotkeyDash, openDashboard); } catch (e) { registeredDash = false; }
+  try { registeredTeacher = globalShortcut.register(hotkeyTeacher, openTeacher); } catch (e) { registeredTeacher = false; }
   log(registered
     ? '[console] 快捷键已注册: ' + hotkey
     : '[console] 快捷键注册失败（可能被占用）: ' + hotkey);
   log(registeredDash
     ? '[dash] 快捷键已注册: ' + hotkeyDash
     : '[dash] 快捷键注册失败（可能被占用）: ' + hotkeyDash);
+  log(registeredTeacher
+    ? '[teacher] 快捷键已注册: ' + hotkeyTeacher
+    : '[teacher] 快捷键注册失败（可能被占用）: ' + hotkeyTeacher);
 
-  globalThis.__REACH_CONSOLE__ = { open: openConsole, openDash: openDashboard, hotkey, hotkeyDash, registered, registeredDash };
+  globalThis.__REACH_CONSOLE__ = { open: openConsole, openDash: openDashboard, openTeacher, hotkey, hotkeyDash, hotkeyTeacher, registered, registeredDash, registeredTeacher };
 
   // 调试：REACH_CONSOLE_AUTO=1 时启动后自动打开面板（用于自动验证，不给人用）
   if (process.env.REACH_CONSOLE_AUTO === '1') setTimeout(openConsole, 2500);
   // 调试：REACH_DASH_AUTO=1 时启动后自动打开控制台
   if (process.env.REACH_DASH_AUTO === '1') setTimeout(openDashboard, 5000);
+  // 调试：REACH_TEACHER_AUTO=1 时启动后自动打开教学台
+  if (process.env.REACH_TEACHER_AUTO === '1') setTimeout(openTeacher, 3000);
 
   // 调试：REACH_CONSOLE_SELFTEST=1 时自动跑一次 courses，验证「面板执行」这条路真能通
   if (process.env.REACH_CONSOLE_SELFTEST === '1') {
@@ -483,7 +699,14 @@ async function boot() {
     // 2.2 品牌：把 DSH 主窗口标题改成自己的（不碰 main.js，只从外部抢）
     const APP_NAME = '无垠学堂';
     const retitle = () => {
-      const others = BrowserWindow.getAllWindows().filter(w => w !== win && !w.isDestroyed());
+      const others = BrowserWindow.getAllWindows().filter(w => {
+        if (w === win || w.isDestroyed()) return false;
+        // 面板/控制台是独立工具窗口，别跟着改成产品名
+        try {
+          if (/reach-console[\\/]/.test(w.webContents.getURL())) return false;
+        } catch (e) {}
+        return true;
+      });
       for (const w of others) {
         try {
           if (w.getTitle() !== APP_NAME) w.setTitle(APP_NAME);

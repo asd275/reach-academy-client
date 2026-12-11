@@ -2629,9 +2629,25 @@ if (require.main === module) {
       case 'deck-doc': {
         const ids = readIds(a1);
         const d = await deckDoc(ids);
-        console.log(`pages=${d.document.nativeSlides.length} revision=${d.materialization.draftRevision} digest=${d.materialization.contentDigest.slice(0, 16)}…`);
-        d.document.nativeSlides.slice(0, 3).forEach((n, i) => {
-          const na = n.slide.narration || {};
+        // 平台对"还没生成过文档"的课件只返回 {materialized:false}，没有 document
+        if (d && d.materialized === false) {
+          console.log('materialized=false 该课件还没有内容（未生成 / 空草稿）');
+          break;
+        }
+        if (!d || !d.document || !Array.isArray(d.document.nativeSlides)) {
+          console.log('materialized 结构异常: ' + JSON.stringify(d).slice(0, 200));
+          break;
+        }
+        const ns = d.document.nativeSlides;
+        let nar = 0, aud = 0;
+        ns.forEach(n => {
+          const a = (n.slide && n.slide.narration) || {};
+          if ((a.markdown || '').length) nar++;
+          if (a.audioResourceId) aud++;
+        });
+        console.log(`pages=${ns.length} 有讲稿=${nar} 有音频=${aud} revision=${d.materialization.draftRevision} digest=${d.materialization.contentDigest.slice(0, 16)}…`);
+        ns.slice(0, 3).forEach((n, i) => {
+          const na = (n.slide && n.slide.narration) || {};
           console.log(`  P${i + 1} 讲稿=${(na.markdown || '').length}字 audio=${na.audioResourceId || '-'}`);
         });
         break;

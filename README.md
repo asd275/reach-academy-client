@@ -25,7 +25,7 @@
 | `src/reach-host.mjs` | Electron 主进程侧宿主：起窗口、确保登录态、连桥、给命令提供执行环境。由改过的 `lib/main.js` 末尾 `import()` 拉起，不改 DSH 原有逻辑 |
 | `src/reach-shell-plugin.cjs` | 渲染侧插件：`ping / tabs / api / download / upload / dom` 六条指令。`upload` 负责把文件字节在页面内还原成 Blob 再按原 Content-Type 发出 |
 | `src/reach/` | 运行时源码：`mcp/server.js`（14 个 MCP 工具）、`bridge/server.js`（8787 本机桥）、`tools/`（121 条命令实现与 deck/结构/试题辅助脚本）。组装时整目录复制到成品 `resources/reach/`，见 `src/reach/README.md` |
-| `src/reach-console/` | 平台命令面板：`Ctrl+Shift+R` 呼出，121 条命令可搜、填表单执行，结果与 CLI 完全一致（同一份 `platform-client.js`）。命令清单由 `tools/parse-commands.js` 从 `docs/命令行手册.md` 生成 |
+| `src/reach-console/` | 平台控制台五件：**我的教学台**（`Ctrl+Shift+T`，教师视角——我的课程 → 章节 → 这一项的状态；只显示名字与「已发布/草稿」，不出现 UUID，`ids.json` 由宿主自动生成）、**命令面板**（`Ctrl+Shift+R`，121 条命令可搜、填表单执行，与 CLI 同一份 `platform-client.js`）、**信息控制台**（`Ctrl+Shift+D`，未读消息与我的课程两张卡，30 秒自动刷新）、**前置引导**（`guide.js`，提交前按参数形态拦截，失败后按实测原文归因并给出下一步命令）、**交给 Agent**（`handoff.js`，把课程上下文拼成提示词写入剪贴板并切到主窗口）。命令清单由 `tools/parse-commands.js` 从 `docs/命令行手册.md` 生成 |
 | `assets/reach-icon.png` `.ico` | 品牌图标（书页 + 金色星芒） |
 | `scripts/启动无垠学堂.bat`、`创建桌面快捷方式.ps1` | 启动与快捷方式 |
 | `scripts/mount-official-dsh/setup-reach-dsh.ps1` | A 阶段方案：不做出 exe，只往官方 DSH 的 `cordis.patch.yml` 注入 `mcp-reach`。从**本仓库** `src/reach/` 取文件，无需外部仓库 |
@@ -48,6 +48,29 @@
 - Node ≥ 24.9（DSH 的 engine 要求）
 - 首次启动需填 DeepSeek API Key
 - 平台账号：`REACH_USER` / `REACH_PASS`，组织：`REACH_ORG`（三者为宿主环境变量，密码不落盘）
+
+## 三个窗口怎么用
+
+| 快捷键 | 窗口 | 给谁 | 第一次打开会看到 |
+|---|---|---|---|
+| `Ctrl+Shift+T` | 我的教学台 | 教师 | 左「我的课程」、中「章节树」、右「这一项」。选中课件 → 页数 / 有讲稿几页 / 有音频几页；未生成的显示「还没有生成内容」 |
+| `Ctrl+Shift+D` | 平台控制台 | 教师/调试 | 未读消息 + 我的课程两张卡，30 秒刷新 |
+| `Ctrl+Shift+R` | 平台命令面板 | 我们（调试） | 121 条命令全文可搜，填参数直接执行 |
+
+三个窗口互相有按钮：教学台 → 「高级命令」进面板；控制台 → 「我的教学台」/「命令面板」；面板 → 「教学台」。不使用系统菜单栏，理由是会把 DSH 的自绘标题栏挤出一条原生菜单。
+
+## 截图
+
+需要给窗口截图时，**抓窗口本身，不要开外部浏览器标签再截**。外部浏览器是另一套 cookie（登录态与客户端的 `persist:reach-auth` 不共享），而且会在屏幕上多开一个标签。
+
+```powershell
+pwsh -File scripts/shot-window.ps1 -Title "无垠学堂" -Exact -ProcessName "无垠学堂" -Out "E:\tmp\shot.png"
+pwsh -File scripts/shot-window.ps1 -Title "我的教学台" -Out "E:\tmp\teacher.png"
+```
+
+脚本行为：枚举顶层窗口按标题取句柄（`CharSet=Unicode`，Electron 多窗口时 `MainWindowHandle` 不可靠）→ 临时 `HWND_TOPMOST` 且 `SWP_NOMOVE` → 用 DWM 可见边框 `DwmGetWindowAttribute` 取矩形（能避开窗口阴影与圆角外的桌面）→ `CopyFromScreen` 落 png → 立刻还原 `HWND_NOTOPMOST`。置顶只维持约 0.9 秒。
+
+匹配建议带 `-ProcessName`：标题里含「无垠学堂」的窗口不止一个（Edge 常有一条同名标签页窗口），只按标题模糊匹配会截到浏览器。
 
 ## 状态
 

@@ -11,7 +11,7 @@
     q: $('q'), list: $('list'), title: $('title'), usage: $('usage'),
     form: $('form'), total: $('total'), run: $('run'), copy: $('copy'),
     clear: $('clear'), result: $('result'), banner: $('banner'),
-    status: $('status'), dot: $('dot')
+    status: $('status'), dot: $('dot'), guide: $('guide'), handoff: $('handoff')
   };
 
   function setStatus(text, kind) {
@@ -24,6 +24,80 @@
     if (!text) { el.banner.className = 'banner'; el.banner.textContent = ''; return; }
     el.banner.className = 'banner ' + (kind || 'bad');
     el.banner.textContent = text;
+  }
+
+  /* ---------- 前置引导（P3） ---------- */
+  function clearGuide() {
+    el.guide.className = 'guide hidden';
+    el.guide.innerHTML = '';
+  }
+
+  function showGuide(g) {
+    clearGuide();
+    if (!g) return;
+    el.guide.className = 'guide';
+    const txt = document.createElement('div');
+    txt.className = 'txt';
+    txt.textContent = g.message;
+    el.guide.appendChild(txt);
+    if (g.next) {
+      const b = document.createElement('button');
+      b.className = 'pick';
+      b.textContent = g.next.label;
+      b.onclick = () => follow(g.next, b);
+      el.guide.appendChild(b);
+    }
+  }
+
+  // 当前表单里第一个位置参数，作为 {courseId} 占位符的来源
+  function captureCtx() {
+    const i = el.form.querySelector('input[data-kind="pos"]');
+    return i ? i.value.trim() : '';
+  }
+
+  function follow(next, btn) {
+    if (next.type === 'agent') {
+      handoffTo(next.prompt).then(ok => {
+        btn.textContent = ok ? '已复制，粘到聊天里' : '复制失败，请手动复制';
+      });
+      return;
+    }
+    const c = all.find(x => x.cmd === next.cmd);
+    if (!c) { banner('引导指向的命令「' + next.cmd + '」不在清单里', 'bad'); return; }
+    const ctx = captureCtx();
+    select(c);
+    const inputs = [...el.form.querySelectorAll('input[data-kind="pos"]')];
+    (next.pos || []).forEach((v, i) => {
+      if (!inputs[i]) return;
+      inputs[i].value = v === '{courseId}' ? ctx : v;
+    });
+    (next.flags || []).forEach(f => {
+      el.form.querySelectorAll('input[data-kind="flagsw"]').forEach(b => {
+        if (b.dataset.name === f) b.checked = true;
+      });
+    });
+    if (inputs[0] && !inputs[0].value) inputs[0].focus();
+  }
+
+  // P4：把提示词送进剪贴板并切到主窗口
+  async function handoffTo(prompt) {
+    const r = await api.handoff({ prompt });
+    if (r && r.ok) {
+      window.ReachHandoff.toast('提示词已复制（' + r.chars + ' 字），切到聊天框 Ctrl+V 就行', 'ok');
+      return true;
+    }
+    window.ReachHandoff.toast('交接失败：' + ((r && r.error) || '未知原因'), 'bad');
+    return false;
+  }
+
+  async function handoffCurrent() {
+    if (!window.ReachHandoff) return;
+    const prompt = window.ReachHandoff.build({
+      cmd: cur ? cur.cmd : '',
+      args: cur ? collectArgs() : [],
+      courseId: captureCtx()
+    });
+    await handoffTo(prompt);
   }
 
   function editDistance(a, b) {
@@ -48,7 +122,7 @@
       const q = el.q.value.trim().toLowerCase();
       const near = all.filter(c => q && editDistance(c.cmd.toLowerCase(), q) <= 2).map(c => c.cmd);
       el.list.innerHTML = '<div style="padding:14px;color:var(--dim)">没有匹配的命令' +
-        (near.length ? '；你是不是要找：<b style="color:#fff">' + near.join('、') + '</b>' : '') + '</div>';
+        (near.length ? '；你是不是要找：<b style="color:#991b1b">' + near.join('、') + '</b>' : '') + '</div>';
       return;
     }
     const frag = document.createDocumentFragment();
@@ -97,6 +171,7 @@
   function select(c) {
     cur = c;
     banner('');
+    clearGuide();
     el.title.textContent = c.cmd;
     el.usage.textContent = c.usage || '';
     el.form.innerHTML = '';
@@ -206,8 +281,19 @@
       banner('该命令不在清单内', 'bad'); return;
     }
     const args = collectArgs();
+
+    // P3 前置拦截：一定跑不通的输入不发出去
+    const pre = window.ReachGuide ? window.ReachGuide.preflight(cur, args) : null;
+    if (pre) {
+      banner('没有执行：这条命令现在跑不通', 'bad');
+      setStatus('前置条件不满足，已拦下', 'err');
+      showGuide(pre);
+      return;
+    }
+
     el.run.disabled = true;
     banner('');
+    clearGuide();
     setStatus('执行中… ' + cur.cmd, 'run');
     el.result.textContent = '$ ' + cur.cmd + (args.length ? ' ' + args.filter(Boolean).join(' ') : '');
     const t0 = performance.now();
@@ -219,13 +305,18 @@
       if (r.stderr && r.stderr.trim()) {
         el.result.textContent += '\n\n--- stderr ---\n' + r.stderr.trim();
       }
-      if (r.code === 0) {
+      const g = window.ReachGuide ? window.ReachGuide.classify(cur, r) : null;
+      if (r.code === 0 && !g) {
         setStatus('完成 ' + ms + 'ms', 'ok');
         banner('执行成功（退出码 0）', 'good');
+      } else if (r.code === 0) {
+        setStatus('完成，但没有返回内容', 'err');
+        banner('命令跑完了，平台没回东西（多半是前置数据不存在）', 'bad');
       } else {
         setStatus('失败 code=' + r.code, 'err');
-        banner(explain(r.stderr || r.stdout || '', r.code), 'bad');
+        banner(g ? '执行失败，看下面的引导' : explain(r.stderr || r.stdout || '', r.code), 'bad');
       }
+      showGuide(g);
       if (!text) el.result.textContent = '(无输出)';
     } catch (e) {
       setStatus('异常', 'err');
@@ -263,8 +354,11 @@
     if (e.key === 'ArrowDown' && filtered.length) { e.preventDefault(); select(filtered[0]); }
   });
   el.run.onclick = run;
+  el.handoff.onclick = handoffCurrent;
+  const tbtn = $('teacher');
+  if (tbtn) tbtn.onclick = () => api.openTeacher();
   el.copy.onclick = copyCmd;
-  el.clear.onclick = () => { el.result.textContent = ''; banner(''); setStatus('就绪'); };
+  el.clear.onclick = () => { el.result.textContent = ''; banner(''); clearGuide(); setStatus('就绪'); };
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') api.close();
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run();
@@ -279,6 +373,26 @@
       setStatus('已载入 ' + all.length + ' 条命令');
     } catch (e) {
       banner('载入命令清单失败：' + (e && e.message), 'bad');
+    }
+
+    // 调试：?demo=<命令> 自动选中并执行一次，用来验证引导条（不当功能用）
+    const demo = new URLSearchParams(location.search).get('demo');
+    if (demo) {
+      setTimeout(() => {
+        if (demo === 'handoff') {
+          select(all.find(x => x.cmd === 'deck-doc') || all[0] || null);
+          const i0 = el.form.querySelector('input[data-kind="pos"]');
+          if (i0) i0.value = '5c71a7d2-5048-4885-920d-09e5e66f82b9';
+          handoffCurrent();
+          return;
+        }
+        const c = all.find(x => x.cmd === demo);
+        if (!c) return;
+        select(c);
+        const inp = el.form.querySelector('input[data-kind="pos"]');
+        if (inp) inp.value = '5c71a7d2-5048-4885-920d-09e5e66f82b9';
+        run();
+      }, 400);
     }
   })();
 })();

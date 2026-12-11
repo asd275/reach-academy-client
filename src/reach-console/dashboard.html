@@ -5,8 +5,8 @@
 <title>平台控制台</title>
 <style>
   :root{
-    --bg:#14161a; --panel:#1b1e24; --line:#2a2f38; --fg:#e7e9ee;
-    --dim:#8b93a3; --acc:#5b8cff; --ok:#39c07a; --warn:#f0a93b; --err:#ef5b5b;
+    --bg:#f6f7f9; --panel:#ffffff; --line:#e2e6ee; --fg:#1f2328;
+    --dim:#6b7280; --acc:#2563eb; --ok:#16a34a; --warn:#c47f17; --err:#dc2626;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -15,7 +15,7 @@
   header h1{font-size:14px;margin:0;font-weight:600;letter-spacing:.3px}
   #stamp{color:var(--dim);font-size:11.5px}
   header .sp{flex:1}
-  button{background:#2a3140;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px}
+  button{background:#f7f8fa;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px}
   button:hover{border-color:var(--acc)}
   button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
   main{flex:1;padding:16px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:14px;min-height:0}
@@ -24,12 +24,18 @@
   .card .big{font-size:40px;font-weight:700;line-height:1.1;letter-spacing:-1px}
   .card .sub{color:var(--dim);font-size:11.5px;margin-top:6px}
   .card .list{overflow:auto;flex:1;min-height:0;margin:0 -4px}
-  .row{display:flex;gap:10px;align-items:baseline;padding:6px 4px;border-bottom:1px solid rgba(42,47,56,.55);cursor:pointer}
-  .row:hover{background:#20242c}
+  .row{display:flex;gap:10px;align-items:baseline;padding:6px 4px;border-bottom:1px solid rgba(15,23,42,.07);cursor:pointer}
+  .row:hover{background:#f2f5fa}
   .row .id{color:var(--dim);font:11px/1.4 Consolas,monospace;flex:none;width:84px;overflow:hidden;text-overflow:ellipsis}
   .row .meta{flex:1;font-size:12px}
   .row .tag{color:var(--dim);font-size:11px;flex:none}
-  .err{color:#ffb3b3;font-size:12px;white-space:pre-wrap}
+  .err{color:#b91c1c;font-size:12px;white-space:pre-wrap}
+  .mini{background:#f7f8fa;border:1px solid var(--line);color:var(--dim);border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;flex:none}
+  .mini:hover{border-color:var(--acc);color:var(--acc)}
+  .reach-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:9px 14px;border-radius:8px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:99;max-width:80%;line-height:1.5}
+  .reach-toast.hidden{display:none}
+  .reach-toast.ok{background:#166534}
+  .reach-toast.bad{background:#b91c1c}
   .placeholder{align-items:center;justify-content:center;color:var(--dim);font-size:12px;text-align:center}
   .spin{display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s .8s linear infinite;vertical-align:-1px}
   @keyframes s{to{transform:rotate(360deg)}}
@@ -42,6 +48,7 @@
     <span class="sp"></span>
     <span id="auto" style="color:var(--dim);font-size:11.5px"></span>
     <button id="refresh">刷新</button>
+    <button id="openTeacher">我的教学台</button>
     <button class="primary" id="openConsole">命令面板</button>
   </header>
 
@@ -63,6 +70,7 @@
     </section>
   </main>
 
+<script src="handoff.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>

@@ -5,8 +5,8 @@
 <title>平台命令面板</title>
 <style>
   :root{
-    --bg:#14161a; --panel:#1b1e24; --line:#2a2f38; --fg:#e7e9ee;
-    --dim:#8b93a3; --acc:#5b8cff; --ok:#39c07a; --warn:#f0a93b; --err:#ef5b5b;
+    --bg:#f6f7f9; --panel:#ffffff; --line:#e2e6ee; --fg:#1f2328;
+    --dim:#6b7280; --acc:#2563eb; --ok:#16a34a; --warn:#c47f17; --err:#dc2626;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -29,9 +29,9 @@
   main{flex:1; display:flex; min-height:0}
   #list{width:346px; border-right:1px solid var(--line); overflow-y:auto; flex:none}
   .item{padding:7px 12px; border-bottom:1px solid rgba(42,47,56,.5); cursor:pointer}
-  .item:hover{background:#20242c}
-  .item.sel{background:#232a3a; box-shadow:inset 3px 0 0 var(--acc)}
-  .item .c{font-weight:600; color:#fff; font-size:12.5px}
+  .item:hover{background:#f2f5fa}
+  .item.sel{background:#e8f0fe; box-shadow:inset 3px 0 0 var(--acc)}
+  .item .c{font-weight:600; color:#111827; font-size:12.5px}
   .item .u{color:var(--dim); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   #pane{flex:1; display:flex; flex-direction:column; min-width:0}
   .head{padding:10px 14px; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:center; flex:none}
@@ -43,7 +43,7 @@
   .row input[type=text]{flex:1; background:var(--panel); border:1px solid var(--line); color:var(--fg); border-radius:5px; padding:6px 8px; outline:none; font-size:12px}
   .row input[type=text]:focus{border-color:var(--acc)}
   .row input[type=checkbox]{width:15px; height:15px}
-  .pick{background:#2a3140; border:1px solid var(--line); color:var(--fg); border-radius:5px; padding:5px 9px; cursor:pointer; font-size:11.5px; white-space:nowrap}
+  .pick{background:#f7f8fa; border:1px solid var(--line); color:var(--fg); border-radius:5px; padding:5px 9px; cursor:pointer; font-size:11.5px; white-space:nowrap}
   .pick:hover{border-color:var(--acc)}
   .desc{color:var(--dim); font-size:11.5px; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-bottom:12px; white-space:pre-wrap}
   .actions{display:flex; gap:8px; padding:10px 14px; border-top:1px solid var(--line); flex:none}
@@ -53,10 +53,17 @@
   #out{flex:1; min-height:0; display:flex; flex-direction:column; border-top:1px solid var(--line)}
   #outbar{display:flex; gap:8px; align-items:center; padding:7px 14px; color:var(--dim); font-size:11.5px; flex:none}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);display:inline-block}
-  #result{margin:0; padding:10px 14px; overflow:auto; flex:1; font:12px/1.45 Consolas,"Cascadia Mono",monospace; white-space:pre-wrap; word-break:break-all; color:#cdd3e0}
+  #result{margin:0; padding:10px 14px; overflow:auto; flex:1; font:12px/1.45 Consolas,"Cascadia Mono",monospace; white-space:pre-wrap; word-break:break-all; color:#374151; background:#fbfcfd}
   .banner{padding:7px 14px; font-size:12px; flex:none; display:none}
-  .banner.bad{display:block; background:#3a1d1f; color:#ffb3b3; border-bottom:1px solid #5a2a2c}
-  .banner.good{display:block; background:#16301f; color:#9be3b4; border-bottom:1px solid #25513a}
+  .banner.bad{display:block; background:#fef2f2; color:#991b1b; border-bottom:1px solid #fecaca}
+  .banner.good{display:block; background:#f0fdf4; color:#166534; border-bottom:1px solid #bbf7d0}
+  .guide{margin:10px 14px 0; padding:10px 12px; background:#fffbea; border:1px solid #fde68a; border-radius:8px; font-size:12px; color:#713f12; display:flex; gap:10px; align-items:center; flex-wrap:wrap; flex:none}
+  .guide .txt{flex:1; min-width:220px; line-height:1.65}
+  .guide.hidden{display:none}
+  .reach-toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#1f2328; color:#fff; padding:9px 14px; border-radius:8px; font-size:12px; box-shadow:0 6px 20px rgba(0,0,0,.18); z-index:99; max-width:80%; line-height:1.5}
+  .reach-toast.hidden{display:none}
+  .reach-toast.ok{background:#166534}
+  .reach-toast.bad{background:#b91c1c}
   .hidden{display:none}
 </style>
 </head>
@@ -64,6 +71,8 @@
   <header>
     <h1>平台命令面板</h1>
     <input id="q" placeholder="搜索命令，例如 courses / qz / publish-deck" spellcheck="false" autofocus />
+    <button class="ghost" id="teacher">教学台</button>
+    <button class="ghost" id="handoff">交给 Agent</button>
     <span class="hint">出题 / 写课件 / 批阅请交给 Agent · Ctrl+Enter 执行 · Esc 关闭</span>
   </header>
 
@@ -81,6 +90,7 @@
         <button class="ghost" id="clear">清空结果</button>
       </div>
       <div id="banner" class="banner"></div>
+      <div id="guide" class="guide hidden"></div>
       <div id="out">
         <div id="outbar"><span class="dot" id="dot"></span><span id="status">就绪</span></div>
         <pre id="result"></pre>
@@ -88,6 +98,8 @@
     </div>
   </main>
 
+<script src="guide.js"></script>
+<script src="handoff.js"></script>
 <script src="console.js"></script>
 </body>
 </html>

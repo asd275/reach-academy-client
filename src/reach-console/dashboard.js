@@ -78,6 +78,25 @@
             stamp('已复制课程链接 ' + (c.id || '').slice(0, 8));
           }).catch(() => { stamp(url); });
         };
+
+        // P4：这门课的生成类活儿（备课/出题/批阅）交给 Agent
+        const go = document.createElement('button');
+        go.className = 'mini';
+        go.textContent = '交给 Agent';
+        go.title = '把课程上下文拼进提示词并切到聊天窗口';
+        go.onclick = async ev => {
+          ev.stopPropagation();
+          const prompt = window.ReachHandoff ? window.ReachHandoff.build({
+            cmd: '',
+            courseId: c.id,
+            courseName: (c.name || c.id || '').slice(0, 24),
+            note: '课程年级 ' + (c.grade || '-') + '，' + (c.modules || '-')
+          }) : ('处理课程 ' + c.id);
+          const r = await api.handoff({ prompt });
+          if (r && r.ok) window.ReachHandoff.toast('提示词已复制，聊天框 Ctrl+V 即可', 'ok');
+          else window.ReachHandoff.toast('交接失败：' + ((r && r.error) || '未知原因'), 'bad');
+        };
+        row.appendChild(go);
         box.appendChild(row);
       }
       stamp('课程 ' + list.length + ' 门');
@@ -96,6 +115,8 @@
 
   $('refresh').onclick = refresh;
   $('openConsole').onclick = () => api.openConsole();
+  const ot = $('openTeacher');
+  if (ot) ot.onclick = () => api.openTeacher();
   document.addEventListener('keydown', e => { if (e.key === 'Escape') api.close(); });
 
   // 30 秒自动刷新（窗口隐藏时暂停，省得到后台空转）
