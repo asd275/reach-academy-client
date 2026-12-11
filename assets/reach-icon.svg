@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="无垠学堂">
+  <!-- 应用图标：深蓝底 + 白色双折角，标记内容占 62%，居中 -->
+  <rect width="512" height="512" fill="#1E2740" />
+  <g fill="#FFFFFF" stroke="none">
+    <!-- 几何同 reach-logo.svg（28×29 单位，线宽 3），内容占 62% 居中 -->
+    <rect x="97.6"  y="91.5"  width="136" height="34" />
+    <rect x="97.6"  y="91.5"  width="34"  height="159" />
+    <rect x="381"   y="216"   width="34"  height="193" />
+    <rect x="268"   y="386"   width="147" height="34" />
+  </g>
+</svg>
