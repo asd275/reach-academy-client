@@ -345,6 +345,44 @@ function addEnum(field, values, source, note) {
 }
 
 
+// ---------- 4.6 旗标语义：同名不同义的旗标（--type）要能区分 ----------
+// 只看代码证据，不猜：① 值落进哪个属性（moduleType: opt('type')）② 分支里出现了哪个枚举集的字面量
+// ③ 分支上下文词（quiz/module/page/agent）。都没有就给 null，让 agent 知道这里确实没证据。
+function flagMeaning(flag, body) {
+  const esc = flag.replace(/-/g, '\\-');
+  for (const m of body.matchAll(new RegExp(`(\\w+)\\s*[:=]\\s*opt\\(\\s*'${esc}'\\s*\\)`, 'g'))) {
+    if (enums[m[1]] && m[1] !== flag) return { meaning: m[1], meaningSource: 'prop' };
+  }
+  // 字面量要贴着这个旗标出现，否则整条分支里任何一个枚举值都会把别的旗标污染
+  const sites = [...body.matchAll(new RegExp(`opt\\(\\s*'${esc}'\\s*\\)`, 'g'))].map(m => m.index);
+  let best = null;
+  if (sites.length) {
+    for (const [key, e] of Object.entries(enums)) {
+      let n = 0;
+      for (const v of e.values) {
+        if (v.length < 3) continue;
+        for (const q of [`'${v}'`, `"${v}"`]) {
+          let at = body.indexOf(q);
+          while (at >= 0) {
+            if (sites.some(s => Math.abs(at - s) <= 30)) { n++; break; }
+            at = body.indexOf(q, at + 1);
+          }
+        }
+      }
+      if (n && (!best || n > best.n)) best = { key, n };
+    }
+  }
+  if (best) return { meaning: best.key, meaningSource: 'literal' };
+  // 上下文词只给“名字本身就是泛称”的旗标兜底，别把 --dry 也算成语义
+  const GENERIC = new Set(['type', 'kind']);
+  if (GENERIC.has(flag)) {
+    for (const [word, key] of [['quiz', 'quizType'], ['module', 'moduleType'], ['page', 'pageType'], ['agent', 'agentRole']]) {
+      if (enums[key] && new RegExp(`\\b${word}`, 'i').test(body)) return { meaning: key, meaningSource: 'context' };
+    }
+  }
+  return { meaning: null, meaningSource: null };
+}
+
 const commands = {};
 const audit = { noDoc: [], noGroup: [], positionalOnly: [], verbButRead: [], noPositional: [], missingCase: [], docOnly: [] };
 
@@ -363,12 +401,19 @@ for (const c of cases) {
       const fromCode = d.flags.find(f => f.name === n);
       return { name: n, takesValue: fromCode ? fromCode.takesValue : true, kind: fromCode ? fromCode.kind : 'text', source: fromCode ? 'code' : 'doc' };
     });
+  // 旗标语义只在“名字本身说不清”时补（--type / --kind），名字唯一的不加赘述
+  for (const f of flags) {
+    const m = flagMeaning(f.name, c.body);
+    if (!m.meaning) continue;
+    if (m.meaning !== f.name) Object.assign(f, m);
+    if (enums[m.meaning]) { f.values = enums[m.meaning].values; f.valuesSource = enums[m.meaning].source; }
+  }
 
-  // 这条命令自己的值域：字段名对上位置参数名或旗标名才挂，别乱塞
+  // 这条命令自己的值域：字段名对上位置参数名/旗标名，或旗标语义指向的枚举，都要带上
   const cmdEnums = {};
   for (const [field, e] of Object.entries(enums)) {
     const hitPos = d.positional.some(p => p.name === field);
-    const hitFlag = flags.some(f => f.name === field);
+    const hitFlag = flags.some(f => f.name === field || f.meaning === field);
     if (hitPos || hitFlag) cmdEnums[field] = { values: e.values, source: e.source };
   }
 

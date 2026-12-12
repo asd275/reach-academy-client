@@ -7,7 +7,7 @@
     "commands": 124,
     "writeCommands": 77,
     "enumSets": 10,
-    "generatedAt": "2026-12-12T05:10:18.769Z",
+    "generatedAt": "2026-12-12T05:34:34.832Z",
     "note": "由 gen-schema.js 从源码分支推导；positional.required / flags 以 source 标注 code|doc，未推导出的进 audit 不臆造。"
   },
   "enums": {
@@ -403,7 +403,18 @@
           "name": "type",
           "takesValue": true,
           "kind": "text",
-          "source": "code"
+          "source": "code",
+          "meaning": "quizType",
+          "meaningSource": "context",
+          "values": [
+            "single_choice",
+            "multiple_choice",
+            "fill_in_the_blank",
+            "cloze",
+            "fill_with_candidates",
+            "short_answer"
+          ],
+          "valuesSource": "code"
         },
         {
           "name": "q",
@@ -412,7 +423,19 @@
           "source": "code"
         }
       ],
-      "enums": {},
+      "enums": {
+        "quizType": {
+          "values": [
+            "single_choice",
+            "multiple_choice",
+            "fill_in_the_blank",
+            "cloze",
+            "fill_with_candidates",
+            "short_answer"
+          ],
+          "source": "code"
+        }
+      },
       "write": true,
       "writeSource": "helper:quizSetPoints",
       "destructive": false,
@@ -551,10 +574,33 @@
           "name": "type",
           "takesValue": true,
           "kind": "text",
-          "source": "code"
+          "source": "code",
+          "meaning": "quizType",
+          "meaningSource": "context",
+          "values": [
+            "single_choice",
+            "multiple_choice",
+            "fill_in_the_blank",
+            "cloze",
+            "fill_with_candidates",
+            "short_answer"
+          ],
+          "valuesSource": "code"
         }
       ],
-      "enums": {},
+      "enums": {
+        "quizType": {
+          "values": [
+            "single_choice",
+            "multiple_choice",
+            "fill_in_the_blank",
+            "cloze",
+            "fill_with_candidates",
+            "short_answer"
+          ],
+          "source": "code"
+        }
+      },
       "write": true,
       "writeSource": "helper:quizUpdateQuestion",
       "destructive": false,
@@ -748,7 +794,12 @@
           "name": "mode",
           "takesValue": true,
           "kind": "text",
-          "source": "code"
+          "source": "code",
+          "values": [
+            "fast",
+            "smart"
+          ],
+          "valuesSource": "doc"
         },
         {
           "name": "points",
@@ -2388,7 +2439,17 @@
           "name": "type",
           "takesValue": true,
           "kind": "text",
-          "source": "code"
+          "source": "code",
+          "meaning": "moduleType",
+          "meaningSource": "prop",
+          "values": [
+            "reach-deck",
+            "quiz",
+            "spaced-review",
+            "video",
+            "group-collaboration"
+          ],
+          "valuesSource": "alias"
         },
         {
           "name": "title",
@@ -2421,7 +2482,18 @@
           "source": "code"
         }
       ],
-      "enums": {},
+      "enums": {
+        "moduleType": {
+          "values": [
+            "reach-deck",
+            "quiz",
+            "spaced-review",
+            "video",
+            "group-collaboration"
+          ],
+          "source": "alias"
+        }
+      },
       "write": true,
       "writeSource": "helper:templateEdit",
       "destructive": false,
@@ -2497,7 +2569,17 @@
           "name": "type",
           "takesValue": true,
           "kind": "text",
-          "source": "code"
+          "source": "code",
+          "meaning": "moduleType",
+          "meaningSource": "prop",
+          "values": [
+            "reach-deck",
+            "quiz",
+            "spaced-review",
+            "video",
+            "group-collaboration"
+          ],
+          "valuesSource": "alias"
         },
         {
           "name": "minutes",
@@ -2512,7 +2594,18 @@
           "source": "code"
         }
       ],
-      "enums": {},
+      "enums": {
+        "moduleType": {
+          "values": [
+            "reach-deck",
+            "quiz",
+            "spaced-review",
+            "video",
+            "group-collaboration"
+          ],
+          "source": "alias"
+        }
+      },
       "write": true,
       "writeSource": "helper:trackSelfStudyAdd",
       "destructive": false,
