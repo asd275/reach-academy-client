@@ -30,7 +30,7 @@ const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 
 /** 当前版本：与 installer/reach-academy.iss 的 MyAppVersion 必须一致 */
-const APP_VERSION = '0.1.9'; // 每次发新版必须同步改这里，否则装完会自认旧版、反复提示更新
+const APP_VERSION = '0.1.10'; // 每次发新版必须同步改这里，否则装完会自认旧版、反复提示更新
 const DEFAULT_FEED = 'https://reach-academy.pages.dev/version.json';
 
 function eapi() {
@@ -107,23 +107,73 @@ async function getText(url, timeoutMs = 15000, tries = 3) {
   throw last;
 }
 
+/* ---------- 进度窗（点击“立即更新”后必须有可见反馈） ---------- */
+function shortUrl(u) {
+  try { const h = new URL(u).hostname; return h; } catch (e) { return u.slice(0, 40); }
+}
+
+function makeProgressWindow(parent) {
+  const { BrowserWindow } = eapi();
+  if (!BrowserWindow) return null;
+  const w = new BrowserWindow({
+    width: 520, height: 186, resizable: false, minimizable: false, maximizable: false,
+    frame: false, show: false, alwaysOnTop: true, center: true,
+    webPreferences: { nodeIntegration: false, contextIsolation: true }
+  });
+  if (parent) { try { w.setParentWindow(parent); } catch (e) {} }
+  const html = '<!doctype html><html><head><meta charset="utf-8"><style>'
+    + 'html,body{margin:0;height:100%;font:13px/1.6 "Microsoft YaHei",Segoe UI,sans-serif;background:#0f172a;color:#e5e7eb}'
+    + '.box{padding:20px 24px}h3{margin:0 0 8px;font-size:15px;font-weight:600;color:#fff}'
+    + '#p{min-height:20px;color:#cbd5e1}#bar{height:6px;background:#1e293b;border-radius:3px;margin:12px 0 9px;overflow:hidden}'
+    + '#fill{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#22d3ee);transition:width .3s}'
+    + '#sub{font-size:12px;color:#7d8ba1}</style></head><body><div class="box">'
+    + '<h3>正在更新 无垠学堂</h3><div id="p">准备下载…</div>'
+    + '<div id="bar"><div id="fill"></div></div><div id="sub"></div></div></body></html>';
+  w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+  w.once('ready-to-show', () => w.show());
+  return w;
+}
+
+function setProgress(w, title, sub, pct) {
+  if (!w || w.isDestroyed()) return;
+  const js = 'document.getElementById("p").textContent=' + JSON.stringify(title)
+    + ';document.getElementById("sub").textContent=' + JSON.stringify(sub || '')
+    + ';document.getElementById("fill").style.width=' + JSON.stringify((pct > 0 ? Math.min(100, pct) : 0) + '%')
+    + ';';
+  try { w.webContents.executeJavaScript(js).catch(() => {}); } catch (e) {}
+}
+
+/* ---------- 下载：边下边算哈希，带进度与速度 ---------- */
 async function downloadTo(url, dest, onProgress) {
   const res = await netGet(url);
   if (res.statusCode >= 400) throw new Error('HTTP ' + res.statusCode + ' ' + url);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   try { fs.unlinkSync(dest); } catch (e) {}
-  let got = 0;
+  const out = fs.createWriteStream(dest);
+  const h = crypto.createHash('sha256');
+  let got = 0, lastAt = Date.now(), lastGot = 0, speed = 0, digest = '';
   await new Promise((resolve, reject) => {
     res.on('data', c => {
-      try { fs.appendFileSync(dest, c); } catch (e) { reject(e); }
       got += c.length;
-      if (typeof onProgress === 'function') onProgress(got);
+      h.update(c);
+      out.write(c);
+      const now = Date.now();
+      if (now - lastAt >= 800) {
+        speed = (got - lastGot) / 1048576 / ((now - lastAt) / 1000);
+        lastAt = now; lastGot = got;
+        if (typeof onProgress === 'function') onProgress({ got, speed });
+      }
     });
-    res.on('end', resolve);
-    res.on('error', reject);
+    res.on('error', e => { try { out.destroy(); } catch (x) {} reject(e); });
+    res.on('end', () => out.end(() => {
+      if (typeof onProgress === 'function') onProgress({ got, speed });
+      digest = h.digest('hex');
+      resolve({ bytes: got, sha256: digest });
+    }));
+    out.on('error', e => reject(e));
   });
   if (!got) throw new Error('下载得到 0 字节');
-  return got;
+  return { bytes: got, sha256: digest };
 }
 
 function sha256File(p) {
@@ -158,25 +208,37 @@ async function checkForUpdate({ log = () => {} } = {}) {
 
 /* ---------- 下载并安装 ---------- */
 async function downloadAndInstall(r, { log = () => {}, win = null } = {}) {
-  const { app, dialog } = eapi();
+  const { app } = eapi();
+  const parent = win || null;
   const dest = path.join(app.getPath('temp'), 'reach-setup-' + r.latest + '.exe');
   const urls = Array.isArray(r.urls) && r.urls.length ? r.urls : [r.url];
-  let lastLogAt = 0;
+  const total = Number(r.size) || 0;
+  const pw = makeProgressWindow(parent);
+  const say = (t, s, p) => setProgress(pw, t, s, p);
   let bytes = 0;
   let used = '';
   let lastErr = null;
+  let lastLogAt = 0;
+
+  say('正在下载 ' + r.latest, '正在连接下载源…', 0);
   for (const u of urls) {
     log('[update] 下载源：' + u);
     try {
-      bytes = await downloadTo(u, dest, got => {
+      const got = await downloadTo(u, dest, st => {
+        const mb = (st.got / 1048576).toFixed(1);
+        const tot = total ? (total / 1048576).toFixed(0) : '?';
+        const pct = total ? st.got / total * 100 : 0;
+        say('正在下载 ' + r.latest, mb + ' / ' + tot + ' MB · ' + st.speed.toFixed(2) + ' MB/s · ' + shortUrl(u), pct);
         const now = Date.now();
-        if (now - lastLogAt > 2000) { lastLogAt = now; log('[update] 已下载 ' + Math.round(got / 1048576) + ' MB'); }
+        if (now - lastLogAt > 4000) { lastLogAt = now; log('[update] 已下载 ' + Math.round(st.got / 1048576) + ' MB（' + (total ? Math.round(pct) + '%' : '未知总大小') + '）'); }
       });
+      bytes = got.bytes;
+      const sha = String(got.sha256 || '').toLowerCase();
       log('[update] 下载完成 ' + Math.round(bytes / 1048576) + ' MB → ' + dest);
+      say('校验安装包', 'SHA-256 ' + sha.slice(0, 16) + '…', 100);
       if (r.sha256) {
-        const got = sha256File(dest);
-        if (got.toLowerCase() !== String(r.sha256).toLowerCase()) {
-          throw new Error('校验失败：期望 ' + r.sha256 + '，实际 ' + got);
+        if (sha !== String(r.sha256).toLowerCase()) {
+          throw new Error('校验失败：期望 ' + r.sha256 + '，实际 ' + sha);
         }
         log('[update] SHA-256 校验通过');
       } else {
@@ -187,18 +249,25 @@ async function downloadAndInstall(r, { log = () => {}, win = null } = {}) {
     } catch (e) {
       lastErr = e;
       log('[update] 这个源失败（' + (e && e.message || e) + '），换下一个');
+      say('这个源失败了，换下一个源', String(e && e.message || e), 0);
       try { fs.unlinkSync(dest); } catch (x) {}
     }
   }
-  if (!used) throw lastErr || new Error('所有下载源都失败了');
+  if (!used) { try { if (pw && !pw.isDestroyed()) pw.close(); } catch (e) {} throw lastErr || new Error('所有下载源都失败了'); }
 
   const installDir = path.dirname(process.execPath);
   if (process.env.REACH_UPDATE_NOINSTALL === '1') {
     log('[update] NOINSTALL：跳过安装器，保留 ' + dest);
+    say('已下载（NOINSTALL 模式）', dest, 100);
     return { ok: true, skipped: 'noinstall', file: dest, bytes };
   }
-  const args = ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/DIR=' + installDir];
+  // /SILENT 而不是 /VERYSILENT：安装器会显示自己的进度窗，用户看得见“正在装”
+  // /FORCECLOSEAPPLICATIONS 必须有：客户端当时还在跑，RestartManager 会列出它，
+  // 静默模式下弹不出“是否关闭”的框 → Inno 默认选 Abort，整个安装直接退出（exit 5），
+  // 表现就是“点了更新没反应、框也没了、版本没变”。实测在 0.1.4 机器上就是这个原因。
+  const args = ['/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/FORCECLOSEAPPLICATIONS', '/DIR=' + installDir];
   log('[update] 拉起安装器 dir=' + installDir);
+  say('正在安装', '安装器马上弹出进度窗，客户端会自动退出，装完自动重开', 100);
   try {
     const child = spawn(dest, args, { detached: true, stdio: 'ignore' });
     child.unref();
@@ -206,7 +275,7 @@ async function downloadAndInstall(r, { log = () => {}, win = null } = {}) {
     throw new Error('拉起安装器失败: ' + (e && e.message));
   }
   log('[update] 安装器已启动，本进程退出');
-  setTimeout(() => { try { app.quit(); } catch (e) {} }, 800);
+  setTimeout(() => { try { app.quit(); } catch (e) {} }, 1200);
   return { ok: true };
 }
 

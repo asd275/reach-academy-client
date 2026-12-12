@@ -1,4 +1,4 @@
-; 无垠学堂 客户端安装脚本（Inno Setup 6）
+﻿; 无垠学堂 客户端安装脚本（Inno Setup 6）
 ; 编译：ISCC.exe reach-academy.iss
 ; 产物：E:\插件\_release\无垠学堂-Setup-0.1.1.exe
 ;
@@ -9,7 +9,7 @@
 ;   - 压缩用 lzma2/normal + solid：1.3 GB、近 3 万文件，ultra64 会跑到半小时以上
 
 #define MyAppName "无垠学堂"
-#define MyAppVersion "0.1.9"
+#define MyAppVersion "0.1.10"
 #define MyAppPublisher "Raysun"
 #define MyAppExeName "无垠学堂.exe"
 #define MySrcDir "E:\插件\无垠学堂"
@@ -25,7 +25,7 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=E:\插件\_release
-OutputBaseFilename=无垠学堂-Setup-0.1.9
+OutputBaseFilename=无垠学堂-Setup-0.1.10
 SetupIconFile=E:\插件\reach-academy-client\assets\reach-icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
@@ -54,4 +54,4 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "立即启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "立即启动 {#MyAppName}"; Flags: nowait postinstall
