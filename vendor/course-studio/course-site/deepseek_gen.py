@@ -32,10 +32,10 @@ SCHEMA_RULES = """【单页输出 JSON 的完整结构】
 【先决策：什么内容用什么组件】
 · 并列概念对照、正误/规则对比 → compare、ctable、matrix
 · 有先后顺序、推导过程、演化阶段 → steps、timeline、vline、nodeflow
-· 占比、数量、统计、掌握度 → donut、bars、ladder
+· 占比、数量、统计、掌握度 → donut、bars、ladder（ladder 只画有数值、要比大小的量；条件清单、流程别用它，用 ctable 或 nrow 平铺）
 · 分类、包含、交集关系 → venn、tree、mind
 · 一个术语的严谨定义 → define、blockquote
-· 同页信息量大、需要收纳 → tabs、accordion
+· 同页信息量大、需要收纳 → 拆成两页，或用 ctable / nrow 平铺；**禁止 tabs、accordion**（成品是静态 slide，没有点击展开）
 · 逐词分析句子结构 → dia（可选，不是每页都要）
 · 纯文字讲解 → prose、notice、nrow、bubble
 
@@ -46,6 +46,12 @@ SCHEMA_RULES = """【单页输出 JSON 的完整结构】
 · gridlay 卡片网格：<div class="gridlay">…</div>
 · cols 多列：<div class="cols two|three|four">…</div>
 · compare 双栏：<div class="compare"><div class="col">…</div><div class="col">…</div></div>
+
+【每页硬约束（成品是 1600×900 的静态 slide，不是可滚动的网页）】
+· 每页必须有且只有一个"可视化主体"：matrix / ctable / vline / nodeflow / tree / steps / compare / formula / bars / conj-grid 任选其一，放在正文块中间，不能只有 prose 和 notice。
+· 正文要点 2–4 条，每条一句话，不超过 40 字；单页文字总量压到 260 字以内，写不下就拆成两页。
+· 表格一律用 ctable 或 matrix（会被转成平台原生表格网格）；不要用 div 拼表格。
+· 禁止一页只放两句 prose 加一条提示带——那种页在静态 slide 上会空出半页。
 
 【可视化组件骨架（直接复制、替换文字即可）】
 · 表格：<table class="ctable"><thead><tr><th>项</th></tr></thead><tbody><tr><td>..</td></tr></tbody></table>
@@ -63,8 +69,8 @@ SCHEMA_RULES = """【单页输出 JSON 的完整结构】
 · 解题流程：<div class="steps"><div class="step"><h4>数谓语</h4><p>圈出有时态的动词</p></div><div class="step"><h4>判关系</h4><p>看两条句子的逻辑</p></div></div>
 · 算式：<div class="formula"><div class="eq">谓语数 <span class="hlmark">− 1</span> = 连词数</div><div class="note">两个谓语之间必须有接缝</div></div>
 · 定义：<div class="define"><b><span class="term">Predicate 谓语</span></b><p>带时态、说明主语做什么的动词。</p></div>
-· 标签页：<div class="tabs"><div class="tab-head"><button class="tabbt on" data-tab="0">doing</button><button class="tabbt" data-tab="1">done</button></div><div class="tab-body">表主动进行</div></div>
-· 折叠：<div class="accordion"><div class="acc"><div class="acc-head">何时用？<span class="ar">+</span></div><div class="acc-body">影响延续到现在</div></div></div>
+· ~~标签页~~ 不要用：成品是静态 slide，点不开，一律改用 ctable / nrow / cols 平铺
+· ~~折叠~~ 不要用：同上，直接写全
 
 【文字与容器】
 · 纯文字 <div class="prose">..</div>；引用 <div class="blockquote">..</div>；气泡 <div class="bubble">..</div>
@@ -117,7 +123,7 @@ r：subj 主 / pred 谓 / obj 宾 / conn 连 / plain 普通 / ghost 空格 / bad
 down/strike/off/swap 等特技按步触发；dia-slot 留空由渲染器填。
 
 【多样性硬约束（必须满足）】
-1. 整份课件必须使用至少 4 种不同的数据可视化/结构组件（从 ctable/bars/donut/ladder/matrix/conj-grid/venn/nodeflow/mind/timeline/vline/tree/steps/formula/tabs/accordion 中选），禁止全部页面只用 card/prose/notice
+1. 整份课件必须使用至少 4 种不同的数据可视化/结构组件（从 ctable/bars/donut/ladder/matrix/conj-grid/venn/nodeflow/mind/timeline/vline/tree/steps/formula 中选），禁止全部页面只用 card/prose/notice
 2. 相邻两页避免使用完全相同的组件组合与布局
 3. 但不为变化而变化，每个组件都要承载真实信息，不写无作用装饰
 
@@ -138,9 +144,9 @@ VOICE_RULES = """【旁白 vo 写法】
 - 禁止使用“固定搭配”“固定句型”这类说法，一律用“一个谓语管一个句子”“位置决定成分”的口径
 - 不念标题、不念小标，直接开讲"""
 
-INTAKE_RULES = """【任务】判断用户给出的英语语法主题，信息是否足够直接生成一份高质量分步课件。
+INTAKE_RULES = """【任务】判断用户给出的学科主题（任何学科：英语语法、化学、历史、数学等），信息是否足够直接生成一份高质量分步课件。
 若主题里已能看出受众、水平、学习目标，则 need_clarification=false，questions 留空。
-若信息不足，最多提 3 个问题，每个问题给 3-4 个可点选选项；问题必须紧扣这个具体语法点（例如讲冠词就问“是 a/an 分不清还是 the 用法模糊”），不要问“你想学什么”这类废话。
+若信息不足，最多提 3 个问题，每个问题给 3-4 个可点选选项；问题必须紧扣这个具体知识点（例如讲原电池就问“是电极反应式不会写还是电子流向记不住”），不要问“你想学什么”这类废话。
 可澄清的维度：① 受众（初中/高中/成人）② 当前水平（刚接触/常错/想拔高）③ 最卡在哪（概念/做题/写作）④ 讲到什么程度（核心/系统/考试）。
 【只输出 JSON，不要 markdown】
 {"need_clarification": true 或 false, "questions":[{"q":"问题","options":["选项","选项","选项"]}]}"""
@@ -235,7 +241,7 @@ def _chat_json(messages, config, thinking, max_tokens, temperature, retries=3):
 
 def plan_intake(topic, config):
     messages = [
-        {"role": "system", "content": "你是英语课件需求分析助手，只输出 JSON。"},
+        {"role": "system", "content": "你是学科课件需求分析助手，只输出 JSON。"},
         {"role": "user", "content": INTAKE_RULES + "\n\n用户主题：" + topic + "\n\n请按格式输出。"},
     ]
     data = _chat_json(messages, config, thinking=False, max_tokens=2048, temperature=0.2)
@@ -285,7 +291,7 @@ def plan_outline(topic, config, intake_answers=None, method="", feedback=None, m
 # ===== 阶段 3：逐页会话（开思考） =====
 # 可视化/结构组件清单（与 validate_course.VIZ 保持一致，改动需同步）
 VIZ_KINDS = ["ctable", "bars", "donut", "ladder", "matrix", "conj-grid", "venn", "nodeflow",
-             "mind", "timeline", "vline", "tree", "steps", "formula", "tabs", "accordion"]
+             "mind", "timeline", "vline", "tree", "steps", "formula"]
 
 
 def used_viz_kinds(pages):
@@ -308,7 +314,8 @@ def diversity_context(pages):
 
 
 def new_page_session(outline_doc, config):
-    system = ("你是资深英语语法教研，按用户已确认的大纲逐页生成课件，只输出 JSON。\n\n"
+    system = ("你是资深学科教研（学科由大纲里的主题决定，化学就按化学讲、历史就按历史讲），"
+              "按用户已确认的大纲逐页生成课件，只输出 JSON。\n\n"
               + METHODOLOGY + "\n\n" + SCHEMA_RULES + "\n\n" + VOICE_RULES)
     first_user = ("以下是用户已确认的大纲：\n" + json.dumps(outline_doc, ensure_ascii=False)
                   + "\n\n请只输出第 1 页的完整 JSON 对象（字段 k/t/sub/tip/s/body/dia/vo），严格符合上面的结构与硬约束。")

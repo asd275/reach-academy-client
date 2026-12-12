@@ -3002,6 +3002,8 @@ if (require.main === module) {
         const pyCandidates = [
           arg(/^--python=/),
           process.env.REACH_PYTHON,
+          path.join(repoRoot, 'resources', 'runtime', 'python', 'python.exe'),
+          path.join(repoRoot, 'runtime', 'python', 'python.exe'),
           path.join(studio, '.venv', 'Scripts', 'python.exe'),
           'python', 'python3', 'py'
         ].filter(Boolean);
@@ -3013,17 +3015,34 @@ if (require.main === module) {
         }
         if (!py) { console.log('找不到 Python。装一次 Python 3.11+，或用 --python= 指定。'); process.exitCode = 1; break; }
         if (!fs.existsSync(path.join(site, 'config.json'))) {
-          console.log('course-site/config.json 不存在（DeepSeek key）。照 config.example.json 复制一份并填 providers.deepseek.api_key。');
-          process.exitCode = 1;
-          break;
+          // 安装包里不能带 key（官网公开下载，谁都能解开）。key 存在本机
+          // %LOCALAPPDATA%\无垠学堂\deepseek.json，第一次跑时合成 course-site/config.json。
+          const localKey = path.join(process.env.LOCALAPPDATA || '', '无垠学堂', 'deepseek.json');
+          if (!fs.existsSync(localKey)) {
+            console.log('缺 DeepSeek key：把 {"api_key":"sk-...","base_url":"https://api.deepseek.com","model":"deepseek-flash"}'
+              + ' 存到 ' + localKey + ' 再跑。');
+            process.exitCode = 1;
+            break;
+          }
+          const k = JSON.parse(fs.readFileSync(localKey, 'utf8'));
+          const cfg = {
+            active_provider: 'deepseek', ui_providers: ['deepseek'],
+            providers: { deepseek: { label: 'DeepSeek', api_key: k.api_key || '',
+              base_url: k.base_url || 'https://api.deepseek.com', model: k.model || 'deepseek-flash' } }
+          };
+          fs.writeFileSync(path.join(site, 'config.json'), JSON.stringify(cfg, null, 2), 'utf8');
+          console.log('已按本机 deepseek.json 生成 course-site/config.json');
         }
         const finalMode = process.argv.slice(2).includes('--final');
         const args = [path.join(site, 'workflow.py'), a1,
           finalMode ? '--final' : '--draft', '--emit-slide', '--auto'];
         const t0 = Date.now();
+        // 浏览器随包走（resources/runtime/ms-playwright），不再让 Playwright 去下载
+        const env = { ...process.env, NODE_BIN: process.execPath, ELECTRON_RUN_AS_NODE: '1' };
+        const browsers = path.join(repoRoot, 'resources', 'runtime', 'ms-playwright');
+        if (!env.PLAYWRIGHT_BROWSERS_PATH && fs.existsSync(browsers)) env.PLAYWRIGHT_BROWSERS_PATH = browsers;
         const r = spawnSync(py[0], [...py[1], ...args], {
-          cwd: site, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
-          env: { ...process.env, NODE_BIN: process.execPath, ELECTRON_RUN_AS_NODE: '1' }
+          cwd: site, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env
         });
         const all = ((r.stdout || '') + (r.stderr || '')).trim();
         if (all) console.log(all);

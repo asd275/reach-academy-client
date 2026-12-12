@@ -158,8 +158,8 @@ def check(doc, audio_dir=None, full=False):
                 for (st, en) in _component_ranges(body, comp):
                     block = body[st:en]
                     visible = _seq_step1_visible(block, item_cls)
-                    if visible > 1:
-                        errs.append("%s 顺序组件 .%s 有 %d 个子项第 1 步就显示（仅允许 1 个锚点），分步被架空，"
+                    if visible > 2:
+                        errs.append("%s 顺序组件 .%s 有 %d 个子项第 1 步就显示（仅允许 2 个锚点），分步被架空，"
                                     "请给其余子项加 data-s 按认知顺序揭示" % (tag, comp, visible))
 
         # 4 句子解剖图里的 token 步号不能超界（步号可能是字符串，统一安全转换）

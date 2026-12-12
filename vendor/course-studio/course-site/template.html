@@ -108,7 +108,7 @@
   .focus .side .nrow{flex:1 1 210px;padding:5.76px 12.8px}
 
   /* 卡片网格：无句图，规则/对比/总结（auto-fit 自动定列，窄屏不挤） */
-  .gridlay{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  .gridlay{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));
     gap:16.64px;align-content:start;align-items:start}
   .gridlay>.card{min-width:0}
   /* 独占整页（.body 唯一子元素）时撑满并垂直居中；与其他组件组合时用自然高度 */
@@ -223,8 +223,8 @@
   .cn{font-size:16.64px;color:#63666E;line-height:1.85}
   .cols{display:grid;gap:14.08px;align-items:start}
   .cols.two{grid-template-columns:1fr 1fr}
-  .cols.three{grid-template-columns:1fr 1fr 1fr}
-  .cols.four{grid-template-columns:repeat(4,1fr)}
+  .cols.three{grid-template-columns:1fr 1fr}
+  .cols.four{grid-template-columns:1fr 1fr}
   .cols.three>.card,.cols.four>.card{padding:25.92px 19.2px;display:flex;flex-direction:column;justify-content:center}
   .cols.three>.card>.pill,.cols.four>.card>.pill{align-self:flex-start;width:fit-content}
   .rowline{display:flex;align-items:center;gap:11.52px;padding:15.12px 0;border-bottom:1px dashed #EDEDEA}
@@ -339,22 +339,23 @@
   .stepper .ln{flex:1;height:2px;background:#E2E3E9;margin:0 10.24px;min-width:19.2px}
   .stepper .ln.done{background:var(--violet)}
 
-  /* 标签页 / 折叠面板 */
+  /* 标签页 / 折叠面板：静态 slide 没有"点开"这回事，
+     一律摊成全展开的纵向小节，面板全部可见，折叠的正文也全部打开 */
   .tabs{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .tabs .tab-head{display:flex;background:#F7F7F4;border-bottom:1px solid var(--line)}
+  .tabs .tab-head{display:none}
   .tabs .tabbt{padding:7.92px 17.92px;font-size:13.44px;font-weight:700;color:#7A7D85;cursor:pointer;border:none;
     background:transparent;font-family:var(--serif);border-bottom:2px solid transparent}
   .tabs .tabbt.on{color:var(--violet);border-bottom-color:var(--violet);background:#fff}
   .tabs .tab-body{padding:11.52px 17.92px;font-size:13.44px;color:#4A4D55}
+  .tabs .tab-panel{display:block !important;border-bottom:1px solid var(--line)}
+  .tabs .tab-panel:last-child{border-bottom:none}
   .accordion{border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .accordion .acc{border-bottom:1px solid var(--line)}
   .accordion .acc:last-child{border-bottom:none}
   .accordion .acc-head{display:flex;justify-content:space-between;align-items:center;padding:9.36px 17.92px;
     font-size:13.82px;font-weight:700;cursor:pointer;background:#fff}
-  .accordion .acc-head .ar{font-family:var(--en);color:var(--violet);transition:transform .25s}
-  .accordion .acc.open .ar{transform:rotate(45deg)}
-  .accordion .acc-body{padding:0 17.92px;max-height:0;overflow:hidden;transition:all .3s;font-size:13.06px;color:#5F626B}
-  .accordion .acc.open .acc-body{max-height:172.8px;padding:0 17.92px 10.8px}
+  .accordion .acc-head .ar{display:none}
+  .accordion .acc-body{padding:3px 17.92px 9px;max-height:none !important;overflow:visible;font-size:13.06px;color:#5F626B}
 
   /* 气泡 / 排版元素 */
   .bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;
@@ -393,13 +394,15 @@
   .compare ul{margin:0;padding-left:17.92px;font-size:13.06px;line-height:1.9}
 
   /* 时间轴：横向 + 纵向 */
-  .timeline{display:flex;position:relative;padding:17.28px 6.4px 3.6px}
-  .timeline::before{content:"";position:absolute;left:15.36px;right:15.36px;top:25.92px;height:2px;background:var(--line)}
-  .tl-item{flex:1;position:relative;text-align:center;padding:0 7.68px}
-  .tl-item .dot{width:14.08px;height:14.08px;border-radius:50%;margin:14.4px auto 6.48px;background:#fff;
-    border:3px solid var(--violet);position:relative;z-index:2}
-  .tl-item .when{font-family:var(--en);font-weight:700;font-size:13.82px;color:var(--violet)}
-  .tl-item .what{font-size:12.42px;color:#5F626B;margin-top:2.88px}
+  /* 时间线：纵向步进（横排三栏在 1600 画布上每栏只剩 430 宽，必然挤成小字） */
+  .timeline{display:flex;flex-direction:column;position:relative;padding:6.4px 0 2px}
+  .timeline::before{content:"";position:absolute;left:8.96px;top:16px;bottom:16px;width:2px;background:var(--line)}
+  .tl-item{position:relative;text-align:left;padding:0 0 16.64px 40.32px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item .dot{position:absolute;left:1.92px;top:6.4px;width:16px;height:16px;border-radius:50%;
+    background:#fff;border:3px solid var(--violet);z-index:2}
+  .tl-item .when{font-family:var(--en);font-weight:700;font-size:15.36px;color:var(--violet)}
+  .tl-item .what{font-size:14.72px;color:#5F626B;margin-top:3.6px;line-height:1.62}
   .vline{position:relative;padding-left:28.16px}
   .vline::before{content:"";position:absolute;left:6.4px;top:3.6px;bottom:3.6px;width:2px;background:var(--line)}
   .vline .vi{position:relative;margin-bottom:12.96px}
@@ -410,26 +413,26 @@
   .vline .vi p{margin:2.16px 0 0;font-size:12.8px;color:#5F626B}
 
   /* 成分树 */
-  .tree{font-family:var(--en);font-size:14.08px;overflow-x:auto}
-  .tree-node{display:flex;flex-direction:column;align-items:center}
+  .tree{font-family:var(--en);font-size:14.08px}
+  .tree-node{display:flex;flex-direction:column;align-items:flex-start}
   .tree-node .tn-label{padding:3.6px 14.08px;border-radius:9px;background:var(--violet-soft);color:var(--violet);
-    font-weight:700;border:1px solid #D5CCF7}
+    font-weight:700;border:1px solid #D5CCF7;max-width:100%;white-space:normal;line-height:1.45}
   .tree-node.root .tn-label{background:var(--violet);color:#fff}
-  .tree-children{display:flex;gap:25.6px;position:relative;padding-top:12.96px;margin-top:1.44px}
-  .tree-children::before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--line)}
-  .tree-children .tree-node{position:relative;padding-top:1.44px}
-  .tree-children .tree-node::before{content:"";position:absolute;top:0;left:50%;width:2px;height:11.52px;background:var(--line)}
+  /* 横排子节点每支只剩 1/4 宽，长句必被裁；静态页统一改成缩进的纵列 */
+  .tree-children{display:flex;flex-direction:column;align-items:stretch;gap:9px;
+    padding-top:9px;padding-left:18px;margin-left:6px;border-left:2px solid var(--line)}
+  .tree-children::before{display:none}
+  .tree-children .tree-node{position:relative;padding-top:0;align-items:flex-start}
+  .tree-children .tree-node::before{display:none}
 
-  /* 解题流程 */
-  .steps{display:flex;counter-reset:step;flex-wrap:wrap}
-  .steps .step{flex:1;min-width:153.6px;position:relative;padding:0 17.92px 0 51.2px}
+  /* 解题流程：纵向排列（横排四步每步仅 1/4 宽，正文会被压到 12px 以下） */
+  .steps{display:flex;flex-direction:column;counter-reset:step;gap:12.96px}
+  .steps .step{position:relative;padding:0 0 0 51.2px}
   .steps .step::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;
     width:35.84px;height:35.84px;border-radius:50%;background:var(--violet);color:#fff;font-weight:800;
     display:flex;align-items:center;justify-content:center;font-family:var(--en)}
-  .steps .step::after{content:"";position:absolute;right:-10.24px;top:17.92px;width:20.48px;height:2px;background:var(--line)}
-  .steps .step:last-child::after{display:none}
-  .steps .step h4{margin:3.6px 0 2.16px;font-size:13.82px;font-weight:800}
-  .steps .step p{margin:0;font-size:12.42px;color:#5F626B}
+  .steps .step h4{margin:3.6px 0 2.16px;font-size:15.04px;font-weight:800}
+  .steps .step p{margin:0;font-size:14.4px;line-height:1.6;color:#5F626B}
 
   /* 规则算式 / 定义 / 通知 / 纯文字 */
   .formula{background:#262833;border-radius:12px;padding:15.84px;text-align:center;color:#fff}
@@ -479,10 +482,12 @@
     align-items:center;justify-content:center;flex-direction:column}
   .donut .hole b{font-family:var(--en);font-size:23.04px}
   .donut .hole span{font-size:10.88px;color:var(--muted)}
-  .ladder{display:flex;align-items:flex-end;gap:7.68px;height:144px;padding:0 10.24px}
-  .ladder .step-l{flex:1;background:var(--grad-blue);border-radius:8px 8px 0 0;display:flex;
-    align-items:flex-start;justify-content:center;padding-top:4.32px;color:#fff;font-family:var(--en);
-    font-size:11.52px;font-weight:700}
+  /* 梯形图默认是"数量大小"的柱形；静态 slide 上高度差没有刻度就没意义，
+     而模型又常拿它排条件清单，所以统一摊成带标签的纵向行 */
+  .ladder{display:flex;flex-direction:column;align-items:stretch;gap:9px;height:auto;padding:0}
+  .ladder .step-l{flex:none;width:auto;height:auto !important;min-height:34px;background:var(--violet-soft);
+    border-radius:10px;display:flex;align-items:center;justify-content:flex-start;padding:8px 16px;
+    color:var(--violet);font-family:var(--serif);font-size:14.08px;font-weight:700}
 
   /* 关系图：韦恩 / 节点 / 思维导图 */
   .venn{position:relative;height:144px;width:256px;max-width:100%;margin:0 auto}

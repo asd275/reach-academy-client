@@ -241,7 +241,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;background:var(--bg-
 <div class="hero">
   <div class="wrap hero-in">
     <div>
-      <div class="eyebrow"><i class="dot"></i><span>v0.1.10 · Windows x64 · 已发布</span></div>
+      <div class="eyebrow"><i class="dot"></i><span>v0.1.11 · Windows x64 · 已发布</span></div>
       <h1>一句话能建课<br><em>点两下能改课</em></h1>
       <p class="lede">
         底座是 DeepSeek Harness，外面这层把平台的 124 条接口、教师端页面和备课流程收进同一个窗口。
@@ -418,6 +418,39 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;background:var(--bg-
   </div>
 </section>
 
+<!-- 出课 -->
+<section id="coursegen">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">v0.1.11 新增</div>
+      <h2>一句话课题，直接出一节能播的课</h2>
+      <p class="sub">不用打开编辑器一页页搭。给它一个课题，它自己写大纲、逐页生成、渲染成课件、再换成平台认的 slide 写回去，预览里就是这节课。</p>
+    </div>
+    <div class="real">
+      <div class="rblock">
+        <h3>链路是通的，不是画饼</h3>
+        <ul>
+          <li><b>生成器就是自己写的那个</b>：<em>course-studio</em> 随安装包进 <em>vendor/</em>，只改输出层——<em>slide_emit.py</em> 直接吐平台 native slide，不再只产 HTML。</li>
+          <li><b>装完即跑</b>：自带 Python 3.12 与 Playwright 无头浏览器，你这边不必 pip install，也不必下浏览器。</li>
+          <li><b>实测</b>：原电池工作原理，9 页 26 步，125 秒，平台预览 9 页全在。</li>
+        </ul>
+      </div>
+      <div class="rblock">
+        <h3>出口排版这轮重做</h3>
+        <ul>
+          <li><b>表格</b>：不再给散字补线，改成整表重排——13px 内边距、行内垂直居中、隔行浅底、行线列线、左右与表底封口、右沿对齐卡片。</li>
+          <li><b>字号</b>：阶梯吸附 15/18/21/26/32/40/48，浅色块统一 1px 描边，页脚细线与页码。</li>
+          <li><b>静态化</b>：标签页、折叠、成分树这类 HTML 才玩得转的组件，摊成单列纵向流，不再叠成一坨。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="caliber">
+      <div class="h">第一次用要放 key</div>
+      <p>安装包不带 API key。把 key 写进 <em>%LOCALAPPDATA%\无垠学堂\deepseek.json</em>（<em>api_key / base_url / model</em> 三个字段），首次生成会自动合成配置。默认草稿档零配音，一节 9 页约 ¥0.35。</p>
+    </div>
+  </div>
+</section>
+
 <!-- 参数契约 -->
 <section id="contract">
   <div class="wrap">
@@ -509,31 +542,31 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;background:var(--bg-
   <div class="wrap dl">
     <div class="dl-main">
       <div class="tag">WINDOWS · X64</div>
-      <h3>无垠学堂 客户端 v0.1.10</h3>
+      <h3>无垠学堂 客户端 v0.1.11</h3>
       <div class="spec">
-        <span>351,016,411 字节</span>
-        <span>装后 1.31 GB</span>
+        <span>507,539,910 字节</span>
+        <span>装后约 1.9 GB</span>
         <span>Windows 10 / 11 · 64 位</span>
       </div>
-      <a class="btn" href="https://dl.raysun.asia/reach-academy-client-setup-0.1.10.exe">下载安装版（推荐）</a>
+      <a class="btn" href="https://dl.raysun.asia/reach-academy-client-setup-0.1.11.exe">下载安装版（推荐）</a>
       <div class="meta" style="color:rgba(255,255,255,.62);margin-top:10px">
         从 v0.1.6 起内置更新检查：启动时读本站 version.json，有新版会提示你下载。
       </div>
       <div class="meta" style="color:rgba(255,255,255,.45);margin-top:6px;font-size:12px">
         主线路是 Cloudflare 自定义域。下不动就换备用：
-        <a href="https://pub-49c9a6f6a5db4f98934f09c823cc2e09.r2.dev/reach-academy-client-setup-0.1.10.exe" style="color:#fff;text-decoration:underline">备用 1</a>
+        <a href="https://pub-49c9a6f6a5db4f98934f09c823cc2e09.r2.dev/reach-academy-client-setup-0.1.11.exe" style="color:#fff;text-decoration:underline">备用 1</a>
         ·
-        <a href="https://github.com/asd275/reach-academy-client/releases/download/v0.1.10-win64/reach-academy-client-setup-0.1.10.exe" style="color:#fff;text-decoration:underline">备用 2（GitHub）</a>
+        <a href="https://github.com/asd275/reach-academy-client/releases/download/v0.1.11-win64/reach-academy-client-setup-0.1.11.exe" style="color:#fff;text-decoration:underline">备用 2（GitHub）</a>
       </div>
     </div>
     <div class="dl-side">
       <h4>文件信息</h4>
       <dl>
-        <dt>版本</dt><dd>v0.1.10</dd>
-        <dt>大小</dt><dd>351,016,411 字节（334.8 MiB）</dd>
+        <dt>版本</dt><dd>v0.1.11</dd>
+        <dt>大小</dt><dd>507,539,910 字节（484.0 MiB）</dd>
         <dt>系统</dt><dd>Windows 10 / 11 · 64 位</dd>
-        <dt>安装后</dt><dd>约 1.3 GB（含卸载程序共 29,669 个文件）</dd>
-        <dt>SHA-256</dt><dd class="hash">3a566457d1ff0d497411909b84dea8c5aaae66105dee9bb69cb3049895194698</dd>
+        <dt>安装后</dt><dd>约 1.9 GB（含卸载程序共 31,156 个文件）</dd>
+        <dt>SHA-256</dt><dd class="hash">c21ca4767b8b4374dfdf8cc5ca311205253e7896f0f5cc722c3d274804eb7637</dd>
       </dl>
     </div>
   </div>
@@ -605,3 +638,5 @@ function toggle(btn){
 </script>
 </body>
 </html>
+
+

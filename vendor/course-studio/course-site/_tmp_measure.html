@@ -108,7 +108,7 @@
   .focus .side .nrow{flex:1 1 210px;padding:5.76px 12.8px}
 
   /* 卡片网格：无句图，规则/对比/总结（auto-fit 自动定列，窄屏不挤） */
-  .gridlay{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  .gridlay{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));
     gap:16.64px;align-content:start;align-items:start}
   .gridlay>.card{min-width:0}
   /* 独占整页（.body 唯一子元素）时撑满并垂直居中；与其他组件组合时用自然高度 */
@@ -223,8 +223,8 @@
   .cn{font-size:16.64px;color:#63666E;line-height:1.85}
   .cols{display:grid;gap:14.08px;align-items:start}
   .cols.two{grid-template-columns:1fr 1fr}
-  .cols.three{grid-template-columns:1fr 1fr 1fr}
-  .cols.four{grid-template-columns:repeat(4,1fr)}
+  .cols.three{grid-template-columns:1fr 1fr}
+  .cols.four{grid-template-columns:1fr 1fr}
   .cols.three>.card,.cols.four>.card{padding:25.92px 19.2px;display:flex;flex-direction:column;justify-content:center}
   .cols.three>.card>.pill,.cols.four>.card>.pill{align-self:flex-start;width:fit-content}
   .rowline{display:flex;align-items:center;gap:11.52px;padding:15.12px 0;border-bottom:1px dashed #EDEDEA}
@@ -339,22 +339,23 @@
   .stepper .ln{flex:1;height:2px;background:#E2E3E9;margin:0 10.24px;min-width:19.2px}
   .stepper .ln.done{background:var(--violet)}
 
-  /* 标签页 / 折叠面板 */
+  /* 标签页 / 折叠面板：静态 slide 没有"点开"这回事，
+     一律摊成全展开的纵向小节，面板全部可见，折叠的正文也全部打开 */
   .tabs{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .tabs .tab-head{display:flex;background:#F7F7F4;border-bottom:1px solid var(--line)}
+  .tabs .tab-head{display:none}
   .tabs .tabbt{padding:7.92px 17.92px;font-size:13.44px;font-weight:700;color:#7A7D85;cursor:pointer;border:none;
     background:transparent;font-family:var(--serif);border-bottom:2px solid transparent}
   .tabs .tabbt.on{color:var(--violet);border-bottom-color:var(--violet);background:#fff}
   .tabs .tab-body{padding:11.52px 17.92px;font-size:13.44px;color:#4A4D55}
+  .tabs .tab-panel{display:block !important;border-bottom:1px solid var(--line)}
+  .tabs .tab-panel:last-child{border-bottom:none}
   .accordion{border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .accordion .acc{border-bottom:1px solid var(--line)}
   .accordion .acc:last-child{border-bottom:none}
   .accordion .acc-head{display:flex;justify-content:space-between;align-items:center;padding:9.36px 17.92px;
     font-size:13.82px;font-weight:700;cursor:pointer;background:#fff}
-  .accordion .acc-head .ar{font-family:var(--en);color:var(--violet);transition:transform .25s}
-  .accordion .acc.open .ar{transform:rotate(45deg)}
-  .accordion .acc-body{padding:0 17.92px;max-height:0;overflow:hidden;transition:all .3s;font-size:13.06px;color:#5F626B}
-  .accordion .acc.open .acc-body{max-height:172.8px;padding:0 17.92px 10.8px}
+  .accordion .acc-head .ar{display:none}
+  .accordion .acc-body{padding:3px 17.92px 9px;max-height:none !important;overflow:visible;font-size:13.06px;color:#5F626B}
 
   /* 气泡 / 排版元素 */
   .bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;
@@ -393,13 +394,15 @@
   .compare ul{margin:0;padding-left:17.92px;font-size:13.06px;line-height:1.9}
 
   /* 时间轴：横向 + 纵向 */
-  .timeline{display:flex;position:relative;padding:17.28px 6.4px 3.6px}
-  .timeline::before{content:"";position:absolute;left:15.36px;right:15.36px;top:25.92px;height:2px;background:var(--line)}
-  .tl-item{flex:1;position:relative;text-align:center;padding:0 7.68px}
-  .tl-item .dot{width:14.08px;height:14.08px;border-radius:50%;margin:14.4px auto 6.48px;background:#fff;
-    border:3px solid var(--violet);position:relative;z-index:2}
-  .tl-item .when{font-family:var(--en);font-weight:700;font-size:13.82px;color:var(--violet)}
-  .tl-item .what{font-size:12.42px;color:#5F626B;margin-top:2.88px}
+  /* 时间线：纵向步进（横排三栏在 1600 画布上每栏只剩 430 宽，必然挤成小字） */
+  .timeline{display:flex;flex-direction:column;position:relative;padding:6.4px 0 2px}
+  .timeline::before{content:"";position:absolute;left:8.96px;top:16px;bottom:16px;width:2px;background:var(--line)}
+  .tl-item{position:relative;text-align:left;padding:0 0 16.64px 40.32px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item .dot{position:absolute;left:1.92px;top:6.4px;width:16px;height:16px;border-radius:50%;
+    background:#fff;border:3px solid var(--violet);z-index:2}
+  .tl-item .when{font-family:var(--en);font-weight:700;font-size:15.36px;color:var(--violet)}
+  .tl-item .what{font-size:14.72px;color:#5F626B;margin-top:3.6px;line-height:1.62}
   .vline{position:relative;padding-left:28.16px}
   .vline::before{content:"";position:absolute;left:6.4px;top:3.6px;bottom:3.6px;width:2px;background:var(--line)}
   .vline .vi{position:relative;margin-bottom:12.96px}
@@ -420,16 +423,14 @@
   .tree-children .tree-node{position:relative;padding-top:1.44px}
   .tree-children .tree-node::before{content:"";position:absolute;top:0;left:50%;width:2px;height:11.52px;background:var(--line)}
 
-  /* 解题流程 */
-  .steps{display:flex;counter-reset:step;flex-wrap:wrap}
-  .steps .step{flex:1;min-width:153.6px;position:relative;padding:0 17.92px 0 51.2px}
+  /* 解题流程：纵向排列（横排四步每步仅 1/4 宽，正文会被压到 12px 以下） */
+  .steps{display:flex;flex-direction:column;counter-reset:step;gap:12.96px}
+  .steps .step{position:relative;padding:0 0 0 51.2px}
   .steps .step::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;
     width:35.84px;height:35.84px;border-radius:50%;background:var(--violet);color:#fff;font-weight:800;
     display:flex;align-items:center;justify-content:center;font-family:var(--en)}
-  .steps .step::after{content:"";position:absolute;right:-10.24px;top:17.92px;width:20.48px;height:2px;background:var(--line)}
-  .steps .step:last-child::after{display:none}
-  .steps .step h4{margin:3.6px 0 2.16px;font-size:13.82px;font-weight:800}
-  .steps .step p{margin:0;font-size:12.42px;color:#5F626B}
+  .steps .step h4{margin:3.6px 0 2.16px;font-size:15.04px;font-weight:800}
+  .steps .step p{margin:0;font-size:14.4px;line-height:1.6;color:#5F626B}
 
   /* 规则算式 / 定义 / 通知 / 纯文字 */
   .formula{background:#262833;border-radius:12px;padding:15.84px;text-align:center;color:#fff}
@@ -640,7 +641,7 @@ const pad = n => String(n).padStart(2,'0');
 <script>
 /* ===== 数据：15 页 ===== */
 const AUDIO = {};  // 讲课视频模式注入 {full,cuts,steps,duration}；为空时播放按钮走定时连播兜底
-const PAGES = [{"k": "PRACTICE", "t": "通项公式直接代 n，递推公式顺着推", "sub": "先按递推公式把 a₁=2，aₙ₊₁=2aₙ 逐项推到 a₄，再练一道代入求项、一道归纳通项，最后把两种刻画数列的方式摆在一起对照。", "tip": "通项公式与递推公式是刻画数列的两种方式。", "s": 5, "body": "<div class=\"stack\"><div class=\"notice info\"><span class=\"ni\">题目</span><span>已知 a₁=2，aₙ₊₁=2aₙ，求 a₄。</span></div><div class=\"steps\"><div class=\"step\"><h4>先定起点</h4><p>递推公式给的是后一项与前一项的关系，所以第一步先把初始项 a₁=2 摆出来，这是往下推的出发点。</p></div><div class=\"step\" data-s=\"2\"><div class=\"step\" data-s=\"2\"><h4>推一项：取 n=1</h4><p></p></div><h4>推一项：取 n=1</h4><p>a₂=2a₁=2×2=4。每取一个 n，就由前一项算出紧挨着的后一项。</p></div><div class=\"step\" data-s=\"3\"><h4>继续推到底</h4><p>a₃=2a₂=8，a₄=2a₃=16，所以 a₄=16；数列为 2，4，8，16，…</p></div></div><div class=\"notice success\" data-s=\"3\"><span class=\"ni\">回头验</span><span>把每项和项数对上：n 每加 1 项就翻一倍，项 2，4，8，16 正好对应 n=1，2，3，4，推得对的。</span></div><div class=\"accordion\" data-s=\"4\"><div class=\"acc\"><div class=\"acc-head\">练习一：aₙ=3n-1，求 a₅<span class=\"ar\">+</span></div><div class=\"acc-body\">这是通项公式，直接把 n=5 代进去：a₅=3×5-1=14，不必从头一项一项推。</div></div><div class=\"acc\"><div class=\"acc-head\">练习二：2，4，8，16，… 归纳通项<span class=\"ar\">+</span></div><div class=\"acc-body\">每项都是 2 的幂，位置 n 与项对上：n=1 得 2，n=4 得 16，所以 aₙ=2ⁿ；代回前三项检验都对得上。</div></div></div><div class=\"compare\" data-s=\"5\"><div class=\"col\"><div class=\"card dark\"><b>通项公式 aₙ=f(n)</b><p>给出项数与项的对应，把任意正整数 n 代进去就得到第 n 项，如 aₙ=2n-1；但不是每个数列都写得出来。</p></div></div><div class=\"col\"><div class=\"card dark\"><b>递推公式 + 初始项</b><p>给出后一项由前一项怎么算，如 a₁=1，aₙ₊₁=aₙ+2；缺了初始项就定不下数列，求第 100 项要逐项推。</p></div></div></div><div class=\"bubble\" data-s=\"5\">同一个数列两种写法能互相换算：2，4，8，16，… 既可写 aₙ=2ⁿ，也可写 a₁=2，aₙ₊₁=2aₙ。</div></div>", "vo": ["题目给了 a₁=2，aₙ₊₁=2aₙ，要求 a₄。先抓起点 a₁=2，这是往下推的出发点。", "取 n=1，a₂=2a₁=2×2=4；每取一个 n，就由前一项算出紧挨着的后一项。", "再取 n=2、n=3，a₃=8，a₄=16，答案就是 16；反过来与项数核对，每往后一项翻一倍，推得没错。", "再看两题：通项公式直接代 n，a₅=3×5-1=14；由 2，4，8，16 归纳，aₙ=2ⁿ，代回检验成立。", "最后分开两种写法：通项公式代 n 出任意一项，递推公式靠前一项往后推，但必须配初始项。"], "marks": [{"si": 1, "text": "a₁=2", "kind": "hl", "scope": ".notice.info"}, {"si": 3, "text": "16", "kind": "circle", "scope": ".steps"}, {"si": 5, "text": "初始项", "kind": "under", "scope": ".compare"}]}];
+const PAGES = [{"k": "SUMMARY", "t": "一装置、两电极、三方向、四条件", "sub": "把本节课的知识压缩成一句口诀，再顺着电子流向把每一个词展开。", "tip": "抓住电子流向这条主线，正负极与反应类型自然清晰。", "s": 2, "body": "<div class=\"stack\"><div class=\"prose\">复习时不必从头翻笔记，只记住这一句：一装置、两电极、三方向、四条件。每说到一个词，就顺着它把整条链路还原出来。</div><div class=\"mind\"><div class=\"mcenter\">原电池工作原理</div><div class=\"mbranches\"><div class=\"mbr\"><span>→</span><span class=\"mnode\">一装置：化学能直接变成电能的装置，本质是自发氧化还原反应</span></div><div class=\"mbr\" data-s=\"2\"><span>→</span><span class=\"mnode\">两电极：负极活泼金属失电子被氧化，正极阳离子得电子被还原</span></div><div class=\"mbr\" data-s=\"2\"><span>→</span><span class=\"mnode\">三方向：电子由负极经外电路到正极，电流方向相反，内电路靠离子移动</span></div><div class=\"mbr\" data-s=\"2\"><span>→</span><span class=\"mnode\">四条件：两极活泼性不同、插入电解质溶液、闭合回路、自发氧化还原</span></div></div></div><div class=\"notice success\" data-s=\"2\"><span class=\"ni\">串一遍</span><span>Zn—Cu—稀硫酸：负极 Zn 氧化为 Zn²⁺，正极 H⁺ 还原为 H₂，电子走外电路、离子走内电路，总反应 Zn + 2H⁺ → Zn²⁺ + H₂↑。</span></div></div>", "vo": ["收尾记一句口诀：一装置、两电极、三方向、四条件，说全这四个词，整节课就装进脑子里了。", "顺手串一遍锌铜稀硫酸：负极锌氧化，正极氢离子还原，电子走外电路，离子走内电路。"], "marks": [{"si": 1, "text": "化学能直接变成电能", "kind": "hl", "scope": ".mind"}, {"si": 2, "text": "四条件", "kind": "circle", "scope": ".mind"}]}];
 </script>
 <script>
 /* ===== 交互 ===== */

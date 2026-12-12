@@ -18,7 +18,8 @@ TOK = os.environ['R2_TOKEN']
 KEY = os.environ['R2_KEY']
 PATH = os.environ['R2_FILE']
 PROXY = os.environ.get('R2_PROXY', 'http://127.0.0.1:10090')
-PART = 16 * 1024 * 1024
+PART = int(os.environ.get('R2_PART_MB', '16')) * 1024 * 1024
+WORKERS = int(os.environ.get('R2_WORKERS', '4'))
 
 handlers = [urllib.request.ProxyHandler({'http': PROXY, 'https': PROXY})] if PROXY else []
 opener = urllib.request.build_opener(*handlers)
@@ -50,13 +51,20 @@ def up(i):
     with open(PATH, 'rb') as f:
         f.seek((i - 1) * PART)
         blob = f.read(PART)
-    return call(f'{BASE}/part?key={KEY}&uploadId={upload_id}&n={i}', data=blob, method='PUT')
+    last = None
+    for attempt in range(4):
+        try:
+            return call(f'{BASE}/part?key={KEY}&uploadId={upload_id}&n={i}', data=blob, method='PUT')
+        except Exception as e:
+            last = e
+            time.sleep(1.5 * (attempt + 1))
+    raise last
 
 
 started = time.time()
 parts = []
 try:
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         futs = [pool.submit(up, i) for i in range(1, nparts + 1)]
         done = 0
         for fut in as_completed(futs):
@@ -80,3 +88,4 @@ res = call(f'{BASE}/complete?key={KEY}&uploadId={upload_id}',
            data=json.dumps({'parts': parts}).encode(), method='POST', ctype='application/json')
 print('complete: ' + json.dumps(res), flush=True)
 print('elapsed %.1fs' % (time.time() - started), flush=True)
+
