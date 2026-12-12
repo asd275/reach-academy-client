@@ -1,6 +1,6 @@
 ---
 name: reach-platform
-description: "无垠学堂平台的对象模型与能力边界。任务涉及建课、改课、给课件加页、出题/测验、小组活动、间隔复习、学习轨迹、班级名单、学情、配音或智能体时，先加载我。我写明：五种模块类型；课件页三种——幻灯片 / 测验 / GenUI 互动（课件里可直接放题，不必另建测验节点）；课件内容可由本项目 `deck-build`+`deck-replace` 整篇生成并回写（零额度、版式可控），也可走一键备课或上传已有 PPT；`deck-add-page` 能在任意位置插一页幻灯片（整篇回写 rematerialize，非页级 CRUD）；平台没有学案、教案、跨课程题库。老师用大白话（学案/小测/讲一练一/我的声音）时按 tools/aliases.json 归一再动手，不反问术语。不加载就靠猜，会撞 Unsupported module type 或白跑。"
+description: "无垠学堂平台的对象模型与能力边界。任务涉及建课、改课、给课件加页、出题/测验、小组活动、间隔复习、学习轨迹、班级名单、学情、配音或智能体时，先加载我。我写明：五种模块类型；课件页三种——幻灯片 / 测验 / GenUI 互动（课件里可直接放题，不必另建测验节点）；课件内容由老师自己的 course-studio 经 `deck-gen` 整课生成（产物直接是平台 slide）、`deck-replace` 整篇回写，`deck-build` 仅在没有 Python/key 时兜底，也可走一键备课或上传已有 PPT；`deck-add-page` 能在任意位置插一页幻灯片（整篇回写 rematerialize，非页级 CRUD）；平台没有学案、教案、跨课程题库。老师用大白话（学案/小测/讲一练一/我的声音）时按 tools/aliases.json 归一再动手，不反问术语。不加载就靠猜，会撞 Unsupported module type 或白跑。"
 ---
 
 # 无垠学堂平台 · 能力边界
@@ -56,7 +56,8 @@ description: "无垠学堂平台的对象模型与能力边界。任务涉及建
 **写页面有两条入口，都走同一条落库路径。** 平台没有页级 CRUD（`POST /workspace/pages` 实测 404，`PUT/PATCH /workspace/pages/{id}` 走 catch-all）；编辑器"点 + 号加页"实际是**整篇回写** `POST /api/reach-deck/workspace/rematerialize?<六字段>&moduleTitle=`，body 为 `{document, expectedDraftRevision, expectedContentDigest}`。命令行两条：
 
 - `deck-add-page`：只插一页（空白页 / 复制某页内容）。实测 2026-12-12 在副本课件上 45→49 页全 200，编辑器刷新后可见、页序正确。
-- `deck-build` + `deck-replace`：**整篇生成再整篇回写**。`deck-build` 把内容 JSON（页标题 + 卡片 + 一句话条）在本地编译成平台 native slide（1600×900、自由画布、带几何门），`deck-replace` 换掉全部幻灯片页、保留测验/互动页、写完自动回读校验。实测 2026-12-12：3 页生成稿回写副本课件成功，渲染正常，`narration` 后平台产出 301 字讲稿 + 音频 + 8 段。
+- `deck-gen`：**整课生成的正路**，调老师自己的 `reach-ai-bridge/course-studio`（`course-site/run_native.py`：大纲 → 逐页生成 → 渲染 native slide → 几何门多轮修复），产物直接是平台 slide JSON（`course-site/static/native/*.json`），不是 HTML。约 25–75 秒/页，要 Python + `course-site/config.json` 的 DeepSeek key。
+- `deck-build` + `deck-replace`：兜底与回写。`deck-build` 把内容 JSON 在本地编译成 native slide（机器上没有 Python/key 时才用），`deck-replace` 换掉全部幻灯片页、保留测验/互动页、写完自动回读校验。实测 2026-12-12：4 页 course-studio 生成稿 `deck-gen` 77 秒出、`deck-replace` 回写副本课件成功，110 元素，渲染与版式正常。
 
 它的边界要说准：
 - 能：从零攒一整套幻灯片；往任意位置插一页；保留模块里的 quiz / interactive 页（默认挪到末尾）。
@@ -65,15 +66,15 @@ description: "无垠学堂平台的对象模型与能力边界。任务涉及建
 
 读用 `deck-doc` / `pages` / `preview`，发布用 `publish-deck`，重生成讲稿用 `narration`。`deck-replace` 是"整份换页"，不是"替换文字"；改少量文字用 `deck.js replace`（离线工具）或界面。
 
-产出课件内容有五条路（第 1 条是本项目自己生成，2–3 是平台 AI 生成，4–5 是界面手工做）：
+产出课件内容有五条路（第 1 条是老师自己的生成器，2 是客户端兜底，3–4 是平台 AI 生成，5 是界面手工做）：
 
-1. **本项目直接生成**（零额度、版式可控）：模型写内容 JSON → `deck-build` → `deck-replace` → `narration`。细节见 `reach-slide` skill；页数、文案、配色都在自己手里。
-2. **一键备课**：`reach_prep_new` 在隔离区建草稿 → 平台 AI 生成整门课（课时计划 + 课件，默认就是 slide / quiz / GenUI 互动 混排）→ 确认后 `reach_prep_apply` 落进课程。全自动，但版式与文案由平台定。
-3. 平台上跑着的生成任务：`/api/reach-deck/generation/<jobId>` 可查进度。对应界面上「从零生成互动课件」的四步：教学设计 → 分页大纲 → Deck 工作台 → 生成完成。
-4. **上传已有 PPT**（界面上有，CLI 没有）：模块编辑页 → 右侧箭头 → 「上传我的 PPT 以开始」→ 解析并预览 → 「导入并生成讲稿、音频和动画」。老师要把现成 PPT 变课件时，告诉他在界面走这条，不要找 CLI 命令——126 条里没有。
-5. **Deck 工作台里手工改页**（界面最全）：点页面之间的 + 号选页型加空白页；改组件走"属性"；改讲稿要「保存讲稿并生成音频」；也可以跟右侧 DeckSmith 对话让 AI 改。
+1. **course-studio 生成**（正路）：一句话课题 → `deck-gen "课题" --pages=N`（可加 `--push=<ids.json>` 一步到草稿）→ `narration`。生成器就是老师仓库里的 `course-studio`，客户端只做回写、配音、验收。细节见 `reach-slide` skill。
+2. **客户端兜底编译**：没有 Python 或没有 DeepSeek key 时，模型写内容 JSON → `deck-build` → `deck-replace` → `narration`。零额度，但版式与文案自己写。
+3. **一键备课**：`reach_prep_new` 在隔离区建草稿 → 平台 AI 生成整门课（课时计划 + 课件，默认就是 slide / quiz / GenUI 互动 混排）→ 确认后 `reach_prep_apply` 落进课程。全自动，但版式与文案由平台定。
+4. 平台上跑着的生成任务：`/api/reach-deck/generation/<jobId>` 可查进度。对应界面上「从零生成互动课件」的四步：教学设计 → 分页大纲 → Deck 工作台 → 生成完成。
+5. **上传已有 PPT / Deck 工作台手工改**：上传 PPT 界面上有、CLI 没有（模块编辑页 → 右侧箭头 → 「上传我的 PPT 以开始」→ 「导入并生成讲稿、音频和动画」），127 条里没有；手工改页则点 + 号选页型、走"属性"、DeckSmith 对话。
 
-接到"做一节课件"时：从零做走 1（要平台风格走 2）；现成课件加一页用 `deck-add-page`；整份重做走 1 的第 2+3 步；要精细改某一页的内容，才回界面。
+接到"做一节课件"时：从零做走 1；没有 Python/key 走 2；要平台风格走 3；现成课件加一页用 `deck-add-page`；整份重做走 1 的回写+配音。
 
 ## 五、测验：两种用法别混
 
@@ -86,7 +87,7 @@ description: "无垠学堂平台的对象模型与能力边界。任务涉及建
 
 ## 六、平台没有的对象
 
-- **学案**：126 条命令里没有任何学案入口，官方手册 114 页全文也没有出现"学案"二字。能做的只有从课件导出 PDF，或另建一份 `reach-deck`。
+- **学案**：127 条命令里没有任何学案入口，官方手册 114 页全文也没有出现"学案"二字。能做的只有从课件导出 PDF，或另建一份 `reach-deck`。
 - **教案**：不是平台对象。手册里"教案"只出现一次，位置是「PPT 辅助生成功能：上传教案/PPT/练习题目，辅助生成」——它是**喂给 AI 的素材**，不是可以建、可以发、可以推给学生的对象。
 - **跨课程题库**：手册与命令表都没有。
 
@@ -143,7 +144,7 @@ node platform-client.js resolve "这节加个学案，发给学生自己看"
 2. 再查"这一类怎么用"——`reach_cli help <组>`。不带组名返回 11 个组：结构 / 课程 / 课件 / 测验 / 视频 / 活动 / 班级 / 课堂 / 轨迹 / 语音 / 广场。
 3. 最后查单条参数——`reach_cli <命令> --help`，或直接执行（写操作先用 `--dry` 预演）。
 
-**不要把 126 条命令整份读进上下文**：约 1.5 万 token，按组读不会漏、全表扫会漏。
+**不要把 127 条命令整份读进上下文**：约 1.5 万 token，按组读不会漏、全表扫会漏。
 
 ## 九、常见的错法（看到自己这样，停下来）
 
@@ -154,4 +155,5 @@ node platform-client.js resolve "这节加个学案，发给学生自己看"
 - 反问"你说的学案/讲义是哪种形态" → 老师在教的是课，不是在填平台术语表；先归一、先动手、再说明理解。
 - 一上来就 `reach_api` 乱打接口猜路径 → 先走 CLI，CLI 才对得上平台。
 - 用户说"加个练习"，直接新建课程 → 应该加在已有容器里（课件 quiz 页或 quiz 节点）。
+
 

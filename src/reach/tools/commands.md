@@ -75,8 +75,11 @@
 - **`deck-add-page`** — deck-add-page <ids.json> [--title=页标题] [--after=页码或pageId] [--copy=页码或pageId]  
   说明：真往课件里插一页（`POST /api/reach-deck/workspace/rematerialize?六字段&moduleTitle=`，body = 整篇 document + expectedDraftRevision + expectedContentDigest，与编辑器点 + 号同一条落库路径）。默认追加末尾，`--after` 插在指定页之后，`--copy` 复制某页幻灯片内容。只能插幻灯片页；整篇回写是覆盖式的，先读最新再写。  
   数据结构：参数是 JSON 文件路径
+- **`deck-gen`** — deck-gen <课题> [--pages=N] [--mode=auto|teach|science] [--studio=目录] [--python=解释器] [--push=ids.json]  
+  说明：整课生成的正路。调老师自己的 `reach-ai-bridge/course-studio` 里 `course-site/run_native.py`：大纲 → 逐页生成 → 渲染 native slide → 几何门多轮修复，产物直接是平台 slide JSON（不是 HTML 课件），落 `course-site/static/native/*.json`。约 25–75 秒/页。`--push` 生成完直接整篇回写。目录按 `--studio` → `REACH_COURSE_STUDIO` → 仓库同级 `reach-ai-bridge` 找；解释器按 `--python` → `REACH_PYTHON` → python/python3/py 找；需要 `course-site/config.json` 里的 DeepSeek key。  
+  数据结构：参数是文字课题
 - **`deck-build`** — deck-build <内容.json> [--out=deck.json] [--no-round]  
-  说明：内容 JSON（pages[].t/sub/kicker + els 零件）→ 平台 native slide JSON，纯本地生成、不调平台、不花额度。输出每页元素数、动画条数和几何门报警（越界/重叠/出框）。`--no-round` 用 preset 矩形代替自定义圆角路径。  
+  说明：兜底路（机器上没有 Python 或没有 key 时才用）。内容 JSON（pages[].t/sub/kicker + els 零件）→ 平台 native slide JSON，纯本地生成、不调平台、不花额度。输出每页元素数、动画条数和几何门报警（越界/重叠/出框）。`--no-round` 用 preset 矩形代替自定义圆角路径。  
   数据结构：参数是 JSON 文件路径
 - **`deck-replace`** — deck-replace <ids.json> <deck.json> [--dry] [--drop-non-slide]  
   说明：用生成的 deck 整篇替换课件幻灯片页：读最新 document → 换 pages/nativeSlides（自动补 revision=1、duration>0、pageId 唯一）→ rematerialize → 回读校验页数与元素数。默认保留模块里的非 slide 页（测验/互动）挪到末尾，`--drop-non-slide` 才丢；`--dry` 只把合并后的文档写到 TEMP，不写平台。覆盖式回写，先读最新避免 409。  

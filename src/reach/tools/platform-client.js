@@ -2977,6 +2977,70 @@ if (require.main === module) {
         else console.log('deck=' + out);
         break;
       }
+      case 'deck-gen': {
+        // deck-gen <主题> [--pages=N] [--mode=auto|teach|science] [--studio=目录] [--python=解释器] [--push=ids.json]
+        // 调 course-studio 的平台版链路（run_native.py）：大纲→逐页→渲染 native slide→几何门修复。
+        // 这条是唯一的整课生成路，产物直接是平台 slide JSON，不再走 HTML 模板。
+        if (!a1) { console.log('用法: deck-gen <主题> [--pages=N] [--mode=teach|science] [--studio=目录] [--push=ids.json]'); break; }
+        const arg = re => ((process.argv.slice(2).find(x => re.test(x)) || '').replace(re, ''));
+        const findStudio = () => {
+          const tries = [
+            arg(/^--studio=/),
+            process.env.REACH_COURSE_STUDIO,
+            path.join(__dirname, '..', '..', '..', '..', 'reach-ai-bridge', 'course-studio'),
+            path.join(process.env.USERPROFILE || '', 'reach-ai-bridge', 'course-studio'),
+            path.join(process.env.USERPROFILE || '', '插件', 'reach-ai-bridge', 'course-studio')
+          ].filter(Boolean);
+          for (const p of tries) if (p && fs.existsSync(path.join(p, 'course-site', 'run_native.py'))) return p;
+          return null;
+        };
+        const studio = findStudio();
+        if (!studio) {
+          console.log('找不到 course-studio。请设 REACH_COURSE_STUDIO 指向其目录，或用 --studio=');
+          process.exitCode = 1;
+          break;
+        }
+        const findPython = () => {
+          const explicit = arg(/^--python=/) || process.env.REACH_PYTHON;
+          const cands = explicit ? [[explicit, []]] : [['python', []], ['python3', []], ['py', ['-3']]];
+          for (const [cmd, pre] of cands) {
+            const r = spawnSync(cmd, [...pre, '-V'], { encoding: 'utf8' });
+            const txt = ((r.stdout || '') + (r.stderr || '')).trim();
+            if (/Python \d/.test(txt)) return [cmd, pre];
+          }
+          return null;
+        };
+        const py = findPython();
+        if (!py) { console.log('找不到 Python 解释器。装 Python 或用 --python= 指定路径。'); process.exitCode = 1; break; }
+        const pages = arg(/^--pages=/);
+        const mode = arg(/^--mode=/) || 'auto';
+        const site = path.join(studio, 'course-site');
+        const args = [path.join(site, 'run_native.py'), a1, '--mode', mode];
+        if (pages) args.push('--pages', pages);
+        const t0 = Date.now();
+        const r = spawnSync(py[0], [...py[1], ...args], {
+          cwd: site, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+          // 客户端里 process.execPath 是 Electron；带 ELECTRON_RUN_AS_NODE 后它能当 node 用，
+          // 这样不依赖用户机器上装了 node。
+          env: { ...process.env, NODE_BIN: process.execPath, ELECTRON_RUN_AS_NODE: '1' }
+        });
+        const all = ((r.stdout || '') + (r.stderr || '')).trim();
+        if (all) console.log(all);
+        if (r.status !== 0) { console.log('生成失败 exit=' + r.status); process.exitCode = r.status || 1; break; }
+        const m = all.match(/^OUT=(.+)$/m);
+        if (!m) { console.log('生成结束但没解析到 OUT=，产物应在 course-site/static/native/ 下'); break; }
+        const deck = m[1].trim();
+        console.log('用时 ' + Math.round((Date.now() - t0) / 1000) + 's');
+        console.log('deck=' + deck);
+        const pushIds = arg(/^--push=/);
+        if (pushIds) {
+          const ids = readIds(pushIds);
+          const rr = await deckReplace(ids, JSON.parse(fs.readFileSync(deck, 'utf8')), { keepNonSlide: true });
+          if (rr.status !== 200) console.log('回写失败 status=' + rr.status + ' ' + JSON.stringify(rr.data).slice(0, 300));
+          else console.log('已回写：' + rr.slides + ' 页幻灯片');
+        }
+        break;
+      }
       case 'deck-replace': {
         // deck-replace <ids.json> <deck.json> [--dry] [--drop-non-slide]
         if (!a1 || !a2) { console.log('用法: deck-replace <ids.json> <deck.json> [--dry]'); break; }

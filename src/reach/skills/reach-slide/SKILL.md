@@ -1,47 +1,97 @@
 ---
 name: reach-slide
-description: "「一句话课题 → 平台草稿里能播的一节课」。不接外部生成器：内容 JSON（页标题 + 卡片 + 一句话条）由模型自己写，`deck-build` 在本地把它编译成平台 native slide（1600×900、自由画布风格、几何门查越界/重叠），`deck-replace` 整篇回写进模块草稿（保留测验/互动页），`narration` 逐页生成平台讲稿与配音。凡是老师要「生成一节课/一节课件/把这个知识点做成课件/按大纲出几页」都用这条；只要加一页仍走 deck-add-page。"
+description: "「一句话课题 → 平台草稿里能播的一节课」。生成器是老师自己的 course-studio（`deck-gen` 调它的 `run_native.py`：大纲 → 逐页生成 → 渲染 native slide → 几何门多轮修复），产物直接是平台 slide JSON，不是 HTML 课件；`deck-replace` 整篇回写进模块草稿（保留测验/互动页），`narration` 逐页生成平台讲稿与配音。凡是老师要「生成一节课/一节课件/把这个知识点做成课件/按大纲出几页」都用这条；只要加一页仍走 deck-add-page。"
 ---
 
 # 生成一节课：三件事，一个闭环
 
 老师给一句课题（例："高二数学，数列的概念，一节新课"），最后要拿到的是**平台草稿里能播的一节课**：有页面、有讲稿、有配音、能预览。
 
-分成三步，每步都能单独验收，坏了只回退这一步：
-
 | 步 | 命令 | 干什么 | 不做什么 |
 |---|---|---|---|
-| 1 生成 | `deck-build <内容.json> --out=<deck.json>` | 内容 JSON → native slide JSON（本地，不花额度） | 不碰平台、不写讲稿 |
-| 2 回写 | `deck-replace <ids.json> <deck.json> [--dry]` | 读最新文档 → 换 pages/nativeSlides → rematerialize → 回读校验 | 不动 theme/resources/测验页 |
-| 3 配音 | `narration <ids.json> [页码...]` | 平台按页面元素生成讲稿 + TTS + 分段 | 不改版式 |
+| 1 生成 | `deck-gen <课题> [--pages=N] [--mode=teach\|science]` | 调 course-studio 的平台链路，产出 native slide JSON | 不碰平台、不写讲稿 |
+| 2 回写 | `deck-replace <ids.json> <deck.json> [--dry]` 或 `deck-gen ... --push=<ids.json>` | 读最新文档 → 换 pages/nativeSlides → rematerialize → 回读校验 | 不动 theme/resources/测验页 |
+| 3 配音 | `narration <ids.json> [页码...]` | 平台按页面元素生成讲稿 + TTS + 分段 | 不改版次 |
 
 顺序不能反：3 依赖 2 写进去的元素，2 依赖 1 产出的元素。**不要**先配音再回写，配音会被覆盖。
 
-## 一、动手之前：先把三件事定下来
+## 一、生成器只有一套：course-studio
 
-生成不是"随便出几页"，先读现值、再补缺口：
+`deck-gen` 不自己写内容，它就是把老师的 `reach-ai-bridge/course-studio` 拉起来跑：
 
-1. **目标模块**：`tree <courseId> --ids` 找到 `moduleType: reach-deck` 的节点，存成 ids.json。课程里没有课件模块就 `create-module` 一个，别硬塞进测验节点。
-2. **页数与深度**：这决定工作量，猜错要重做整节。老师没说的，问一句（例："这一节按 6 页讲完，还是拆成 10 页带例题？"）。
-3. **要不要留测验页**：模块里已有测验/互动页时，`deck-replace` 默认把它们保留在末尾；如果老师要"整节重做、不要旧的"，加 `--drop-non-slide`。
+- 找目录：`--studio=` → 环境变量 `REACH_COURSE_STUDIO` → 仓库同级 `reach-ai-bridge/course-studio` → `%USERPROFILE%\reach-ai-bridge\course-studio`。
+- 找解释器：`--python=` → `REACH_PYTHON` → `python` / `python3` / `py -3`。
+- 依赖：只吃 Python 标准库 + DeepSeek key（`course-site/config.json` 的 `providers.deepseek`）。缺 key 直接报错，不要拿别的生成器顶替。
 
-真课件的整篇回写是覆盖式的：**第一次一定在副本课上跑**（`course-copy <courseId> --nodes=<nodeId> --name=【生成测试】…`），确认渲染和讲稿都对了，再对真课动手。
+跑起来的样子（实测）：
 
-## 二、内容 JSON：写什么
+```
+deck-gen "数列的概念" --pages=4
+→ 大纲 4 页 → 逐页生成 → 渲染 native slide → 几何门报警 3 处 → 自动重出 2 页 → 无报警
+→ OUT=...\course-site\static\native\native_xxx.json（4 页 / 110 元素）
+```
 
-模型只写"这一页要说什么、怎么摆"，不写坐标像素级细节以外的技术字段。
+产物两种文件：`*.json`（平台格式，`nativeSlides` 数组，直接喂 `deck-replace`）、`*.pages.json`（元素源数据，排障用）。
+
+**耗时与额度**：约 25–75 秒/页，含几何门返工。多页课先跟老师确认页数，别默认 10 页。
+
+## 二、动手之前：先把三件事定下来
+
+1. **目标模块**：`tree <courseId> --ids` 找到 `moduleType: reach-deck` 的节点，存成 ids.json。没有课件模块就 `create-module`，别塞进测验节点。
+2. **页数与深度**：决定工作量，猜错整节重做。老师没说就问（例："这节按 6 页讲完，还是 10 页带例题？"）。
+3. **要不要留旧页**：模块已有测验/互动页时 `deck-replace` 默认保留在末尾；要整节重做加 `--drop-non-slide`。
+
+真课件整篇回写是覆盖式的：**第一次一定在副本课上跑**（`course-copy <courseId> --nodes=<nodeId> --name=【生成测试】…`），渲染与讲稿都对了，再动真课。
+
+## 三、生成后不满意怎么改
+
+- **整节重来**：改课题措辞或加 `--pages=`，重跑 `deck-gen`。
+- **单页版式坏**：几何门已经在 `run_native.py` 里自动重出该页；仍有报警就说明提示词约束不够，回 course-studio 调 `free_native_gen.py` 的零件说明，别在客户端里手写坐标硬顶。
+- **只在客户端兜底**（机器上没有 Python 或没有 key）：可以用 `deck-build <内容.json>` 把一份手写内容编译成 native slide，这是降级路，不是主路；用它的产物同样走 `deck-replace`。内容 JSON 的零件与坐标见本文件附录。
+
+## 四、验收：三个必须看的证据
+
+1. `deck-gen` 输出 `几何门：无报警`（`剩余报警：0`）。有报警先别回写。
+2. `deck-replace` 回读两行：`nativeSlides` 等于写入页数、元素数不为 0、revision 有变化。不一致就 `deck-doc` 复查，别发布。
+3. `pages <ids.json>` 看每页 `元素 / 讲稿字数 / 音频✓ / 分段`。讲稿 0 字 = `narration` 没跑或失败；音频 ✗ = TTS 没回。
+
+**视觉复核**（第一次用新主题时必做）：
+
+```
+node src/reach/tools/deck-render.js deck <拉下来的 deck.json> <out.html>
+msedge --headless --disable-gpu --hide-scrollbars --window-size=1600,900 --screenshot=<png> file:///<out.html>
+```
+
+截图就是学生看到的样子。看三件事：文字有没有溢出卡片、卡片有没有叠、底部条有没有压住正文。多页时整篇 HTML 是竖排的，要逐页截就先只留一页的 `pages`/`nativeSlides` 再渲染。
+
+## 五、平台会拒的地方（代码已兜住，出问题先看这几条）
+
+- `page.revision` 必须正整数；`slide.duration` 必须为正 —— `deck-replace` 自动补（按字数估 15–90 秒），讲稿重生后平台改成真实时长。
+- `pageId` 必须唯一 —— 换页统一发新 uuid。
+- 整篇回写是覆盖式：先读最新 `draftRevision/contentDigest`，乐观锁会挡并发写；读旧了 409，重读再来。
+- 非 slide 页不在 `nativeSlides` 里，重建 `pages` 会丢；`deck-replace` 默认挪末尾保留。
+
+## 六、回退
+
+- 版式写坏：`course-copy` 出副本，回写副本，不动原件。
+- 原件已被覆盖：平台没有草稿版本回滚 API，只能重生成一遍；所以第一次必须走副本。
+- 配音失败：`narration <ids.json> <页码>` 单页重试，别全量重跑。
+
+---
+
+## 附录：客户端兜底路 `deck-build` 的内容 JSON
+
+仅在没有 Python / 没有 key 时用。模型写"这一页要说什么、怎么摆"，本地编译成 native slide。
 
 ```json
 {
-  "course": "第1课时 史前中国",          // 会成为课件标题
-  "lesson": "第 1 课时 · 史前中国",       // 每页左上角 kicker 的默认值
+  "course": "第1课时 史前中国",
+  "lesson": "第 1 课时 · 史前中国",
   "pages": [
     {
       "t": "一块石头，把原始社会切成两段",
       "sub": "旧石器与新石器，靠的不是年代，是石器怎么造",
-      "kicker": "可省略；省略就用 lesson",
-      "head": true,                      // false = 不画页头，整页自己摆
-      "dots": true,                      // false = 不要点阵纸底
+      "head": true,
       "els": [
         { "k": "card", "x": 100, "y": 300, "w": 688, "h": 420, "color": "blue", "pad": 40,
           "tag": "旧石器时代", "title": "打制石器",
@@ -53,69 +103,12 @@ description: "「一句话课题 → 平台草稿里能播的一节课」。不�
 }
 ```
 
-**零件（`k`）**，够用就好，别自创：
+零件：`card`（卡片，`x/y/w/h` 必给，`solid` 彩色底，`color` 取 blue/green/orange/red/yellow/purple/brown）、`bar`（一句话条，自动贴底，一页一条放最后）、`text`、`chip`、`line`、`rect`、`round`、`fig`（内置图元）、`svg`（`viewBox` + `paths`，`d` 以 M/m 开头）。
 
-- `card`：卡片。`x/y/w/h` 必给；不给 `h` 会按内容自撑（宁可估高，平台不会自动撑）。`solid:true` 是彩色底，默认白底 + 顶部色条。`color` 取值 `blue/green/orange/red/yellow/purple/brown`。`tag` 是胶囊，`title` 是卡内小标题，`body` 是正文。`fig` 可插图元（见下）。
-- `bar`：一句话条。**自动贴底、自动撑满宽度、自动让出底边**，一页最多一条，放最后一个。
-- `text`：自由文字。`size` ≥ 34 时自动缩字号保一行不折行。
-- `chip`：小胶囊标注，越界自动收回安全区。
-- `line`：直线，`to:[x2,y2]`；`rect`：色块，`radius` 控圆角，`card:false` 不参与重叠检测；`round`：圆/椭圆。
-- `fig`：内置图元（`ship/compass/globe/coin/route/book/crown` 等，以 `styles/free-canvas/figures.js` 为准）。
-- `svg`：手绘路径，`viewBox:[w,h]` + `paths:[{d,fill,stroke,sw}]`，`d` 必须以 `M/m` 开头，否则被跳过并报警。
+坐标（1600×900，安全区 x 100–1500、y 27–873）：页头占 y 27–240，正文从 y≈290；卡片底边 ≤790（有 `bar` 时 ≤760）；横排 2 卡 `w=688` x=100/812，3 卡 `w=440` x=100/564/1028，4 卡 `w=320` x=100/460/820/1180；同行同 y 同 h，上下行间距 ≥24；卡片 `w` 不小于 300。
 
-**坐标铁律**（1600×900 画布，安全区 x 100–1500、y 27–873）：
+文案：一页一件事，页标题是判断或问题不是章节名；`tag` ≤12 字，`body` 40–70 字；`**双星号**` 包住要高亮的词（≤2 处/页）；不写"本页主要讲了…"。
 
-- 页头占 y 27–240 左右，正文块从 y ≈ 290 起，别压到标题。
-- 卡片底边最多到 y 790；有 `bar` 时最多到 760（bar 占底部 68px）。
-- 横排 2 卡：`w=688`，x=100 / 812。横排 3 卡：`w=440`，x=100 / 564 / 1028。横排 4 卡：`w=320`，x=100/460/820/1180。
-- 同一行卡片 `y` 相同，`h` 相同；上下两行之间留 ≥ 24px。
-- 卡片 `w` 不要小于 300（正文每行只剩 10 来个字，很难读）。
+## 一句话
 
-## 三、六种页型，抄坐标就行
-
-1. **对比页（两栏）**：两卡 `w=688 h=420 y=300`，左 `x=100` 右 `x=812`，左 `solid` 或两卡都白底+色条区分；`bar` 收一句判断。
-2. **并列三点**：三卡 `w=440 h=380 y=300`，`x=100/564/1028`，第三张 `solid:true` 做"共同点/结论"。
-3. **四格**：四卡 `w=320 h=300 y=372`，上方 300 位置放一条 `line` + 四个 18×18 的 `rect`（`radius:9`、`card:false`）当时间轴节点。
-4. **主张 + 两个支撑**：中间大卡 `w=680 h=430 x=460 y=290`（`solid:true`），左右各一张 `w=336 h=200 / h=206` 的小卡（左 x=100、右 x=1164，`y=290` 与 `y=514`）。
-5. **时间轴换页**：只有 `line` + 节点 + 四张卡，`head` 保留、`bar` 收口。
-6. **纯结论页**：`head:false`，一张大 `card` 居中（`x=250 w=1100 y=260 h=430`）+ `bar`。适合"这一节带走三句话"。
-
-## 四、文案规矩（决定成片像不像人话）
-
-- 一页只说一件事。页标题是一个**判断或问题**，不是章节名（"一块石头把原始社会切成两段"，不是"石器时代概述"）。
-- `tag` 是短语（≤ 12 字），`body` 一句话到两句话（40–70 字最佳）。整页正文超过 200 字就会挤，拆页。
-- 用 `**双星号**` 包住要荧光笔标出的词（最多 2 处/页），生成器会转成平台的原生底色高亮。
-- 不写"本页主要讲了…"这种废话；直接给事实、数字、对比。
-- 平台讲稿由页面文字生成，所以**页面写得多，讲稿就长**。想让人声讲更多，就把要点写进 `body`，而不是另写一段讲稿。
-
-## 五、验收：三个必须看的证据
-
-1. `deck-build` 输出 `几何门：无报警`。有报警就改坐标，别带着报警回写。
-2. `deck-replace` 回读那两行：`nativeSlides` 等于写入页数、元素数不为 0、revision 有变化。不一致就 `deck-doc` 复查，别发布。
-3. `pages <ids.json>` 看每页 `元素 / 讲稿字数 / 音频✓ / 分段`。讲稿 0 字说明 `narration` 没跑或失败；音频 ✗ 说明 TTS 没回。
-
-**视觉复核**（可选但强烈建议，尤其第一次用新配方）：
-
-```
-node tools/deck-render.js deck <拉下来的 deck.json> <out.html>
-msedge --headless --disable-gpu --hide-scrollbars --window-size=1600,900 --screenshot=<png> file:///<out.html>
-```
-
-`deck-render.js` 把 materialized-document 渲染成 1600×900 的 HTML，截图就是学生看到的样子。看三件事：文字有没有溢出卡片、卡片有没有叠、bar 有没有压住正文。
-
-## 六、平台会拒的地方（已由代码兜住，出问题先看这几条）
-
-- `page.revision` 必须是正整数；`slide.duration` 必须为正 —— `deck-replace` 会自动补（按页面字数估 15–90 秒），讲稿重生后平台会改成真实时长。
-- `pageId` 必须唯一 —— 换页时统一发新 uuid，不复用旧 id。
-- 整篇回写是**覆盖式**：先读最新 `draftRevision/contentDigest`，平台乐观锁会挡住并发写；读旧了会 409，重读再来一遍即可。
-- 非 slide 页（测验/互动）不在 `nativeSlides` 里，直接重建 `pages` 会丢页；`deck-replace` 默认把它们挪到末尾保留，`--drop-non-slide` 才丢。
-
-## 七、回退
-
-- 只写坏了版式：`course-copy` 出一份新副本，回写副本，不动原件。
-- 原件已被覆盖：平台没有草稿版本回滚 API（拿不到旧 revision），只能重生成一遍；所以**第一次必须走副本**。
-- 配音失败：`narration <ids.json> <页码>` 单页重试，别全量重跑。
-
-## 八、一句话
-
-> 页面的样子由坐标决定，页面的内容由判断决定；先定页数与深度，再写文案，最后回写和配音——三步各自可验收，坏了只退一步。
+> 生成交给老师自己的 course-studio，客户端只做回写、配音和验收；不另造生成器，兜底路只在没有 Python 或没有 key 时用。

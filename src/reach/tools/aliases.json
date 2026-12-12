@@ -116,15 +116,15 @@
         "这节内容做成",
         "帮我备"
       ],
-      "target": "课程 → 章 → 节 → reach-deck 模块；内容由本项目生成（deck-build + deck-replace）",
+      "target": "课程 → 章 → 节 → reach-deck 模块；内容由老师自己的 course-studio 生成（deck-gen + deck-replace）",
       "do": [
         "courses 找课程 / create-course 新建 / tree 找 reach-deck 模块",
-        "写内容 JSON → deck-build 编译成 native slide（本地、零额度）",
+        "deck-gen \"课题\" --pages=N 调 course-studio 出 native slide（兜底才用 deck-build）",
         "deck-replace 整篇回写（第一次先 course-copy 副本）",
         "narration 逐页生成讲稿与配音",
         "publish-deck 发布给学生"
       ],
-      "say": "这一节我自己生成：先定页数与讲法，再写页面和文案，回写进草稿，最后配音；第一次在副本上跑给你看。",
+      "say": "这一节用你自己的 course-studio 生成：先定页数，它出大纲、逐页做页面、自己过几何门，我回写进草稿再配音；第一次在副本上跑给你看。",
       "ask": "只差三件事：落到哪门课哪一节、几页、要不要带随堂题"
     },
     {
