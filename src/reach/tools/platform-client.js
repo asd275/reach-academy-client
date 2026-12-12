@@ -2477,9 +2477,11 @@ if (require.main === module) {
             break;
           }
           if (c.constraints && c.constraints.length) {
-            const lines = c.constraints.map(k => k.kind === 'oneOf'
-              ? `互斥·${k.required ? '必须给一个' : '至多给一个'}: ${k.flags.map(f => '--' + f).join(' / ')}`
-              : `不能同给: ${k.flags.map(f => '--' + f).join(' 与 ')}（${k.reason}）`);
+            const lines = c.constraints.map(k => {
+              if (k.kind === 'oneOf') return `互斥·${k.required ? '必须给一个' : '至多给一个'}: ${k.flags.map(f => '--' + f).join(' / ')}`;
+              if (k.kind === 'companion') return `伴生: ${k.flags.map(f => '--' + f).join(' / ')} 需 --${k.requires}=${k.when || 'on'} 才有意义`;
+              return `不能同给: ${k.flags.map(f => '--' + f).join(' 与 ')}（${k.reason}）`;
+            });
             console.log('约束:\n  ' + lines.join('\n  '));
           }
           console.log(JSON.stringify(c, null, 2));

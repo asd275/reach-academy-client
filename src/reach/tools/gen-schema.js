@@ -165,11 +165,28 @@ function deriveFlags(body) {
     if (booleanOnly.has(n)) return 'boolean';
     return 'text';
   };
-  return [...names].map(n => ({
-    name: n,
-    takesValue: !booleanOnly.has(n),
-    kind: kindOf(n)
-  }));
+  return [...names].map(n => {
+    const f = { name: n, takesValue: !booleanOnly.has(n), kind: kindOf(n) };
+    const fmt = formatOf(body, n);
+    if (fmt) f.format = fmt;
+    return f;
+  });
+}
+
+// 值格式：代码里怎么切这个值，就是它的真实写法
+function formatOf(body, name) {
+  const esc = name.replace(/[-]/g, '\\-');
+  const delimName = d => (d === ',' ? '逗号' : d === '|' ? '竖线' : d === ':' ? '冒号' : `「${d}」`);
+  // const [a, b] = opt('x').split(':') → 多段
+  const seg = new RegExp(`\\[\\s*([A-Za-z_$][\\w$]*)\\s*,\\s*([A-Za-z_$][\\w$]*)\\s*(?:,\\s*([A-Za-z_$][\\w$]*)\\s*)?\\]\\s*=\\s*opt\\('${esc}'\\)\\.split\\('(.)'\\)`).exec(body);
+  if (seg) {
+    const parts = [seg[1], seg[2], seg[3]].filter(Boolean);
+    return `${delimName(seg[4])}分隔 ${parts.length} 段`;
+  }
+  // opt('x').split(',') → 列表
+  const list = new RegExp(`opt\\('${esc}'\\)\\.split\\('(.)'\\)`).exec(body);
+  if (list) return `${delimName(list[1])}分隔的列表`;
+  return null;
 }
 
 // ---------- 2.5 约束：互斥组与“必须选一个” ----------
@@ -225,10 +242,39 @@ function deriveConstraints(body) {
     const uniq = [...new Set(fs_)];
     if (uniq.length >= 2 && /!/.test(cond)) out.push({ kind: 'oneOf', flags: uniq, required: true });
   }
+  // ⑤ 伴生：开关类旗标与它的细项旗标
+  //    证据一：旗标名本身就成对（--switch / --switch-limit、--time / --time-limit、--a / --a-on）
+  //    证据二：`const v = onoff(opt('a'))` 之后 `if (v) { … opt('b') … }` —— b 只在 a 开时被读
+  const onoffVar = new Map(); // 变量 -> 旗标
+  for (const m of body.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*onoff\(opt\('([a-z0-9-]+)'\)\)/g)) onoffVar.set(m[1], m[2]);
+  const flagsAll = new Set([...body.matchAll(/opt\('([a-z0-9-]+)'\)/g)].map(m => m[1]));
+  const add = (child, parent, field, reason) => out.push({ kind: 'companion', flags: [child], requires: parent, when: 'on', field, reason });
+  for (const b of flagsAll) {
+    for (const a of flagsAll) {
+      if (a === b) continue;
+      if (b.startsWith(a + '-')) add(b, a, null, `--${b} 是 --${a} 的细项，--${a}=on 时才有意义`);
+    }
+  }
+  for (const m of body.matchAll(/if\s*\(\s*([A-Za-z_$][\w$]*)\s*(?:===?\s*true\s*)?\)\s*\{/g)) {
+    const parent = onoffVar.get(m[1]);
+    if (!parent) continue;
+    const start = m.index + m[0].length;
+    let depth = 1, i = start;
+    while (i < body.length && depth > 0) {
+      if (body[i] === '{') depth++;
+      else if (body[i] === '}') depth--;
+      i++;
+    }
+    const block = body.slice(start, i - 1);
+    for (const f of new Set([...block.matchAll(/opt\('([a-z0-9-]+)'\)/g)].map(x => x[1]))) {
+      if (f === parent) continue;
+      add(f, parent, null, `--${f} 只在 --${parent}=on 的分支里被读，开关没开时填了没用`);
+    }
+  }
   // 同一组别重复登记
   const dedup = [];
   for (const item of out) {
-    const key = item.kind + ':' + item.flags.slice().sort().join(',');
+    const key = item.kind + ':' + item.flags.slice().sort().join(',') + ':' + (item.requires || '');
     if (!dedup.some(x => x.key === key)) dedup.push({ key, item });
   }
   return dedup.map(x => x.item);
@@ -461,7 +507,9 @@ for (const c of cases) {
   const flags = [...new Set([...d.flags.map(f => f.name), ...docFlagNames])]
     .map(n => {
       const fromCode = d.flags.find(f => f.name === n);
-      return { name: n, takesValue: fromCode ? fromCode.takesValue : true, kind: fromCode ? fromCode.kind : 'text', source: fromCode ? 'code' : 'doc' };
+      const f = { name: n, takesValue: fromCode ? fromCode.takesValue : true, kind: fromCode ? fromCode.kind : 'text', source: fromCode ? 'code' : 'doc' };
+      if (fromCode && fromCode.format) f.format = fromCode.format;
+      return f;
     });
   // 旗标语义只在“名字本身说不清”时补（--type / --kind），名字唯一的不加赘述
   for (const f of flags) {

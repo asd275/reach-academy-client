@@ -25,9 +25,9 @@ description: "「缺什么就问什么」的追问技能。执行任何会写平
 **1）命令本身：读契约，不读散文。** 先归一选命令（`tools/aliases.json`，`reach_cli resolve "<原话>"`），再 `reach_cli schema <命令名>`。它返回这条命令的结构化契约：
 
 - `positional[]`：第几个位置参数、`required` 是真是假、依据是 `guard`（源码里有 `if (!a1)` 硬拦）还是 `doc-usage`（文档 usage 写了 `<...>`）；`requiredSource=unknown` 就是"代码里没拦、文档也没写死"，这种只能靠平台 400 兜底。
-- `flags[]`：每个旗标的 `kind`——`toggle` 是 `--x=on|off`、`number` 是数值、`switch` 是只判"给没给"（写什么值都被忽略）、`text` 是自由文本。名字说不清的旗标还会带 `meaning`（如 `--type` 在 `qz-points` 上是 `quizType`、在 `track-self-add` 上是 `moduleType`）和 `values`（该语义的取值），照着填。
+- `flags[]`：每个旗标的 `kind`——`toggle` 是 `--x=on|off`、`number` 是数值、`switch` 是只判"给没给"（写什么值都被忽略）、`text` 是自由文本。名字说不清的旗标还会带 `meaning`（如 `--type` 在 `qz-points` 上是 `quizType`、在 `track-self-add` 上是 `moduleType`）和 `values`（该语义的取值），照着填。带 `format` 的旗标要说清真实写法（`--type` 冒号分隔 2 段、`--answer` 逗号分隔、`--options` 竖线分隔），别当自由文本随便写。
 - `enums`：这条命令自己的值域（字段名对上位置参数名或旗标名才给）。值域只有三种来源：`alias`（别名表归一后的规范名，如 `moduleType`）、`code`（源码常量数组，如 `quizType`）、`doc`（文档等式，如 `stage`/`gradeLevel`/`subjectCode`）。**有值域就别自创值**，尤其 `subjectCode` 必须中文不能写 `physics`。
-- `constraints[]`：互斥约束，直接从源码分支推出来的。`kind=oneOf` 表示这几个旗标互斥（`required=true` 是**必须给一个**，`false` 是至多一个）；`kind=exclusive` 表示两个旗标**不能同给**，还带 `field`（它们把同一个字段分别置 true/false）。看到 it 就别整"都要"，只给一个；老师没说给哪个，就问一句"按哪种口径"。
+- `constraints[]`：约束，直接从源码分支推出来的。`kind=oneOf` 表示这几个旗标互斥（`required=true` 是**必须给一个**，`false` 是至多一个）；`kind=exclusive` 表示两个旗标**不能同给**，还带 `field`（它们把同一个字段分别置 true/false）；`kind=companion` 是伴生——只填 `flags` 里那个旗标、却不给 `requires` 那个开关 `=on`，等于白填（如 `qz-set` 的 `--switch-limit` 要配 `--switch=on`），这时要么补前提，要么别填。看到约束就别整"都要"，只给该给的那个；老师没说给哪个，就问一句"按哪种口径"。
 - `write` / `writeSource`：这条是不是真改平台数据，依据是 `method`（源码里字面 POST/PUT/PATCH/DELETE）还是 `helper:NAME`（调了会写的函数）。
 - `destructive`：删/撤这类不可逆的，问一次确认再动手。
 
