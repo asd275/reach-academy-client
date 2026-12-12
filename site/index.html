@@ -96,8 +96,8 @@ h2{font-size:29px;line-height:1.34;letter-spacing:-.01em}
   background:var(--bg-soft);font-family:ui-monospace,Menlo,Consolas,monospace;
 }
 .card-body ul{margin-top:12px;list-style:none;display:flex;flex-direction:column;gap:8px}
-.card-body li{font-size:13.5px;color:var(--ink-2);display:flex;gap:9px}
-.card-body li::before{content:"";flex:0 0 5px;height:5px;margin-top:9px;border-radius:50%;background:#C9D2E4}
+.card-body li{font-size:13.5px;color:var(--ink-2);display:block;position:relative;padding-left:15px}
+.card-body li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:#C9D2E4}
 
 /* 能力清单：带手册出处 */
 .real{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
@@ -108,8 +108,8 @@ h2{font-size:29px;line-height:1.34;letter-spacing:-.01em}
   border-radius:999px;padding:2px 9px;font-weight:400;
 }
 .rblock ul{margin-top:14px;list-style:none;display:flex;flex-direction:column;gap:10px}
-.rblock li{font-size:13.5px;color:var(--ink-2);display:flex;gap:10px}
-.rblock li::before{content:"";flex:0 0 5px;height:5px;margin-top:9px;border-radius:50%;background:#C9D2E4}
+.rblock li{font-size:13.5px;color:var(--ink-2);display:block;position:relative;padding-left:15px}
+.rblock li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:#C9D2E4}
 .rblock li b{color:var(--ink);font-weight:600}
 
 /* 口径块 */
@@ -202,8 +202,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;background:var(--bg-
   border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:4px 10px;align-self:flex-start;background:rgba(255,255,255,.06)}
 .tile h3{font-size:18px;margin-top:16px}
 .tile ul{margin-top:14px;list-style:none;display:flex;flex-direction:column;gap:10px}
-.tile li{font-size:13.2px;color:rgba(255,255,255,.8);display:flex;gap:9px}
-.tile li::before{content:"";flex:0 0 5px;height:5px;margin-top:8px;border-radius:50%;background:rgba(255,255,255,.5)}
+.tile li{font-size:13.2px;color:rgba(255,255,255,.8);display:block;position:relative;padding-left:15px}
+.tile li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.5)}
 .tile .foot{margin-top:auto;padding-top:18px;font-size:12px;color:rgba(255,255,255,.45)}
 .keys{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .krow{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
