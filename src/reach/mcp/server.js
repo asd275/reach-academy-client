@@ -17,7 +17,7 @@ const TOOLS = [
   {
     name: 'reach_cli',
     description:
-      '平台 CLI 全量命令入口（124 条子命令），覆盖班级/课程/课件/测验/课堂/成绩/广场/智能体等全部业务动作，适合复杂、多步任务。'
+      '平台 CLI 全量命令入口（126 条子命令），覆盖班级/课程/课件/测验/课堂/成绩/广场/智能体等全部业务动作，适合复杂、多步任务。'
       + '用法：cmd 传命令名，args 传参数数组（和命令行一致，支持 --yes/--dry/--json 这类旗标）。'
       + '常用命令：courses（我的课程）、course <courseId>（课程详情）、structure <courseId> <manifest.json>（重排骨架）、'
       + 'create-course <名称> <学段> <年级> <学科>、delete-course <courseId>、publish-deck <ids.json>、publish-quiz <courseId> <nodeId>、'
@@ -275,7 +275,7 @@ function runTool(script, args) {
   });
 }
 
-/** 跑平台 CLI（124 条子命令）：platform-client.js <cmd> [...args] */
+/** 跑平台 CLI（126 条子命令）：platform-client.js <cmd> [...args] */
 function runCli(cmd, args) {
   if (cmd === 'help' || cmd === 'list') {
     const argv = (Array.isArray(args) ? args : []).map(String);
@@ -305,7 +305,7 @@ function runCli(cmd, args) {
       }
     }
 
-    // help（无参数）→ 组目录，别一次吐 124 条
+    // help（无参数）→ 组目录，别一次吐 126 条
     if (!q && groups.length) {
       const lines = ['按对象分组的说明。用法：cmd=help，args=["<组名或英文别名>"]。', ''];
       for (const g of groups) {

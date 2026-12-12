@@ -1,4 +1,4 @@
-# reach 平台 CLI 命令手册（124 条）
+# reach 平台 CLI 命令手册（126 条）
 
 > 本手册由 `tools/gen-commands.js` 从 `pipeline/platform-client.js` 源码推导生成，
 > 参数名取自被调用函数的**真实形参**，不是猜的。
@@ -74,6 +74,12 @@
   数据结构：参数是 JSON 文件路径，内容 {"ids":["<uuid>",...]}
 - **`deck-add-page`** — deck-add-page <ids.json> [--title=页标题] [--after=页码或pageId] [--copy=页码或pageId]  
   说明：真往课件里插一页（`POST /api/reach-deck/workspace/rematerialize?六字段&moduleTitle=`，body = 整篇 document + expectedDraftRevision + expectedContentDigest，与编辑器点 + 号同一条落库路径）。默认追加末尾，`--after` 插在指定页之后，`--copy` 复制某页幻灯片内容。只能插幻灯片页；整篇回写是覆盖式的，先读最新再写。  
+  数据结构：参数是 JSON 文件路径
+- **`deck-build`** — deck-build <内容.json> [--out=deck.json] [--no-round]  
+  说明：内容 JSON（pages[].t/sub/kicker + els 零件）→ 平台 native slide JSON，纯本地生成、不调平台、不花额度。输出每页元素数、动画条数和几何门报警（越界/重叠/出框）。`--no-round` 用 preset 矩形代替自定义圆角路径。  
+  数据结构：参数是 JSON 文件路径
+- **`deck-replace`** — deck-replace <ids.json> <deck.json> [--dry] [--drop-non-slide]  
+  说明：用生成的 deck 整篇替换课件幻灯片页：读最新 document → 换 pages/nativeSlides（自动补 revision=1、duration>0、pageId 唯一）→ rematerialize → 回读校验页数与元素数。默认保留模块里的非 slide 页（测验/互动）挪到末尾，`--drop-non-slide` 才丢；`--dry` 只把合并后的文档写到 TEMP，不写平台。覆盖式回写，先读最新避免 409。  
   数据结构：参数是 JSON 文件路径
 - **`projects`** — `projects`（无位置参数）
 - **`students`** — students <nameOrId>

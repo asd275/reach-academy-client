@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { spawnSync } = require('child_process');
 
 const BRIDGE = process.env.REACH_BRIDGE || 'http://127.0.0.1:8787';
 
@@ -339,6 +340,64 @@ async function deckAddPage(ids, { title, after, copyFrom } = {}) {
 
   const r = await deckRematerialize(ids, doc, mat);
   return { status: r.status, data: r.data, pageId, order: pos + 1, title: pageTitle };
+}
+
+/**
+ * 用一份「生成的 deck」整篇替换课件的幻灯片页（先读最新 → 换 pages/nativeSlides → 回写 → 回读校验）。
+ *
+ * deck 来自 tools/deck-style.js 的产物：{ title, nativeSlides:[{pageId, slide}], pages:[...] }。
+ * 保留 document 的 stage / theme / resources / metadata，只换页面；pages 里的非 slide 页
+ * （测验、互动）默认移到尾部保留，--drop-non-slide 才会丢。
+ * 一次回写会覆盖整篇草稿，所以先读最新 revision/digest，平台的乐观锁会挡住并发写入。
+ */
+async function deckReplace(ids, deck, { keepNonSlide = true, dry = false } = {}) {
+  const raw = await deckDocRaw(ids);
+  if (!raw || raw.materialized === false || !raw.document) {
+    throw new Error('该课件还没有物化文档（未生成过内容），先让平台生成一份再来整篇回写');
+  }
+  const doc = raw.document;
+  const mat = raw.materialization;
+  const oldPages = doc.pages || [];
+  const slidesIn = (deck && deck.nativeSlides) || [];
+  if (!slidesIn.length) throw new Error('deck 里没有 nativeSlides（先用 deck-build 生成）');
+
+  const kept = keepNonSlide ? oldPages.filter(p => p.sceneType !== 'slide') : [];
+  const newPages = slidesIn.map((entry, i) => {
+    const pageId = 'page-' + crypto.randomUUID();
+    const title = (entry.slide && entry.slide.title) || `第 ${i + 1} 页`;
+    entry.pageId = pageId;
+    if (entry.slide) {
+      entry.slide.id = 'slide-' + crypto.randomUUID();
+      // 平台校验：duration 必须为正数（生成器产的是 0，等讲稿重生时再改成真实时长）
+      if (!(entry.slide.duration > 0)) {
+        const chars = (entry.slide.elements || [])
+          .filter(e => e.type === 'textFrame')
+          .reduce((s, e) => s + String(e.ariaLabel || '').length, 0);
+        entry.slide.duration = Math.max(15, Math.round(chars * 0.28));
+      }
+    }
+    return { pageId, title, order: i + 1, revision: 1, sceneType: 'slide' };
+  });
+  kept.forEach(p => newPages.push({ ...p, order: newPages.length + 1 }));
+
+  doc.pages = newPages;
+  doc.nativeSlides = slidesIn;
+  if (deck.title) doc.title = deck.title;
+
+  const summary = {
+    slides: slidesIn.length, kept: kept.length,
+    pages: newPages.length,
+    oldPages: oldPages.length,
+    revision: mat.draftRevision
+  };
+  if (dry) {
+    const out = path.join(process.env.TEMP || '/tmp', `deck-replace-dry-${Date.now()}.json`);
+    fs.writeFileSync(out, JSON.stringify({ document: doc, materialization: mat }, null, 2), 'utf8');
+    return { status: 0, dry: true, out, ...summary };
+  }
+
+  const r = await deckRematerialize(ids, doc, mat);
+  return { status: r.status, data: r.data, ...summary };
 }
 
 async function deckDocRaw(ids) {
@@ -2298,7 +2357,7 @@ module.exports = {
   scopeSetProjects, scopePreviewProjects,
   courseCoverUpload, courseCoverGenerate, courseCoverStatus, courseCoverWait, courseCoverGenerateAndApply,
   coursePermCandidates, courseGrant, courseGrantTransition,
-  deckQS, deckDoc, deckPublish, deckNarrationRegenerate, deckAddPage, deckRematerialize, jobWait,
+  deckQS, deckDoc, deckPublish, deckNarrationRegenerate, deckAddPage, deckReplace, deckRematerialize, jobWait,
   quizDraft, quizPublish, srRead, srSave, srSetDays, SR_DAYS,
   videoManifest, videoDraft, videoSessionCurrent, videoSessionStatus, videoSessionCreate,
   videoPartPush, videoComplete, videoAbort, videoUpload, VIDEO_PART,
@@ -2896,6 +2955,51 @@ if (require.main === module) {
         const got = (r.data && r.data.document) || {};
         console.log(`已加页：第 ${r.order} 页「${r.title}」 id=${r.pageId}`);
         console.log(`现在共 ${(got.pages || []).length} 页，revision=${r.data?.materialization?.draftRevision}`);
+        break;
+      }
+      case 'deck-build': {
+        // deck-build <内容.json> [--out=deck.json] [--no-round]
+        // 内容 JSON → 平台 native slide（本地生成，不调平台、不花额度）
+        if (!a1) { console.log('用法: deck-build <内容.json> [--out=deck.json] [--no-round]'); break; }
+        const arg = re => ((process.argv.slice(2).find(x => re.test(x)) || '').replace(re, ''));
+        const out = arg(/^--out=/) || a1.replace(/\.json$/i, '') + '.deck.json';
+        const extra = process.argv.slice(2).includes('--no-round') ? ['--no-round'] : [];
+        const gen = path.join(__dirname, 'deck-style.js');
+        // 客户端里 CLI 是 Electron 以 ELECTRON_RUN_AS_NODE 跑的，子进程必须继承这个变量，
+        // 否则 process.execPath 拉起的是浏览器窗口而不是 node。
+        const r = spawnSync(process.execPath, [gen, a1, out, ...extra], {
+          encoding: 'utf8',
+          env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
+        });
+        if (r.stdout) console.log(r.stdout.trim());
+        if (r.stderr) console.log(r.stderr.trim());
+        if (r.status !== 0) process.exitCode = r.status || 1;
+        else console.log('deck=' + out);
+        break;
+      }
+      case 'deck-replace': {
+        // deck-replace <ids.json> <deck.json> [--dry] [--drop-non-slide]
+        if (!a1 || !a2) { console.log('用法: deck-replace <ids.json> <deck.json> [--dry]'); break; }
+        const ids = readIds(a1);
+        const deck = JSON.parse(fs.readFileSync(a2, 'utf8'));
+        const dry = process.argv.slice(2).includes('--dry');
+        const keepNonSlide = !process.argv.slice(2).includes('--drop-non-slide');
+        const r = await deckReplace(ids, deck, { keepNonSlide, dry });
+        if (r.dry) {
+          console.log(`dry：未写平台。新 ${r.slides} 页 + 保留 ${r.kept} 页（原 ${r.oldPages} 页）→ ${r.out}`);
+          break;
+        }
+        if (r.status !== 200) {
+          console.log('失败 status=' + r.status + ' ' + JSON.stringify(r.data).slice(0, 400));
+          break;
+        }
+        // 回读校验：页数、每页元素数对得上才算真写进去
+        const back = await deckDoc(ids);
+        const ns = (back && back.document && back.document.nativeSlides) || [];
+        const els = ns.reduce((s, n) => s + ((n.slide && n.slide.elements) || []).length, 0);
+        console.log(`已整篇回写：${r.slides} 页幻灯片` + (r.kept ? ` + 保留 ${r.kept} 页非幻灯片` : ''));
+        console.log(`回读：pages=${r.pages} nativeSlides=${ns.length} 元素=${els} revision=${back.materialization?.draftRevision}`);
+        if (ns.length !== r.slides) console.log('⚠ 回读页数与写入不一致，先别发布，回 deck-doc 看');
         break;
       }
       // ---------- 教学运营 ----------

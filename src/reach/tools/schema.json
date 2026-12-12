@@ -2,12 +2,12 @@
   "meta": {
     "version": "reach-cli-schema/v1",
     "generatedFrom": "platform-client.js",
-    "sourceBytes": 208953,
-    "sourceLines": 3987,
-    "commands": 124,
-    "writeCommands": 77,
+    "sourceBytes": 214392,
+    "sourceLines": 4088,
+    "commands": 126,
+    "writeCommands": 78,
     "enumSets": 10,
-    "generatedAt": "2026-12-12T05:50:16.392Z",
+    "generatedAt": "2026-12-12T08:01:16.760Z",
     "note": "由 gen-schema.js 从源码分支推导；positional.required / flags 以 source 标注 code|doc，未推导出的进 audit 不臆造。"
   },
   "enums": {
@@ -125,7 +125,7 @@
       "group": "元命令",
       "groupInferred": false,
       "usage": "schema [<命令名>] [--audit] [--enums] [--json]",
-      "summary": "查参数契约：位置参数是否必填（来源是守卫还是文档 usage）、真实旗标（含同名旗标的 meaning 与取值）、读/写、是否不可逆；`--enums` 列全部值域（alias/code/doc 三来源）；`constraints` 列互斥约束（`oneOf` 必须/至多给一个，`exclusive` 不能同给）。不带参数列全表。由 gen-schema.js 从源码分支推导，改代码后重跑即可。",
+      "summary": "查参数契约：位置参数是否必填（来源是守卫还是文档 usage）、真实旗标（含同名旗标的 meaning 与取值、值格式 `format`）、读/写、是否不可逆；`--enums` 列全部值域（alias/code/doc 三来源）；`constraints` 列约束（`oneOf` 必须/至多给一个，`exclusive` 不能同给，`companion` 是伴生：某旗标只在 `requires` 那个开关 `=on` 时才有意义）。不带参数列全表。由 gen-schema.js 从源码分支推导，改代码后重跑即可。",
       "positional": [
         {
           "index": 1,
@@ -159,7 +159,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2448
+      "sourceLine": 2507
     },
     "resolve": {
       "name": "resolve",
@@ -174,7 +174,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2489
+      "sourceLine": 2550
     },
     "course": {
       "name": "course",
@@ -196,7 +196,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2494
+      "sourceLine": 2555
     },
     "courses": {
       "name": "courses",
@@ -211,7 +211,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2499
+      "sourceLine": 2560
     },
     "publish-deck": {
       "name": "publish-deck",
@@ -233,7 +233,7 @@
       "write": true,
       "writeSource": "helper:deckPublish",
       "destructive": false,
-      "sourceLine": 2508
+      "sourceLine": 2569
     },
     "publish-quiz": {
       "name": "publish-quiz",
@@ -261,7 +261,7 @@
       "write": true,
       "writeSource": "helper:quizPublish",
       "destructive": false,
-      "sourceLine": 2515
+      "sourceLine": 2576
     },
     "qz": {
       "name": "qz",
@@ -289,7 +289,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2521
+      "sourceLine": 2582
     },
     "qz-set": {
       "name": "qz-set",
@@ -398,7 +398,7 @@
       "write": true,
       "writeSource": "helper:quizPatchSettings",
       "destructive": false,
-      "sourceLine": 2537
+      "sourceLine": 2598
     },
     "qz-points": {
       "name": "qz-points",
@@ -480,7 +480,7 @@
       "write": true,
       "writeSource": "helper:quizSetPoints",
       "destructive": false,
-      "sourceLine": 2563
+      "sourceLine": 2624
     },
     "qz-variant": {
       "name": "qz-variant",
@@ -520,7 +520,7 @@
       "write": true,
       "writeSource": "helper:quizAddVariant",
       "destructive": false,
-      "sourceLine": 2577
+      "sourceLine": 2638
     },
     "qz-add": {
       "name": "qz-add",
@@ -554,7 +554,7 @@
       "write": true,
       "writeSource": "helper:quizAddQuestions",
       "destructive": false,
-      "sourceLine": 2585
+      "sourceLine": 2646
     },
     "qz-edit": {
       "name": "qz-edit",
@@ -650,7 +650,7 @@
       "write": true,
       "writeSource": "helper:quizUpdateQuestion",
       "destructive": false,
-      "sourceLine": 2593
+      "sourceLine": 2654
     },
     "qz-rm": {
       "name": "qz-rm",
@@ -684,7 +684,7 @@
       "write": true,
       "writeSource": "helper:quizRemoveQuestion",
       "destructive": false,
-      "sourceLine": 2608
+      "sourceLine": 2669
     },
     "qz-order": {
       "name": "qz-order",
@@ -718,7 +718,7 @@
       "write": true,
       "writeSource": "helper:quizReorder",
       "destructive": false,
-      "sourceLine": 2613
+      "sourceLine": 2674
     },
     "qz-sub": {
       "name": "qz-sub",
@@ -758,7 +758,7 @@
       "write": true,
       "writeSource": "helper:quizAddSubProblem",
       "destructive": false,
-      "sourceLine": 2619
+      "sourceLine": 2680
     },
     "qz-attach": {
       "name": "qz-attach",
@@ -805,7 +805,7 @@
       "write": true,
       "writeSource": "helper:quizAttach",
       "destructive": false,
-      "sourceLine": 2627
+      "sourceLine": 2688
     },
     "import-word": {
       "name": "import-word",
@@ -872,7 +872,7 @@
       "write": true,
       "writeSource": "helper:wordImportFile",
       "destructive": false,
-      "sourceLine": 2635
+      "sourceLine": 2696
     },
     "video": {
       "name": "video",
@@ -900,7 +900,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2654
+      "sourceLine": 2715
     },
     "video-upload": {
       "name": "video-upload",
@@ -947,7 +947,7 @@
       "write": true,
       "writeSource": "helper:videoUpload",
       "destructive": false,
-      "sourceLine": 2667
+      "sourceLine": 2728
     },
     "video-abort": {
       "name": "video-abort",
@@ -975,7 +975,7 @@
       "write": true,
       "writeSource": "helper:videoAbort",
       "destructive": false,
-      "sourceLine": 2678
+      "sourceLine": 2739
     },
     "video-sub": {
       "name": "video-sub",
@@ -1016,7 +1016,7 @@
       "write": true,
       "writeSource": "helper:videoDecideSubtitles",
       "destructive": false,
-      "sourceLine": 2685
+      "sourceLine": 2746
     },
     "video-sub-save": {
       "name": "video-sub-save",
@@ -1050,7 +1050,7 @@
       "write": true,
       "writeSource": "helper:videoSaveSubtitles",
       "destructive": false,
-      "sourceLine": 2701
+      "sourceLine": 2762
     },
     "video-preview": {
       "name": "video-preview",
@@ -1078,7 +1078,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2712
+      "sourceLine": 2773
     },
     "video-retry": {
       "name": "video-retry",
@@ -1113,7 +1113,7 @@
       "write": true,
       "writeSource": "helper:videoTranscode",
       "destructive": false,
-      "sourceLine": 2717
+      "sourceLine": 2778
     },
     "gc": {
       "name": "gc",
@@ -1141,7 +1141,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2727
+      "sourceLine": 2788
     },
     "gc-save": {
       "name": "gc-save",
@@ -1200,7 +1200,7 @@
       "write": true,
       "writeSource": "helper:gcSave",
       "destructive": false,
-      "sourceLine": 2736
+      "sourceLine": 2797
     },
     "gc-publish": {
       "name": "gc-publish",
@@ -1228,7 +1228,7 @@
       "write": true,
       "writeSource": "helper:gcPublishAuto",
       "destructive": false,
-      "sourceLine": 2748
+      "sourceLine": 2809
     },
     "gc-reviews": {
       "name": "gc-reviews",
@@ -1262,7 +1262,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2753
+      "sourceLine": 2814
     },
     "gc-review": {
       "name": "gc-review",
@@ -1284,7 +1284,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2762
+      "sourceLine": 2823
     },
     "gc-applications": {
       "name": "gc-applications",
@@ -1299,7 +1299,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2770
+      "sourceLine": 2831
     },
     "sr": {
       "name": "sr",
@@ -1334,7 +1334,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2777
+      "sourceLine": 2838
     },
     "sr-set": {
       "name": "sr-set",
@@ -1375,7 +1375,7 @@
       "write": true,
       "writeSource": "helper:srSetDays",
       "destructive": false,
-      "sourceLine": 2789
+      "sourceLine": 2850
     },
     "quiz-draft": {
       "name": "quiz-draft",
@@ -1403,7 +1403,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2801
+      "sourceLine": 2862
     },
     "publish-course": {
       "name": "publish-course",
@@ -1425,7 +1425,7 @@
       "write": true,
       "writeSource": "helper:quizPublish",
       "destructive": false,
-      "sourceLine": 2808
+      "sourceLine": 2869
     },
     "structure": {
       "name": "structure",
@@ -1453,7 +1453,7 @@
       "write": true,
       "writeSource": "method",
       "destructive": false,
-      "sourceLine": 2835
+      "sourceLine": 2896
     },
     "deck-doc": {
       "name": "deck-doc",
@@ -1475,7 +1475,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2852
+      "sourceLine": 2913
     },
     "deck-add-page": {
       "name": "deck-add-page",
@@ -1516,7 +1516,83 @@
       "write": true,
       "writeSource": "helper:deckAddPage",
       "destructive": false,
-      "sourceLine": 2878
+      "sourceLine": 2939
+    },
+    "deck-build": {
+      "name": "deck-build",
+      "group": "课件",
+      "groupInferred": false,
+      "usage": "deck-build <内容.json> [--out=deck.json] [--no-round]",
+      "summary": "内容 JSON（pages[].t/sub/kicker + els 零件）→ 平台 native slide JSON，纯本地生成、不调平台、不花额度。输出每页元素数、动画条数和几何门报警（越界/重叠/出框）。`--no-round` 用 preset 矩形代替自定义圆角路径。",
+      "positional": [
+        {
+          "index": 1,
+          "name": "内容.json",
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [
+        {
+          "name": "out",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "no-round",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "constraints": [],
+      "enums": {},
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2960
+    },
+    "deck-replace": {
+      "name": "deck-replace",
+      "group": "课件",
+      "groupInferred": false,
+      "usage": "deck-replace <ids.json> <deck.json> [--dry] [--drop-non-slide]",
+      "summary": "用生成的 deck 整篇替换课件幻灯片页：读最新 document → 换 pages/nativeSlides（自动补 revision=1、duration>0、pageId 唯一）→ rematerialize → 回读校验页数与元素数。默认保留模块里的非 slide 页（测验/互动）挪到末尾，`--drop-non-slide` 才丢；`--dry` 只把合并后的文档写到 TEMP，不写平台。覆盖式回写，先读最新避免 409。",
+      "positional": [
+        {
+          "index": 1,
+          "name": "ids.json",
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 2,
+          "name": "deck.json",
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [
+        {
+          "name": "dry",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        },
+        {
+          "name": "drop-non-slide",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "constraints": [],
+      "enums": {},
+      "write": true,
+      "writeSource": "helper:deckReplace",
+      "destructive": false,
+      "sourceLine": 2975
     },
     "projects": {
       "name": "projects",
@@ -1531,7 +1607,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2900
+      "sourceLine": 3001
     },
     "students": {
       "name": "students",
@@ -1553,7 +1629,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2906
+      "sourceLine": 3007
     },
     "progress": {
       "name": "progress",
@@ -1575,7 +1651,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2914
+      "sourceLine": 3015
     },
     "classroom": {
       "name": "classroom",
@@ -1597,7 +1673,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2923
+      "sourceLine": 3024
     },
     "course-perm": {
       "name": "course-perm",
@@ -1662,7 +1738,7 @@
       "write": true,
       "writeSource": "helper:courseGrantTransition",
       "destructive": false,
-      "sourceLine": 2939
+      "sourceLine": 3040
     },
     "course-cover": {
       "name": "course-cover",
@@ -1715,7 +1791,7 @@
       "write": true,
       "writeSource": "helper:courseCoverGenerate",
       "destructive": false,
-      "sourceLine": 2966
+      "sourceLine": 3067
     },
     "course-access": {
       "name": "course-access",
@@ -1762,7 +1838,7 @@
       "write": true,
       "writeSource": "helper:scopePreviewProjects",
       "destructive": false,
-      "sourceLine": 3010
+      "sourceLine": 3111
     },
     "course-config": {
       "name": "course-config",
@@ -1784,7 +1860,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3050
+      "sourceLine": 3151
     },
     "course-set": {
       "name": "course-set",
@@ -1854,7 +1930,7 @@
       "write": true,
       "writeSource": "helper:courseUpdateSettings",
       "destructive": false,
-      "sourceLine": 3064
+      "sourceLine": 3165
     },
     "class-create": {
       "name": "class-create",
@@ -1876,7 +1952,7 @@
       "write": true,
       "writeSource": "helper:createProject",
       "destructive": false,
-      "sourceLine": 3089
+      "sourceLine": 3190
     },
     "class-import": {
       "name": "class-import",
@@ -1923,7 +1999,7 @@
       "write": true,
       "writeSource": "helper:importPreview",
       "destructive": false,
-      "sourceLine": 3097
+      "sourceLine": 3198
     },
     "class-template": {
       "name": "class-template",
@@ -1945,7 +2021,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3125
+      "sourceLine": 3226
     },
     "class-edit": {
       "name": "class-edit",
@@ -1980,7 +2056,7 @@
       "write": true,
       "writeSource": "helper:updateProject",
       "destructive": false,
-      "sourceLine": 3132
+      "sourceLine": 3233
     },
     "class-add-student": {
       "name": "class-add-student",
@@ -2008,7 +2084,7 @@
       "write": true,
       "writeSource": "helper:addProjectStudent",
       "destructive": false,
-      "sourceLine": 3142
+      "sourceLine": 3243
     },
     "class-add-new": {
       "name": "class-add-new",
@@ -2061,7 +2137,7 @@
       "write": true,
       "writeSource": "helper:onboardStudent",
       "destructive": false,
-      "sourceLine": 3149
+      "sourceLine": 3250
     },
     "class-rm-student": {
       "name": "class-rm-student",
@@ -2089,7 +2165,7 @@
       "write": true,
       "writeSource": "helper:removeProjectStudent",
       "destructive": false,
-      "sourceLine": 3164
+      "sourceLine": 3265
     },
     "class-candidates": {
       "name": "class-candidates",
@@ -2117,7 +2193,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3171
+      "sourceLine": 3272
     },
     "class-del": {
       "name": "class-del",
@@ -2146,7 +2222,7 @@
       "write": true,
       "writeSource": "helper:deleteProject",
       "destructive": false,
-      "sourceLine": 3181
+      "sourceLine": 3282
     },
     "track-template": {
       "name": "track-template",
@@ -2174,7 +2250,7 @@
       "write": true,
       "writeSource": "helper:trackTemplateFromCourse",
       "destructive": false,
-      "sourceLine": 3189
+      "sourceLine": 3290
     },
     "track-assign": {
       "name": "track-assign",
@@ -2245,7 +2321,7 @@
       "write": true,
       "writeSource": "helper:assignTrackPlan",
       "destructive": false,
-      "sourceLine": 3202
+      "sourceLine": 3303
     },
     "track-unassign": {
       "name": "track-unassign",
@@ -2267,7 +2343,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3224
+      "sourceLine": 3325
     },
     "track-arr": {
       "name": "track-arr",
@@ -2296,7 +2372,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3231
+      "sourceLine": 3332
     },
     "track-policy": {
       "name": "track-policy",
@@ -2349,7 +2425,7 @@
       "write": true,
       "writeSource": "helper:trackPolicy",
       "destructive": false,
-      "sourceLine": 3246
+      "sourceLine": 3347
     },
     "track-save": {
       "name": "track-save",
@@ -2377,7 +2453,7 @@
       "write": true,
       "writeSource": "helper:trackArrangementSave",
       "destructive": false,
-      "sourceLine": 3269
+      "sourceLine": 3370
     },
     "track-archive": {
       "name": "track-archive",
@@ -2406,7 +2482,7 @@
       "write": true,
       "writeSource": "helper:trackArchive",
       "destructive": false,
-      "sourceLine": 3304
+      "sourceLine": 3405
     },
     "plan-show": {
       "name": "plan-show",
@@ -2428,7 +2504,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3312
+      "sourceLine": 3413
     },
     "plan-edit": {
       "name": "plan-edit",
@@ -2499,7 +2575,7 @@
       "write": true,
       "writeSource": "helper:planEdit",
       "destructive": false,
-      "sourceLine": 3320
+      "sourceLine": 3421
     },
     "track-stage-add": {
       "name": "track-stage-add",
@@ -2597,7 +2673,7 @@
       "write": true,
       "writeSource": "helper:templateEdit",
       "destructive": false,
-      "sourceLine": 3337
+      "sourceLine": 3438
     },
     "track-catalog": {
       "name": "track-catalog",
@@ -2631,7 +2707,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3373
+      "sourceLine": 3474
     },
     "track-self-add": {
       "name": "track-self-add",
@@ -2711,7 +2787,7 @@
       "write": true,
       "writeSource": "helper:trackSelfStudyAdd",
       "destructive": false,
-      "sourceLine": 3382
+      "sourceLine": 3483
     },
     "track-self-clear": {
       "name": "track-self-clear",
@@ -2733,7 +2809,7 @@
       "write": true,
       "writeSource": "helper:trackSelfStudyClear",
       "destructive": false,
-      "sourceLine": 3396
+      "sourceLine": 3497
     },
     "template-edit": {
       "name": "template-edit",
@@ -2774,7 +2850,7 @@
       "write": true,
       "writeSource": "helper:templateEdit",
       "destructive": false,
-      "sourceLine": 3402
+      "sourceLine": 3503
     },
     "market": {
       "name": "market",
@@ -2820,7 +2896,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3419
+      "sourceLine": 3520
     },
     "market-show": {
       "name": "market-show",
@@ -2842,7 +2918,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3432
+      "sourceLine": 3533
     },
     "star": {
       "name": "star",
@@ -2871,7 +2947,7 @@
       "write": true,
       "writeSource": "helper:courseSocial",
       "destructive": false,
-      "sourceLine": 3441
+      "sourceLine": 3542
     },
     "watch": {
       "name": "watch",
@@ -2900,7 +2976,7 @@
       "write": true,
       "writeSource": "helper:courseSocial",
       "destructive": false,
-      "sourceLine": 3441
+      "sourceLine": 3542
     },
     "course-copy": {
       "name": "course-copy",
@@ -2943,7 +3019,7 @@
       "write": true,
       "writeSource": "helper:copyCourse",
       "destructive": false,
-      "sourceLine": 3448
+      "sourceLine": 3549
     },
     "node-copy": {
       "name": "node-copy",
@@ -2984,7 +3060,7 @@
       "write": true,
       "writeSource": "helper:nodeReuse",
       "destructive": false,
-      "sourceLine": 3464
+      "sourceLine": 3565
     },
     "node-reuse": {
       "name": "node-reuse",
@@ -3025,7 +3101,7 @@
       "write": true,
       "writeSource": "helper:nodeReuse",
       "destructive": false,
-      "sourceLine": 3464
+      "sourceLine": 3565
     },
     "node-convert": {
       "name": "node-convert",
@@ -3053,7 +3129,7 @@
       "write": true,
       "writeSource": "helper:nodeConvert",
       "destructive": false,
-      "sourceLine": 3486
+      "sourceLine": 3587
     },
     "tracks": {
       "name": "tracks",
@@ -3068,7 +3144,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3492
+      "sourceLine": 3593
     },
     "track": {
       "name": "track",
@@ -3090,7 +3166,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3499
+      "sourceLine": 3600
     },
     "templates": {
       "name": "templates",
@@ -3105,7 +3181,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3504
+      "sourceLine": 3605
     },
     "plans": {
       "name": "plans",
@@ -3120,7 +3196,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3517
+      "sourceLine": 3618
     },
     "changes": {
       "name": "changes",
@@ -3142,7 +3218,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3522
+      "sourceLine": 3623
     },
     "assessments": {
       "name": "assessments",
@@ -3164,7 +3240,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3529
+      "sourceLine": 3630
     },
     "groups": {
       "name": "groups",
@@ -3179,7 +3255,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3537
+      "sourceLine": 3638
     },
     "voices": {
       "name": "voices",
@@ -3194,7 +3270,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3543
+      "sourceLine": 3644
     },
     "voice-slot-req": {
       "name": "voice-slot-req",
@@ -3223,7 +3299,7 @@
       "write": true,
       "writeSource": "helper:voiceRequestSlot",
       "destructive": false,
-      "sourceLine": 3556
+      "sourceLine": 3657
     },
     "voice-new": {
       "name": "voice-new",
@@ -3257,7 +3333,7 @@
       "write": true,
       "writeSource": "helper:voiceCreate",
       "destructive": false,
-      "sourceLine": 3564
+      "sourceLine": 3665
     },
     "voice-train": {
       "name": "voice-train",
@@ -3304,7 +3380,7 @@
       "write": true,
       "writeSource": "helper:voiceTrain",
       "destructive": false,
-      "sourceLine": 3577
+      "sourceLine": 3678
     },
     "voice-stat": {
       "name": "voice-stat",
@@ -3326,7 +3402,7 @@
       "write": true,
       "writeSource": "helper:voiceStatus",
       "destructive": false,
-      "sourceLine": 3590
+      "sourceLine": 3691
     },
     "agents": {
       "name": "agents",
@@ -3348,7 +3424,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3596
+      "sourceLine": 3697
     },
     "agent-set": {
       "name": "agent-set",
@@ -3407,7 +3483,7 @@
       "write": true,
       "writeSource": "helper:agentUpdate",
       "destructive": false,
-      "sourceLine": 3609
+      "sourceLine": 3710
     },
     "agent-reset": {
       "name": "agent-reset",
@@ -3435,7 +3511,7 @@
       "write": true,
       "writeSource": "helper:agentReset",
       "destructive": false,
-      "sourceLine": 3625
+      "sourceLine": 3726
     },
     "agent-del": {
       "name": "agent-del",
@@ -3470,7 +3546,7 @@
       "write": true,
       "writeSource": "helper:agentDelete",
       "destructive": false,
-      "sourceLine": 3632
+      "sourceLine": 3733
     },
     "kb": {
       "name": "kb",
@@ -3492,7 +3568,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3640
+      "sourceLine": 3741
     },
     "timetable": {
       "name": "timetable",
@@ -3507,7 +3583,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3646
+      "sourceLine": 3747
     },
     "tt-new": {
       "name": "tt-new",
@@ -3529,7 +3605,7 @@
       "write": true,
       "writeSource": "helper:timetableCreate",
       "destructive": false,
-      "sourceLine": 3655
+      "sourceLine": 3756
     },
     "tt-rename": {
       "name": "tt-rename",
@@ -3557,7 +3633,7 @@
       "write": true,
       "writeSource": "helper:timetablePatch",
       "destructive": false,
-      "sourceLine": 3661
+      "sourceLine": 3762
     },
     "tt-slot-add": {
       "name": "tt-slot-add",
@@ -3603,7 +3679,7 @@
       "write": true,
       "writeSource": "helper:timetableSlotAdd",
       "destructive": false,
-      "sourceLine": 3667
+      "sourceLine": 3768
     },
     "tt-slot-del": {
       "name": "tt-slot-del",
@@ -3631,7 +3707,7 @@
       "write": true,
       "writeSource": "helper:timetableSlotDelete",
       "destructive": false,
-      "sourceLine": 3675
+      "sourceLine": 3776
     },
     "tt-del": {
       "name": "tt-del",
@@ -3653,7 +3729,7 @@
       "write": true,
       "writeSource": "helper:timetableDelete",
       "destructive": false,
-      "sourceLine": 3681
+      "sourceLine": 3782
     },
     "reviews": {
       "name": "reviews",
@@ -3682,7 +3758,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3687
+      "sourceLine": 3788
     },
     "review-show": {
       "name": "review-show",
@@ -3704,7 +3780,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3699
+      "sourceLine": 3800
     },
     "review-save": {
       "name": "review-save",
@@ -3745,7 +3821,7 @@
       "write": true,
       "writeSource": "helper:reviewDraftSave",
       "destructive": false,
-      "sourceLine": 3710
+      "sourceLine": 3811
     },
     "review-pubs": {
       "name": "review-pubs",
@@ -3767,7 +3843,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3750
+      "sourceLine": 3851
     },
     "review-publish": {
       "name": "review-publish",
@@ -3796,7 +3872,7 @@
       "write": true,
       "writeSource": "helper:reviewPublish",
       "destructive": false,
-      "sourceLine": 3758
+      "sourceLine": 3859
     },
     "board": {
       "name": "board",
@@ -3825,7 +3901,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3771
+      "sourceLine": 3872
     },
     "board-stu": {
       "name": "board-stu",
@@ -3853,7 +3929,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3789
+      "sourceLine": 3890
     },
     "srl": {
       "name": "srl",
@@ -3868,7 +3944,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3798
+      "sourceLine": 3899
     },
     "tree": {
       "name": "tree",
@@ -3897,7 +3973,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3804
+      "sourceLine": 3905
     },
     "add-chapter": {
       "name": "add-chapter",
@@ -3925,7 +4001,7 @@
       "write": true,
       "writeSource": "helper:createChapter",
       "destructive": false,
-      "sourceLine": 3834
+      "sourceLine": 3935
     },
     "add-section": {
       "name": "add-section",
@@ -3959,7 +4035,7 @@
       "write": true,
       "writeSource": "helper:createSection",
       "destructive": false,
-      "sourceLine": 3839
+      "sourceLine": 3940
     },
     "add-node": {
       "name": "add-node",
@@ -4010,7 +4086,7 @@
       "write": true,
       "writeSource": "helper:createModuleNode",
       "destructive": false,
-      "sourceLine": 3844
+      "sourceLine": 3945
     },
     "rename": {
       "name": "rename",
@@ -4044,7 +4120,7 @@
       "write": true,
       "writeSource": "helper:renameNode",
       "destructive": false,
-      "sourceLine": 3854
+      "sourceLine": 3955
     },
     "rm-node": {
       "name": "rm-node",
@@ -4072,7 +4148,7 @@
       "write": true,
       "writeSource": "helper:deleteNode",
       "destructive": true,
-      "sourceLine": 3859
+      "sourceLine": 3960
     },
     "copy-node": {
       "name": "copy-node",
@@ -4100,7 +4176,7 @@
       "write": true,
       "writeSource": "helper:copyModuleNode",
       "destructive": false,
-      "sourceLine": 3864
+      "sourceLine": 3965
     },
     "unpublish": {
       "name": "unpublish",
@@ -4140,7 +4216,7 @@
       "write": true,
       "writeSource": "helper:unpublishModule",
       "destructive": true,
-      "sourceLine": 3869
+      "sourceLine": 3970
     },
     "publish-node": {
       "name": "publish-node",
@@ -4168,7 +4244,7 @@
       "write": true,
       "writeSource": "helper:quizPublish",
       "destructive": false,
-      "sourceLine": 3874
+      "sourceLine": 3975
     },
     "pages": {
       "name": "pages",
@@ -4190,7 +4266,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3899
+      "sourceLine": 4000
     },
     "narration": {
       "name": "narration",
@@ -4218,7 +4294,7 @@
       "write": true,
       "writeSource": "helper:deckNarrationRegenerate",
       "destructive": false,
-      "sourceLine": 3912
+      "sourceLine": 4013
     },
     "preview": {
       "name": "preview",
@@ -4240,7 +4316,7 @@
       "write": true,
       "writeSource": "helper:previewSession",
       "destructive": false,
-      "sourceLine": 3935
+      "sourceLine": 4036
     },
     "preview-node": {
       "name": "preview-node",
@@ -4268,7 +4344,7 @@
       "write": true,
       "writeSource": "helper:previewNode",
       "destructive": false,
-      "sourceLine": 3942
+      "sourceLine": 4043
     },
     "risks": {
       "name": "risks",
@@ -4290,7 +4366,7 @@
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3948
+      "sourceLine": 4049
     },
     "create-course": {
       "name": "create-course",
@@ -4370,7 +4446,7 @@
       "write": true,
       "writeSource": "helper:createCourse",
       "destructive": false,
-      "sourceLine": 3957
+      "sourceLine": 4058
     },
     "delete-course": {
       "name": "delete-course",
@@ -4392,7 +4468,7 @@
       "write": true,
       "writeSource": "helper:deleteCourse",
       "destructive": true,
-      "sourceLine": 3969
+      "sourceLine": 4070
     }
   },
   "audit": {
