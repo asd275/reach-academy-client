@@ -33,10 +33,10 @@
 | sceneType | 界面叫 | 数据在哪 | schema |
 |---|---|---|---|
 | `slide` | 幻灯片 | `nativeSlides[]`（elements 图形/文字） | `reach-deck-slide/v2` |
-| `interactive` | 互动 | 该页 `scene.documentHtml`（一段 HTML 场景） | `reach-interactive-scene/v2` |
-| `quiz` | 测验页 | 该页 `scene.content.questions`（题干/答案/解析/填空） | `reach-quiz-scene/v1` |
+| `quiz` | 测验（编辑器里就叫"测验"） | 该页 `scene.content.questions`（题干/答案/分值/附件题干） | `reach-quiz-scene/v1` |
+| `interactive` | GenUI 互动 | 该页 `scene.documentHtml`（HTML 场景，界面靠"上传 HTML"导入） | `reach-interactive-scene/v2` |
 
-> 证据等级：真实 document。5 份课件含 quiz 页，其中一份 78 页里夹了 40 多个。
+> 证据等级：真实 document + 官方手册。手册 3.4 节原文：「点击 ppt 页面之间的 + 号，选择新增页面类型即可新增（幻灯片/测验/GenUI 互动）」。
 
 **课件里可以直接放题目**。想在课中间做题有两条路，都成立：课件里插 quiz 页，或另建 quiz 节点（整节作业/考试用后者）。不要把"没有测验页"当成结论。
 
@@ -46,29 +46,32 @@
 
 **121 条命令里没有"往课件写页面"的入口。** `deck-doc` / `pages` / `preview` 是读，`publish-deck` 是发布，`narration` 是重生成讲稿——没有一条能新建或改写页面。
 
-产出课件内容只有三条路：
+产出课件内容有四条路：
 
 1. **一键备课**：`reach_prep_new` 在隔离区建草稿 → 平台 AI 生成整门课（课时计划 + 课件）→ `reach_prep_apply` 落进课程。推荐，agent 能全自动跑完。
-2. 平台上跑着的生成任务：`/api/reach-deck/generation/<jobId>` 可查进度。
-3. 老师在编辑器里手工做，或从别处导入 PPT。
+2. 平台上跑着的生成任务：`/api/reach-deck/generation/<jobId>` 可查进度。对应界面「从零生成互动课件」四步：教学设计 → 分页大纲 → Deck 工作台 → 完成。
+3. **上传已有 PPT**（界面有，CLI 没有）：模块编辑页 → 右侧箭头 → 「上传我的 PPT 以开始」→ 解析并预览 → 「导入并生成讲稿、音频和动画」。121 条命令里没有对应命令。
+4. **Deck 工作台手工做**（界面有，CLI 只能改字）：点页面之间的 + 号加空白页选页型；改内容走"属性"；改讲稿需「保存讲稿并生成音频」；也可用右侧 DeckSmith 对话让 AI 改。
 
-接到"做一节课件"时不要去找写页面的命令，直接走 1。
+接到"做一节课件"时不要去找写页面的命令，直接走 1（或让老师在界面走 3）。
 
 ## 四、平台没有的对象（最常被误认的）
 
-- **学案**：121 条命令里没有任何学案入口，教学台上也没见到这个对象。能做的只有从课件导出 PDF，或者另建一份 `reach-deck` 课件。不要在平台里找"学案页型/学案文档"。
-- **教案**：同上，没有。
-- 题目的归属：题目只存在于**某个 quiz 节点**里，没有跨课程的独立题库对象。要找题，先找到那个测验节点。
+- **学案**：121 条命令里没有任何学案入口，官方手册 114 页全文未出现"学案"。能做的只有从课件导出 PDF，或者另建一份 `reach-deck` 课件。不要在平台里找"学案页型/学案文档"。
+- **教案**：不是平台对象。手册里"教案"只出现一次，是「PPT 辅助生成功能：上传教案/PPT/练习题目，辅助生成」——喂给 AI 的素材，不是可建可发的对象。
+- 题目的归属：题目只存在于**某个 quiz 页**或**某个 quiz 节点**里，没有跨课程的独立题库对象。要找题，先找到那个容器。
 
-> 这一节是"没有对应命令、界面上也没见到"级别的结论，不是"平台绝无此物"。发现平台确实新增了，先改这份文件。
+> 这一节是"没有对应命令、界面与官方手册里也没有"级别的结论，不是"平台绝无此物"。发现平台确实新增了，先改这份文件。
 
 ## 四、意图 → 对象（教师一句话落到哪）
 
 | 教师说 | 落到 |
 |---|---|
 | 备一节课 / 做一节课 | 课程 → 节 → 若干模块（课件 + 测验 + 视频 + 活动） |
-| 加练习 / 出题 | 随堂小题放进课件 quiz 页；整节作业用 quiz 节点：`add-node <courseId> quiz <节id> <标题>` + `qz-add` |
-| 课件里加一页 | 页型见第二节：`slide` 幻灯片 / `interactive` 互动 / `quiz` 测验页 |
+| 加练习 / 出题 | 随堂小题放进课件 quiz 页；整节作业建 quiz 节点：`add-node <courseId> quiz <节id> <标题>` |
+| 出题 / 导入题目 | `qz-add <specs.json>` 手写；`import-word <file.docx> --mode=fast\|smart` 从 Word 解析导入；界面另有「学科网快速导入」 |
+| 课件里加一页 | 页型见第二节：`slide` 幻灯片 / `quiz` 测验 / `interactive` GenUI 互动 |
+| 把现成 PPT 变课件 | 界面「上传我的 PPT」→ 解析并预览 → 导入并生成讲稿音频（CLI 无此命令） |
 | 布置测验 / 考试 | quiz 节点 + `publish-quiz` |
 | 小组讨论 / 合作任务 | `group-collaboration` 节点 |
 | 每天/隔几天复习 | `spaced-review` 节点 + `sr-set --days=1,3,7` |
@@ -83,7 +86,7 @@
 | 界面上叫 | 代码/命令里叫 |
 |---|---|
 | 课件 | `reach-deck`、`deck-*` |
-| 幻灯片 / 互动 / 测验页 | sceneType = slide / interactive / quiz |
+| 幻灯片 / GenUI 互动 / 测验 | sceneType = slide / interactive / quiz |
 | 测验 | `quiz`、`qz-*` |
 | 讲稿 | narration / 台词 |
 | 附卷 | `qz-variant`（另出一套同结构的卷） |

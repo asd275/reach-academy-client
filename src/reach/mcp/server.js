@@ -212,10 +212,10 @@ const TOOLS = [
 // 平台边界硬约束：即使模型不加载 reach-platform skill，也不能凭先验猜这三件事。
 // 每条工具描述都带上，堵住「从工具门进来就看不到说明书」的缺口。
 const BOUNDARY =
-  '【平台事实·别凭先验猜】① 课件页型三种：slide 幻灯片 / interactive 互动 / quiz 测验页，'
-  + '课件里可直接放题，不必另建测验节点；② 121 条命令里没有「写课件页」的入口，'
-  + '课件内容只能靠一键备课（reach_prep_new → 确认 → reach_prep_apply）生成；'
-  + '③ 平台没有学案、教案、跨课程题库。'
+  '【平台事实·别凭先验猜】① 课件页型三种：slide 幻灯片 / quiz 测验 / interactive GenUI 互动，'
+  + '课件里可直接放题，不必另建测验节点；② 121 条命令里没有「写课件页」和「导入 PPT」的入口，'
+  + '课件内容只能靠一键备课（reach_prep_new → 确认 → reach_prep_apply）生成，'
+  + '上传已有 PPT 只能由老师在界面里做；③ 平台没有学案、教案、跨课程题库。'
   + '动手前先 reach_cli {cmd:"help",args:["capabilities"]} 读能力目录，或加载 reach-platform skill。';
 
 for (const t of TOOLS) {
