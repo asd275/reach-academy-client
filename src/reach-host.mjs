@@ -141,22 +141,34 @@ function seedTemplate(target, why) {
   }
 }
 
-// 平台能力 Skill：让 agent 在会话开始就看到「平台有什么对象、没有什么」，而不是每次现抓。
+// 出厂 Skill：让 agent 在会话开始就看到「平台有什么对象、没有什么」与「缺参数时怎么问」。
 // DSH 的 skill-filesystem 默认扫描 <DSH_HOME>/skills（rank 400），所以投放到那里即可，
 // 不改任何 profile 配置。每次启动幂等覆盖，好处是升级能同步正文，代价是用户改过的同名文件会被盖回。
-function ensurePlatformSkill(home) {
+function ensureBundledSkills(home) {
+  const root = path.join(REACH_ROOT, 'skills');
+  let dirs = [];
   try {
-    const src = path.join(REACH_ROOT, 'skills', 'reach-platform');
-    if (!fs.existsSync(path.join(src, 'SKILL.md'))) {
-      log('[skill] 出厂 skill 缺失: ' + src);
-      return;
-    }
-    const dst = path.join(home, 'skills', 'reach-platform');
-    fs.mkdirSync(path.dirname(dst), { recursive: true });
-    fs.cpSync(src, dst, { recursive: true, force: true });
-    log('[skill] reach-platform 已投放 → ' + dst);
+    dirs = fs.readdirSync(root, { withFileTypes: true })
+      .filter(d => d.isDirectory())
+      .map(d => d.name);
   } catch (e) {
-    log('[skill] 投放失败: ' + (e && e.message || e));
+    log('[skill] 出厂 skill 目录不可读: ' + root);
+    return;
+  }
+  for (const name of dirs) {
+    try {
+      const src = path.join(root, name);
+      if (!fs.existsSync(path.join(src, 'SKILL.md'))) {
+        log('[skill] 跳过（缺 SKILL.md）: ' + name);
+        continue;
+      }
+      const dst = path.join(home, 'skills', name);
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.cpSync(src, dst, { recursive: true, force: true });
+      log('[skill] ' + name + ' 已投放 → ' + dst);
+    } catch (e) {
+      log('[skill] 投放失败(' + name + '): ' + (e && e.message || e));
+    }
   }
 }
 
@@ -165,7 +177,7 @@ function ensureDshHome() {
     const home = resolveDshHome();
     process.env.DSH_HOME = home;
     seedTemplate(home, '隔离 DSH_HOME');
-    ensurePlatformSkill(home);
+    ensureBundledSkills(home);
     healOfficialProfile();
   } catch (e) {
     log('[home] 初始化失败: ' + (e && e.message || e));
