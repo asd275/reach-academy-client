@@ -2,40 +2,147 @@
   "meta": {
     "version": "reach-cli-schema/v1",
     "generatedFrom": "platform-client.js",
-    "sourceBytes": 208021,
-    "sourceLines": 3972,
+    "sourceBytes": 208370,
+    "sourceLines": 3978,
     "commands": 124,
     "writeCommands": 77,
-    "generatedAt": "2026-12-12T04:59:23.793Z",
+    "enumSets": 10,
+    "generatedAt": "2026-12-12T05:10:18.769Z",
     "note": "由 gen-schema.js 从源码分支推导；positional.required / flags 以 source 标注 code|doc，未推导出的进 audit 不臆造。"
+  },
+  "enums": {
+    "moduleType": {
+      "values": [
+        "reach-deck",
+        "quiz",
+        "spaced-review",
+        "video",
+        "group-collaboration"
+      ],
+      "source": "alias",
+      "note": "aliases.json objects 归一后的规范名"
+    },
+    "pageType": {
+      "values": [
+        "slide",
+        "quiz",
+        "interactive"
+      ],
+      "source": "alias",
+      "note": "aliases.json pages 归一后的规范名"
+    },
+    "quizType": {
+      "values": [
+        "single_choice",
+        "multiple_choice",
+        "fill_in_the_blank",
+        "cloze",
+        "fill_with_candidates",
+        "short_answer"
+      ],
+      "source": "code",
+      "note": "platform-client.js 的 QUIZ_TYPES"
+    },
+    "agentRole": {
+      "values": [
+        "teacher",
+        "teaching_assistant",
+        "classmate"
+      ],
+      "source": "code",
+      "note": "platform-client.js 的 AGENT_ROLES"
+    },
+    "agentField": {
+      "values": [
+        "displayName",
+        "enabled",
+        "languageCode",
+        "ttsVoiceId",
+        "clearVoiceClone"
+      ],
+      "source": "code",
+      "note": "platform-client.js 的 AGENT_UPDATE_FIELDS"
+    },
+    "readOnly": {
+      "values": [
+        "progress",
+        "class",
+        "edit_text",
+        "find_question",
+        "upload_ppt"
+      ],
+      "source": "code",
+      "note": "platform-client.js 的 READ_ONLY"
+    },
+    "mode": {
+      "values": [
+        "fast",
+        "smart"
+      ],
+      "source": "doc",
+      "note": null
+    },
+    "stage": {
+      "values": [
+        "小学",
+        "小学（五四制）",
+        "初中",
+        "初中（五四制）",
+        "高中"
+      ],
+      "source": "doc",
+      "note": null
+    },
+    "gradeLevel": {
+      "values": [
+        "高一",
+        "高二",
+        "高三"
+      ],
+      "source": "doc",
+      "note": null
+    },
+    "subjectCode": {
+      "values": [
+        "语文",
+        "数学",
+        "英语",
+        "物理",
+        "化学",
+        "生物",
+        "道法",
+        "历史",
+        "地理",
+        "其他"
+      ],
+      "source": "doc",
+      "note": null
+    }
   },
   "commands": {
     "schema": {
       "name": "schema",
       "group": "元命令",
       "groupInferred": false,
-      "usage": "schema [<命令名>] [--audit] [--json]",
-      "summary": "查参数契约：位置参数是否必填（来源是守卫还是文档 usage）、真实旗标、读/写、是否不可逆。不带参数列全表。由 gen-schema.js 从源码分支推导，改代码后重跑即可。",
+      "usage": "schema [<命令名>] [--audit] [--enums] [--json]",
+      "summary": "查参数契约：位置参数是否必填（来源是守卫还是文档 usage）、真实旗标、读/写、是否不可逆；`--enums` 列全部值域（alias/code/doc 三来源）。不带参数列全表。由 gen-schema.js 从源码分支推导，改代码后重跑即可。",
       "positional": [
         {
           "index": 1,
+          "name": "<命令名>",
           "required": true,
           "requiredSource": "guard"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
         {
           "name": "audit",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        },
+        {
+          "name": "enums",
           "takesValue": true,
           "kind": "text",
           "source": "doc"
@@ -47,6 +154,7 @@
           "source": "doc"
         }
       ],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
@@ -60,10 +168,11 @@
       "summary": "口语 → 平台对象/默认动作的本地归一，不连桥；返回 target、moduleType、steps、still_need。",
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2474
+      "sourceLine": 2480
     },
     "course": {
       "name": "course",
@@ -74,15 +183,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "id",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2479
+      "sourceLine": 2485
     },
     "courses": {
       "name": "courses",
@@ -92,10 +203,11 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2484
+      "sourceLine": 2490
     },
     "publish-deck": {
       "name": "publish-deck",
@@ -106,15 +218,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "ids.json",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:deckPublish",
       "destructive": false,
-      "sourceLine": 2493
+      "sourceLine": 2499
     },
     "publish-quiz": {
       "name": "publish-quiz",
@@ -125,20 +239,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizPublish",
       "destructive": false,
-      "sourceLine": 2500
+      "sourceLine": 2506
     },
     "qz": {
       "name": "qz",
@@ -149,20 +266,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2506
+      "sourceLine": 2512
     },
     "qz-set": {
       "name": "qz-set",
@@ -173,11 +293,13 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -244,10 +366,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizPatchSettings",
       "destructive": false,
-      "sourceLine": 2522
+      "sourceLine": 2528
     },
     "qz-points": {
       "name": "qz-points",
@@ -258,11 +381,13 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -287,10 +412,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizSetPoints",
       "destructive": false,
-      "sourceLine": 2548
+      "sourceLine": 2554
     },
     "qz-variant": {
       "name": "qz-variant",
@@ -301,30 +427,35 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "标题",
           "required": true,
           "requiredSource": "guard"
         },
         {
           "index": 4,
+          "name": "specs.json",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizAddVariant",
       "destructive": false,
-      "sourceLine": 2562
+      "sourceLine": 2568
     },
     "qz-add": {
       "name": "qz-add",
@@ -335,25 +466,29 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "specs.json",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizAddQuestions",
       "destructive": false,
-      "sourceLine": 2570
+      "sourceLine": 2576
     },
     "qz-edit": {
       "name": "qz-edit",
@@ -364,16 +499,19 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "ref",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -416,10 +554,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizUpdateQuestion",
       "destructive": false,
-      "sourceLine": 2578
+      "sourceLine": 2584
     },
     "qz-rm": {
       "name": "qz-rm",
@@ -430,25 +569,29 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "ref",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizRemoveQuestion",
       "destructive": false,
-      "sourceLine": 2593
+      "sourceLine": 2599
     },
     "qz-order": {
       "name": "qz-order",
@@ -459,25 +602,29 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "order",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizReorder",
       "destructive": false,
-      "sourceLine": 2598
+      "sourceLine": 2604
     },
     "qz-sub": {
       "name": "qz-sub",
@@ -488,30 +635,35 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "ref",
           "required": true,
           "requiredSource": "guard"
         },
         {
           "index": 4,
+          "name": "spec.json",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizAddSubProblem",
       "destructive": false,
-      "sourceLine": 2604
+      "sourceLine": 2610
     },
     "qz-attach": {
       "name": "qz-attach",
@@ -522,28 +674,27 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "题号|questionId",
           "required": true,
           "requiredSource": "guard"
         },
         {
           "index": 4,
+          "name": "file",
           "required": true,
           "requiredSource": "doc-usage"
-        },
-        {
-          "index": 5,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -554,10 +705,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizAttach",
       "destructive": false,
-      "sourceLine": 2612
+      "sourceLine": 2618
     },
     "import-word": {
       "name": "import-word",
@@ -568,33 +720,21 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "file.docx",
           "required": true,
           "requiredSource": "guard"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 5,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 6,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -617,10 +757,19 @@
           "source": "code"
         }
       ],
+      "enums": {
+        "mode": {
+          "values": [
+            "fast",
+            "smart"
+          ],
+          "source": "doc"
+        }
+      },
       "write": true,
       "writeSource": "helper:wordImportFile",
       "destructive": false,
-      "sourceLine": 2620
+      "sourceLine": 2626
     },
     "video": {
       "name": "video",
@@ -631,20 +780,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2639
+      "sourceLine": 2645
     },
     "video-upload": {
       "name": "video-upload",
@@ -655,28 +807,21 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "filePath",
           "required": true,
           "requiredSource": "guard"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 5,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -693,10 +838,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:videoUpload",
       "destructive": false,
-      "sourceLine": 2652
+      "sourceLine": 2658
     },
     "video-abort": {
       "name": "video-abort",
@@ -707,20 +853,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:videoAbort",
       "destructive": false,
-      "sourceLine": 2663
+      "sourceLine": 2669
     },
     "video-sub": {
       "name": "video-sub",
@@ -731,23 +880,15 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -764,10 +905,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:videoDecideSubtitles",
       "destructive": false,
-      "sourceLine": 2670
+      "sourceLine": 2676
     },
     "video-sub-save": {
       "name": "video-sub-save",
@@ -778,25 +920,29 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "cues.json",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:videoSaveSubtitles",
       "destructive": false,
-      "sourceLine": 2686
+      "sourceLine": 2692
     },
     "video-preview": {
       "name": "video-preview",
@@ -807,20 +953,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2697
+      "sourceLine": 2703
     },
     "video-retry": {
       "name": "video-retry",
@@ -831,11 +980,13 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -848,10 +999,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:videoTranscode",
       "destructive": false,
-      "sourceLine": 2702
+      "sourceLine": 2708
     },
     "gc": {
       "name": "gc",
@@ -862,20 +1014,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2712
+      "sourceLine": 2718
     },
     "gc-save": {
       "name": "gc-save",
@@ -886,11 +1041,13 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -927,10 +1084,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:gcSave",
       "destructive": false,
-      "sourceLine": 2721
+      "sourceLine": 2727
     },
     "gc-publish": {
       "name": "gc-publish",
@@ -941,20 +1099,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:gcPublishAuto",
       "destructive": false,
-      "sourceLine": 2733
+      "sourceLine": 2739
     },
     "gc-reviews": {
       "name": "gc-reviews",
@@ -983,10 +1144,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2738
+      "sourceLine": 2744
     },
     "gc-review": {
       "name": "gc-review",
@@ -997,15 +1159,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "reviewId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2747
+      "sourceLine": 2753
     },
     "gc-applications": {
       "name": "gc-applications",
@@ -1015,10 +1179,11 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2755
+      "sourceLine": 2761
     },
     "sr": {
       "name": "sr",
@@ -1029,18 +1194,15 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -1051,10 +1213,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2762
+      "sourceLine": 2768
     },
     "sr-set": {
       "name": "sr-set",
@@ -1065,11 +1228,13 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -1088,10 +1253,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:srSetDays",
       "destructive": false,
-      "sourceLine": 2774
+      "sourceLine": 2780
     },
     "quiz-draft": {
       "name": "quiz-draft",
@@ -1102,20 +1268,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "nodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2786
+      "sourceLine": 2792
     },
     "publish-course": {
       "name": "publish-course",
@@ -1126,15 +1295,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "manifest.json",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizPublish",
       "destructive": false,
-      "sourceLine": 2793
+      "sourceLine": 2799
     },
     "structure": {
       "name": "structure",
@@ -1145,20 +1316,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "manifest.json",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "method",
       "destructive": false,
-      "sourceLine": 2820
+      "sourceLine": 2826
     },
     "deck-doc": {
       "name": "deck-doc",
@@ -1169,15 +1343,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "ids.json",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2837
+      "sourceLine": 2843
     },
     "deck-add-page": {
       "name": "deck-add-page",
@@ -1188,23 +1364,9 @@
       "positional": [
         {
           "index": 1,
+          "name": "ids.json",
           "required": true,
           "requiredSource": "doc-usage"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -1227,10 +1389,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:deckAddPage",
       "destructive": false,
-      "sourceLine": 2863
+      "sourceLine": 2869
     },
     "projects": {
       "name": "projects",
@@ -1240,10 +1403,11 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2885
+      "sourceLine": 2891
     },
     "students": {
       "name": "students",
@@ -1254,15 +1418,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "nameOrId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2891
+      "sourceLine": 2897
     },
     "progress": {
       "name": "progress",
@@ -1273,15 +1439,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "arg1",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2899
+      "sourceLine": 2905
     },
     "classroom": {
       "name": "classroom",
@@ -1292,15 +1460,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "nameOrId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 2908
+      "sourceLine": 2914
     },
     "course-perm": {
       "name": "course-perm",
@@ -1311,6 +1481,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -1359,10 +1530,11 @@
           "source": "doc"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:courseGrantTransition",
       "destructive": false,
-      "sourceLine": 2924
+      "sourceLine": 2930
     },
     "course-cover": {
       "name": "course-cover",
@@ -1373,6 +1545,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -1409,10 +1582,11 @@
           "source": "doc"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:courseCoverGenerate",
       "destructive": false,
-      "sourceLine": 2951
+      "sourceLine": 2957
     },
     "course-access": {
       "name": "course-access",
@@ -1423,18 +1597,9 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -1463,10 +1628,11 @@
           "source": "doc"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:scopePreviewProjects",
       "destructive": false,
-      "sourceLine": 2995
+      "sourceLine": 3001
     },
     "course-config": {
       "name": "course-config",
@@ -1477,15 +1643,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3035
+      "sourceLine": 3041
     },
     "course-set": {
       "name": "course-set",
@@ -1496,6 +1664,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -1538,10 +1707,22 @@
           "source": "code"
         }
       ],
+      "enums": {
+        "stage": {
+          "values": [
+            "小学",
+            "小学（五四制）",
+            "初中",
+            "初中（五四制）",
+            "高中"
+          ],
+          "source": "doc"
+        }
+      },
       "write": true,
       "writeSource": "helper:courseUpdateSettings",
       "destructive": false,
-      "sourceLine": 3049
+      "sourceLine": 3055
     },
     "class-create": {
       "name": "class-create",
@@ -1552,15 +1733,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "班级名称",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:createProject",
       "destructive": false,
-      "sourceLine": 3074
+      "sourceLine": 3080
     },
     "class-import": {
       "name": "class-import",
@@ -1571,23 +1754,15 @@
       "positional": [
         {
           "index": 1,
+          "name": "班级",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "file.csv",
           "required": true,
           "requiredSource": "doc-usage"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -1610,10 +1785,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:importPreview",
       "destructive": false,
-      "sourceLine": 3082
+      "sourceLine": 3088
     },
     "class-template": {
       "name": "class-template",
@@ -1624,15 +1800,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "输出csv路径",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3110
+      "sourceLine": 3116
     },
     "class-edit": {
       "name": "class-edit",
@@ -1643,18 +1821,15 @@
       "positional": [
         {
           "index": 1,
+          "name": "班级|projectId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "新名称",
           "required": true,
           "requiredSource": "doc-usage"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -1665,10 +1840,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:updateProject",
       "destructive": false,
-      "sourceLine": 3117
+      "sourceLine": 3123
     },
     "class-add-student": {
       "name": "class-add-student",
@@ -1679,20 +1855,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "班级",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "studentId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:addProjectStudent",
       "destructive": false,
-      "sourceLine": 3127
+      "sourceLine": 3133
     },
     "class-add-new": {
       "name": "class-add-new",
@@ -1703,26 +1882,31 @@
       "positional": [
         {
           "index": 1,
+          "name": "班级",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "登录名",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "显示名",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 4,
+          "name": "学号",
           "required": false,
           "requiredSource": "doc-usage-optional"
         },
         {
           "index": 5,
+          "name": "年级",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
@@ -1735,10 +1919,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:onboardStudent",
       "destructive": false,
-      "sourceLine": 3134
+      "sourceLine": 3140
     },
     "class-rm-student": {
       "name": "class-rm-student",
@@ -1749,20 +1934,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "班级",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "studentId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:removeProjectStudent",
       "destructive": false,
-      "sourceLine": 3149
+      "sourceLine": 3155
     },
     "class-candidates": {
       "name": "class-candidates",
@@ -1773,20 +1961,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "班级",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "页码",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3156
+      "sourceLine": 3162
     },
     "class-del": {
       "name": "class-del",
@@ -1797,6 +1988,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "班级",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -1809,10 +2001,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:deleteProject",
       "destructive": false,
-      "sourceLine": 3166
+      "sourceLine": 3172
     },
     "track-template": {
       "name": "track-template",
@@ -1823,20 +2016,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "模板名",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:trackTemplateFromCourse",
       "destructive": false,
-      "sourceLine": 3174
+      "sourceLine": 3180
     },
     "track-assign": {
       "name": "track-assign",
@@ -1847,43 +2043,27 @@
       "positional": [
         {
           "index": 1,
+          "name": "templateId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "班级",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "天数",
           "required": false,
           "requiredSource": "doc-usage-optional"
         },
         {
           "index": 4,
+          "name": null,
           "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 5,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 6,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 7,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 8,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
+          "requiredSource": "unknown"
         }
       ],
       "flags": [
@@ -1918,10 +2098,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:assignTrackPlan",
       "destructive": false,
-      "sourceLine": 3187
+      "sourceLine": 3193
     },
     "track-unassign": {
       "name": "track-unassign",
@@ -1932,15 +2113,17 @@
       "positional": [
         {
           "index": 1,
+          "name": null,
           "required": false,
           "requiredSource": "unknown"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3209
+      "sourceLine": 3215
     },
     "track-arr": {
       "name": "track-arr",
@@ -1951,13 +2134,9 @@
       "positional": [
         {
           "index": 1,
+          "name": "trackId",
           "required": true,
           "requiredSource": "doc-usage"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -1968,10 +2147,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3216
+      "sourceLine": 3222
     },
     "track-policy": {
       "name": "track-policy",
@@ -1982,33 +2162,9 @@
       "positional": [
         {
           "index": 1,
+          "name": "trackId",
           "required": true,
           "requiredSource": "guard"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 5,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 6,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -2043,10 +2199,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:trackPolicy",
       "destructive": false,
-      "sourceLine": 3231
+      "sourceLine": 3237
     },
     "track-save": {
       "name": "track-save",
@@ -2057,20 +2214,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "trackId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "body.json",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:trackArrangementSave",
       "destructive": false,
-      "sourceLine": 3254
+      "sourceLine": 3260
     },
     "track-archive": {
       "name": "track-archive",
@@ -2081,6 +2241,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "trackId",
           "required": true,
           "requiredSource": "guard"
         }
@@ -2093,10 +2254,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:trackArchive",
       "destructive": false,
-      "sourceLine": 3289
+      "sourceLine": 3295
     },
     "plan-show": {
       "name": "plan-show",
@@ -2107,15 +2269,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "planId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3297
+      "sourceLine": 3303
     },
     "plan-edit": {
       "name": "plan-edit",
@@ -2126,48 +2290,9 @@
       "positional": [
         {
           "index": 1,
+          "name": "planId",
           "required": true,
           "requiredSource": "doc-usage"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 5,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 6,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 7,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 8,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 9,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -2220,10 +2345,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:planEdit",
       "destructive": false,
-      "sourceLine": 3305
+      "sourceLine": 3311
     },
     "track-stage-add": {
       "name": "track-stage-add",
@@ -2234,53 +2360,27 @@
       "positional": [
         {
           "index": 1,
+          "name": "templateId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "阶段序号|阶段名",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 4,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "guard"
-        },
-        {
-          "index": 5,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 6,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 7,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 8,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 9,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 10,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -2321,10 +2421,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:templateEdit",
       "destructive": false,
-      "sourceLine": 3322
+      "sourceLine": 3328
     },
     "track-catalog": {
       "name": "track-catalog",
@@ -2332,18 +2433,7 @@
       "groupInferred": false,
       "usage": "track-catalog [--collection=created|managed|favorited|teacher-shared] [--page=1]",
       "summary": null,
-      "positional": [
-        {
-          "index": 1,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        }
-      ],
+      "positional": [],
       "flags": [
         {
           "name": "collection",
@@ -2364,10 +2454,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3358
+      "sourceLine": 3364
     },
     "track-self-add": {
       "name": "track-self-add",
@@ -2378,38 +2469,21 @@
       "positional": [
         {
           "index": 1,
+          "name": "trackId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "guard"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 5,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 6,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 7,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -2438,10 +2512,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:trackSelfStudyAdd",
       "destructive": false,
-      "sourceLine": 3367
+      "sourceLine": 3373
     },
     "track-self-clear": {
       "name": "track-self-clear",
@@ -2452,15 +2527,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "trackId",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:trackSelfStudyClear",
       "destructive": false,
-      "sourceLine": 3381
+      "sourceLine": 3387
     },
     "template-edit": {
       "name": "template-edit",
@@ -2471,23 +2548,9 @@
       "positional": [
         {
           "index": 1,
+          "name": "templateId",
           "required": true,
           "requiredSource": "guard"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -2510,10 +2573,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:templateEdit",
       "destructive": false,
-      "sourceLine": 3387
+      "sourceLine": 3393
     },
     "market": {
       "name": "market",
@@ -2521,33 +2585,7 @@
       "groupInferred": false,
       "usage": "market [--collection=marketplace|created|managed|favorited|teacher-shared] [--q=] [--page=] [--size=] [--sort=]",
       "summary": null,
-      "positional": [
-        {
-          "index": 1,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 5,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        }
-      ],
+      "positional": [],
       "flags": [
         {
           "name": "collection",
@@ -2580,10 +2618,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3404
+      "sourceLine": 3410
     },
     "market-show": {
       "name": "market-show",
@@ -2594,15 +2633,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3417
+      "sourceLine": 3423
     },
     "star": {
       "name": "star",
@@ -2613,6 +2654,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "guard"
         }
@@ -2625,10 +2667,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:courseSocial",
       "destructive": false,
-      "sourceLine": 3426
+      "sourceLine": 3432
     },
     "watch": {
       "name": "watch",
@@ -2639,6 +2682,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "guard"
         }
@@ -2651,10 +2695,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:courseSocial",
       "destructive": false,
-      "sourceLine": 3426
+      "sourceLine": 3432
     },
     "course-copy": {
       "name": "course-copy",
@@ -2665,23 +2710,9 @@
       "positional": [
         {
           "index": 1,
+          "name": "srcCourseId",
           "required": true,
           "requiredSource": "guard"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 3,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 4,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -2704,10 +2735,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:copyCourse",
       "destructive": false,
-      "sourceLine": 3433
+      "sourceLine": 3439
     },
     "node-copy": {
       "name": "node-copy",
@@ -2718,16 +2750,19 @@
       "positional": [
         {
           "index": 1,
+          "name": "srcCourseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "targetCourseId",
           "required": true,
           "requiredSource": "guard"
         }
@@ -2740,10 +2775,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:nodeReuse",
       "destructive": false,
-      "sourceLine": 3449
+      "sourceLine": 3455
     },
     "node-reuse": {
       "name": "node-reuse",
@@ -2754,16 +2790,19 @@
       "positional": [
         {
           "index": 1,
+          "name": "srcCourseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "targetCourseId",
           "required": true,
           "requiredSource": "guard"
         }
@@ -2776,10 +2815,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:nodeReuse",
       "destructive": false,
-      "sourceLine": 3449
+      "sourceLine": 3455
     },
     "node-convert": {
       "name": "node-convert",
@@ -2790,20 +2830,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:nodeConvert",
       "destructive": false,
-      "sourceLine": 3471
+      "sourceLine": 3477
     },
     "tracks": {
       "name": "tracks",
@@ -2813,10 +2856,11 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3477
+      "sourceLine": 3483
     },
     "track": {
       "name": "track",
@@ -2827,15 +2871,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "id",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3484
+      "sourceLine": 3490
     },
     "templates": {
       "name": "templates",
@@ -2845,10 +2891,11 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3489
+      "sourceLine": 3495
     },
     "plans": {
       "name": "plans",
@@ -2858,10 +2905,11 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3502
+      "sourceLine": 3508
     },
     "changes": {
       "name": "changes",
@@ -2872,15 +2920,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "status",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3507
+      "sourceLine": 3513
     },
     "assessments": {
       "name": "assessments",
@@ -2891,15 +2941,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "arg1",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3514
+      "sourceLine": 3520
     },
     "groups": {
       "name": "groups",
@@ -2909,10 +2961,11 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3522
+      "sourceLine": 3528
     },
     "voices": {
       "name": "voices",
@@ -2922,10 +2975,11 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3528
+      "sourceLine": 3534
     },
     "voice-slot-req": {
       "name": "voice-slot-req",
@@ -2936,6 +2990,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "requestNote",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -2948,10 +3003,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:voiceRequestSlot",
       "destructive": false,
-      "sourceLine": 3541
+      "sourceLine": 3547
     },
     "voice-new": {
       "name": "voice-new",
@@ -2980,10 +3036,11 @@
           "source": "doc"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:voiceCreate",
       "destructive": false,
-      "sourceLine": 3549
+      "sourceLine": 3555
     },
     "voice-train": {
       "name": "voice-train",
@@ -2994,6 +3051,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "id",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -3024,10 +3082,11 @@
           "source": "doc"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:voiceTrain",
       "destructive": false,
-      "sourceLine": 3562
+      "sourceLine": 3568
     },
     "voice-stat": {
       "name": "voice-stat",
@@ -3038,15 +3097,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "id",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:voiceStatus",
       "destructive": false,
-      "sourceLine": 3575
+      "sourceLine": 3581
     },
     "agents": {
       "name": "agents",
@@ -3057,15 +3118,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3581
+      "sourceLine": 3587
     },
     "agent-set": {
       "name": "agent-set",
@@ -3076,11 +3139,13 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "arg2",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
@@ -3117,10 +3182,11 @@
           "source": "doc"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:agentUpdate",
       "destructive": false,
-      "sourceLine": 3594
+      "sourceLine": 3600
     },
     "agent-reset": {
       "name": "agent-reset",
@@ -3131,20 +3197,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "arg2",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:agentReset",
       "destructive": false,
-      "sourceLine": 3610
+      "sourceLine": 3616
     },
     "agent-del": {
       "name": "agent-del",
@@ -3155,11 +3224,13 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "arg2",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
@@ -3172,10 +3243,11 @@
           "source": "doc"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:agentDelete",
       "destructive": false,
-      "sourceLine": 3617
+      "sourceLine": 3623
     },
     "kb": {
       "name": "kb",
@@ -3186,15 +3258,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3625
+      "sourceLine": 3631
     },
     "timetable": {
       "name": "timetable",
@@ -3204,10 +3278,11 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3631
+      "sourceLine": 3637
     },
     "tt-new": {
       "name": "tt-new",
@@ -3218,15 +3293,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "name",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:timetableCreate",
       "destructive": false,
-      "sourceLine": 3640
+      "sourceLine": 3646
     },
     "tt-rename": {
       "name": "tt-rename",
@@ -3237,20 +3314,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "id",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "name",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:timetablePatch",
       "destructive": false,
-      "sourceLine": 3646
+      "sourceLine": 3652
     },
     "tt-slot-add": {
       "name": "tt-slot-add",
@@ -3261,35 +3341,41 @@
       "positional": [
         {
           "index": 1,
+          "name": "课表id",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "星期1-7",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "HH:mm",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 4,
+          "name": "HH:mm",
           "required": true,
           "requiredSource": "guard"
         },
         {
           "index": 5,
+          "name": "时段名",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:timetableSlotAdd",
       "destructive": false,
-      "sourceLine": 3652
+      "sourceLine": 3658
     },
     "tt-slot-del": {
       "name": "tt-slot-del",
@@ -3300,20 +3386,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "id",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "slotId",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:timetableSlotDelete",
       "destructive": false,
-      "sourceLine": 3660
+      "sourceLine": 3666
     },
     "tt-del": {
       "name": "tt-del",
@@ -3324,15 +3413,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "id",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:timetableDelete",
       "destructive": false,
-      "sourceLine": 3666
+      "sourceLine": 3672
     },
     "reviews": {
       "name": "reviews",
@@ -3343,11 +3434,7 @@
       "positional": [
         {
           "index": 1,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 2,
+          "name": "projectId",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
@@ -3360,10 +3447,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3672
+      "sourceLine": 3678
     },
     "review-show": {
       "name": "review-show",
@@ -3374,15 +3462,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "id",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3684
+      "sourceLine": 3690
     },
     "review-save": {
       "name": "review-save",
@@ -3393,13 +3483,9 @@
       "positional": [
         {
           "index": 1,
+          "name": "submissionId",
           "required": true,
           "requiredSource": "guard"
-        },
-        {
-          "index": 2,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [
@@ -3422,10 +3508,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:reviewDraftSave",
       "destructive": false,
-      "sourceLine": 3695
+      "sourceLine": 3701
     },
     "review-pubs": {
       "name": "review-pubs",
@@ -3436,15 +3523,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "id",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3735
+      "sourceLine": 3741
     },
     "review-publish": {
       "name": "review-publish",
@@ -3455,6 +3544,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "id",
           "required": true,
           "requiredSource": "guard"
         }
@@ -3467,10 +3557,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": true,
       "writeSource": "helper:reviewPublish",
       "destructive": false,
-      "sourceLine": 3743
+      "sourceLine": 3749
     },
     "board": {
       "name": "board",
@@ -3481,11 +3572,7 @@
       "positional": [
         {
           "index": 1,
-          "required": false,
-          "requiredSource": "doc-usage-optional"
-        },
-        {
-          "index": 2,
+          "name": "projectId",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
@@ -3498,10 +3585,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3756
+      "sourceLine": 3762
     },
     "board-stu": {
       "name": "board-stu",
@@ -3512,20 +3600,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "pid",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "studentId",
           "required": true,
           "requiredSource": "guard"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3774
+      "sourceLine": 3780
     },
     "srl": {
       "name": "srl",
@@ -3535,10 +3626,11 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3783
+      "sourceLine": 3789
     },
     "tree": {
       "name": "tree",
@@ -3549,6 +3641,7 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         }
@@ -3561,10 +3654,11 @@
           "source": "code"
         }
       ],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3789
+      "sourceLine": 3795
     },
     "add-chapter": {
       "name": "add-chapter",
@@ -3575,20 +3669,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "title",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:createChapter",
       "destructive": false,
-      "sourceLine": 3819
+      "sourceLine": 3825
     },
     "add-section": {
       "name": "add-section",
@@ -3599,25 +3696,29 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "chapterId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "title",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:createSection",
       "destructive": false,
-      "sourceLine": 3824
+      "sourceLine": 3830
     },
     "add-node": {
       "name": "add-node",
@@ -3628,30 +3729,46 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "moduleType",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "parentNodeId|-",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 4,
+          "name": "title",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {
+        "moduleType": {
+          "values": [
+            "reach-deck",
+            "quiz",
+            "spaced-review",
+            "video",
+            "group-collaboration"
+          ],
+          "source": "alias"
+        }
+      },
       "write": true,
       "writeSource": "helper:createModuleNode",
       "destructive": false,
-      "sourceLine": 3829
+      "sourceLine": 3835
     },
     "rename": {
       "name": "rename",
@@ -3662,25 +3779,29 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "title",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:renameNode",
       "destructive": false,
-      "sourceLine": 3839
+      "sourceLine": 3845
     },
     "rm-node": {
       "name": "rm-node",
@@ -3691,20 +3812,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:deleteNode",
       "destructive": true,
-      "sourceLine": 3844
+      "sourceLine": 3850
     },
     "copy-node": {
       "name": "copy-node",
@@ -3715,20 +3839,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:copyModuleNode",
       "destructive": false,
-      "sourceLine": 3849
+      "sourceLine": 3855
     },
     "unpublish": {
       "name": "unpublish",
@@ -3739,30 +3866,35 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "publishedVersionId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 4,
+          "name": "moduleLockVersion",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:unpublishModule",
       "destructive": true,
-      "sourceLine": 3854
+      "sourceLine": 3860
     },
     "publish-node": {
       "name": "publish-node",
@@ -3773,20 +3905,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:quizPublish",
       "destructive": false,
-      "sourceLine": 3859
+      "sourceLine": 3865
     },
     "pages": {
       "name": "pages",
@@ -3797,15 +3932,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "ids.json",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3884
+      "sourceLine": 3890
     },
     "narration": {
       "name": "narration",
@@ -3816,20 +3953,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "ids.json",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "页码...",
           "required": false,
           "requiredSource": "doc-usage-optional"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:deckNarrationRegenerate",
       "destructive": false,
-      "sourceLine": 3897
+      "sourceLine": 3903
     },
     "preview": {
       "name": "preview",
@@ -3840,15 +3980,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "ids.json",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:previewSession",
       "destructive": false,
-      "sourceLine": 3920
+      "sourceLine": 3926
     },
     "preview-node": {
       "name": "preview-node",
@@ -3859,20 +4001,23 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "courseNodeId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:previewNode",
       "destructive": false,
-      "sourceLine": 3927
+      "sourceLine": 3933
     },
     "risks": {
       "name": "risks",
@@ -3883,15 +4028,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "nameOrId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": false,
       "writeSource": null,
       "destructive": false,
-      "sourceLine": 3933
+      "sourceLine": 3939
     },
     "create-course": {
       "name": "create-course",
@@ -3902,35 +4049,75 @@
       "positional": [
         {
           "index": 1,
+          "name": "name",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 2,
+          "name": "stage",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 3,
+          "name": "gradeLevel",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 4,
+          "name": "subjectCode",
           "required": true,
           "requiredSource": "doc-usage"
         },
         {
           "index": 5,
+          "name": "tagline",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {
+        "stage": {
+          "values": [
+            "小学",
+            "小学（五四制）",
+            "初中",
+            "初中（五四制）",
+            "高中"
+          ],
+          "source": "doc"
+        },
+        "gradeLevel": {
+          "values": [
+            "高一",
+            "高二",
+            "高三"
+          ],
+          "source": "doc"
+        },
+        "subjectCode": {
+          "values": [
+            "语文",
+            "数学",
+            "英语",
+            "物理",
+            "化学",
+            "生物",
+            "道法",
+            "历史",
+            "地理",
+            "其他"
+          ],
+          "source": "doc"
+        }
+      },
       "write": true,
       "writeSource": "helper:createCourse",
       "destructive": false,
-      "sourceLine": 3942
+      "sourceLine": 3948
     },
     "delete-course": {
       "name": "delete-course",
@@ -3941,15 +4128,17 @@
       "positional": [
         {
           "index": 1,
+          "name": "courseId",
           "required": true,
           "requiredSource": "doc-usage"
         }
       ],
       "flags": [],
+      "enums": {},
       "write": true,
       "writeSource": "helper:deleteCourse",
       "destructive": true,
-      "sourceLine": 3954
+      "sourceLine": 3960
     }
   },
   "audit": {
@@ -4041,6 +4230,8 @@
       "gc-reviews",
       "gc-applications",
       "projects",
+      "track-catalog",
+      "market",
       "tracks",
       "templates",
       "plans",

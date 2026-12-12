@@ -26,10 +26,11 @@ description: "「缺什么就问什么」的追问技能。执行任何会写平
 
 - `positional[]`：第几个位置参数、`required` 是真是假、依据是 `guard`（源码里有 `if (!a1)` 硬拦）还是 `doc-usage`（文档 usage 写了 `<...>`）；`requiredSource=unknown` 就是"代码里没拦、文档也没写死"，这种只能靠平台 400 兜底。
 - `flags[]`：每个旗标的 `kind`——`toggle` 是 `--x=on|off`、`number` 是数值、`switch` 是只判"给没给"（写什么值都被忽略）、`text` 是自由文本。
+- `enums`：这条命令自己的值域（字段名对上位置参数名或旗标名才给）。值域只有三种来源：`alias`（别名表归一后的规范名，如 `moduleType`）、`code`（源码常量数组，如 `quizType`）、`doc`（文档等式，如 `stage`/`gradeLevel`/`subjectCode`）。**有值域就别自创值**，尤其 `subjectCode` 必须中文不能写 `physics`。
 - `write` / `writeSource`：这条是不是真改平台数据，依据是 `method`（源码里字面 POST/PUT/PATCH/DELETE）还是 `helper:NAME`（调了会写的函数）。
 - `destructive`：删/撤这类不可逆的，问一次确认再动手。
 
-`reach_cli schema`（不带参数）列全表，第一列后是"写/读"，用来快速判断这条要不要走盘点。`reach_cli schema --audit` 看推导缺口（哪些命令的位置参数、分组是从前缀猜的）。
+`reach_cli schema`（不带参数）列全表，第一列后是"写/读"，用来快速判断这条要不要走盘点。`reach_cli schema --enums` 列全部 10 组值域（阶段、年级、学科、模块型、页型、题型、智能体角色…），跨命令共用的值一次看全。`reach_cli schema --audit` 看推导缺口（哪些命令的位置参数、分组是从前缀猜的）。
 
 `write=true` 且某个必填项/关键项**四种来源都空**，才进第二节的问；`write=false` 的命令不要问，直接读。
 

@@ -2452,6 +2452,12 @@ if (require.main === module) {
         if (!fs.existsSync(p)) { console.log('没有 schema.json：先在 tools 目录运行 node gen-schema.js'); break; }
         const s = JSON.parse(fs.readFileSync(p, 'utf8'));
         if (has('--audit')) { console.log(JSON.stringify(s.audit, null, 2)); break; }
+        if (has('--enums')) {
+          const rows = Object.entries(s.enums).map(([k, e]) => `${k}\t${e.source}\t${e.values.join(' | ')}`);
+          console.log(rows.join('\n'));
+          console.log(`\n共 ${Object.keys(s.enums).length} 组值域：alias=别名表规范名，code=源码常量，doc=文档等式。`);
+          break;
+        }
         if (has('--json')) { console.log(JSON.stringify(s, null, 2)); break; }
         if (!a1) {
           const rows = Object.entries(s.commands).map(([name, c]) =>

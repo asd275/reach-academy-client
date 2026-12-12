@@ -221,8 +221,9 @@ const BOUNDARY =
   + '【口语先归一·别反问】老师说学案/学习单/讲义、随堂/课中间插一道、贴段视频、我自己的声音时，'
   + '先 reach_cli {cmd:"resolve",args:["<老师原话>"]} 取落点与默认动作，直接动手后一句说明「我按 X 做的」；'
   + '不要反问「你说的学案在平台上是哪种形态」，也不要让老师改用专业词。'
-  + '【参数契约·别猜】动手前 reach_cli {cmd:"schema",args:["<命令名>"]} 取位置参数必填与旗标类型（toggle/number/switch/text）、读/写、是否不可逆；'
-  + 'schema 不带参数列全表（写/读一眼看）。必填项没来源就问老师，别套默认。'
+  + '【参数契约·别猜】动手前 reach_cli {cmd:"schema",args:["<命令名>"]} 取位置参数必填与旗标类型（toggle/number/switch/text）、读/写、是否不可逆、该命令的值域 enums；'
+  + 'schema 不带参数列全表（写/读一眼看），schema --enums 列全部值域（阶段/年级/学科/模块型/页型/题型/智能体角色）。'
+  + '有值域就照值域取值，别自创；必填项没来源就问老师，别套默认。'
   + '动手前先 reach_cli {cmd:"help",args:["capabilities"]} 读能力目录，或加载 reach-platform skill。';
 
 for (const t of TOOLS) {

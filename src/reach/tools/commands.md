@@ -267,9 +267,9 @@
 
 ## 元命令
 
-- **`schema`** — schema [<命令名>] [--audit] [--json]
-  旗标：`--audit`、`--json`
-  说明：查参数契约：位置参数是否必填（来源是守卫还是文档 usage）、真实旗标、读/写、是否不可逆。不带参数列全表。由 gen-schema.js 从源码分支推导，改代码后重跑即可。
+- **`schema`** — schema [<命令名>] [--audit] [--enums] [--json]
+  旗标：`--audit`、`--enums`、`--json`
+  说明：查参数契约：位置参数是否必填（来源是守卫还是文档 usage）、真实旗标、读/写、是否不可逆；`--enums` 列全部值域（alias/code/doc 三来源）。不带参数列全表。由 gen-schema.js 从源码分支推导，改代码后重跑即可。
 
 - **`resolve`** — resolve "<老师原话>"
   说明：口语 → 平台对象/默认动作的本地归一，不连桥；返回 target、moduleType、steps、still_need。

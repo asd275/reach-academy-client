@@ -185,11 +185,17 @@ function deriveCase(c, usage) {
   const usageTokens = (usage || '').split(/\s+/).filter(Boolean);
   let angleCount = 0;
   const optionalIdx = new Set();
+  const posNames = [];
   for (const t of usageTokens) {
     if (t.startsWith('--') || t.startsWith('-')) break;
     const bare = t.replace(/,/g, '');
-    if (/^<[^>]+>$/.test(bare)) angleCount++;
-    else if (/^\[[^\]]+\]$/.test(bare)) { angleCount++; optionalIdx.add(angleCount); }
+    if (/^<[^>]+>$/.test(bare)) { angleCount++; posNames.push(bare.slice(1, -1)); }
+    else if (/^\[[^\]]+\]$/.test(bare)) {
+      const inner = bare.slice(1, -1);
+      if (inner.startsWith('-')) break; // [--flag] 是旗标，不是位置参数
+      angleCount++; optionalIdx.add(angleCount); posNames.push(inner);
+    }
+    // 其它词（命令名、说明性文字）跳过，不算位置参数
   }
   maxPos = Math.max(maxPos, angleCount);
   const positional = [];
@@ -200,6 +206,7 @@ function deriveCase(c, usage) {
     const optional = optionalIdx.has(n);
     positional.push({
       index: n,
+      name: posNames[n - 1] || null,
       required: guard || (fromDoc && !optional),
       requiredSource: guard ? 'guard' : (fromDoc ? (optional ? 'doc-usage-optional' : 'doc-usage') : 'unknown')
     });
@@ -279,7 +286,65 @@ function groupOf(name) {
   return { group: null, inferred: true };
 }
 
-// ---------- 5. 组装 ----------
+// ---------- 4.5 枚举：值域从三处取，不手写清单 ----------
+// ① aliases.json 的 objects/pages 规范名（老师口语归一的目标值，本来就是平台的合法枚举）
+// ② 源码里的字符串常量数组（QUIZ_TYPES / AGENT_ROLES …）
+// ③ 文档里的等式写法（stage=小学|初中|高中、subjectCode=语文|数学…）
+const enums = {};
+function cleanVal(v) {
+  let s = String(v).trim();
+  s = s.replace(/\\/g, '').replace(/`/g, '').replace(/[\[\]]/g, '');
+  s = s.replace(/^['"]|['"]$/g, '');
+  s = s.replace(/（[^）]*$/g, '');          // 括号没闭合：截掉（后半句是解释）
+  s = s.replace(/[（(][^）)]*[）)]$/g, m => (/必须|例如|不能|表示|默认/.test(m) ? '' : m));
+  s = s.replace(/[。，,；;、]+$/g, '').trim(); // 只去标点，保留收尾的 ）
+  return s;
+}
+const ENUM_RANK = { alias: 3, code: 2, doc: 1 };
+function addEnum(field, values, source, note) {
+  if (!field || !Array.isArray(values)) return;
+  const vs = [...new Set(values.map(cleanVal).filter(v => v && v.length <= 24 && !v.includes('=') && !v.includes('<')))];
+  if (vs.length < 2) return;
+  const cur = enums[field];
+  if (!cur || ENUM_RANK[source] > ENUM_RANK[cur.source]) enums[field] = { values: vs, source, note: note || null };
+}
+{
+  // ① 别名表：objects 的规范名是 moduleType 的真实取值，pages 的规范名是页型
+  try {
+    const al = JSON.parse(fs.readFileSync(path.join(ROOT, 'aliases.json'), 'utf8'));
+    const canon = obj => [...new Set(Object.values(obj || {}).filter(v => typeof v === 'string'))];
+    addEnum('moduleType', canon(al.objects), 'alias', 'aliases.json objects 归一后的规范名');
+    addEnum('pageType', canon(al.pages), 'alias', 'aliases.json pages 归一后的规范名');
+  } catch { /* 没有别名表就跳过，不臆造 */ }
+  // ② 源码常量数组：const X = ['a','b',...] → 名字按 X 转小驼峰（末段去复数 S）
+  const enumName = (constName) => {
+    const parts = constName.toLowerCase().split('_').filter(Boolean);
+    if (parts.length === 1) return parts[0];
+    const last = parts.pop().replace(/s$/, '');
+    return parts[0] + last.charAt(0).toUpperCase() + last.slice(1);
+  };
+  for (const file of fs.readdirSync(ROOT)) {
+    if (!file.endsWith('.js') || file === 'gen-schema.js') continue;
+    const txt = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    for (const m of txt.matchAll(/const\s+([A-Z][A-Z0-9_]{2,})\s*=\s*\[([^\]]*)\]/g)) {
+      if (/[{}]/.test(m[2])) continue;            // 数组里有对象/模板，不是纯枚举
+      const items = [...m[2].matchAll(/'([^']+)'/g)].map(x => x[1]);
+      const slots = m[2].split(',').map(s => s.trim()).filter(Boolean).length;
+      if (items.length === 0 || items.length !== slots) continue; // 有非字符串元素，跳过
+      addEnum(enumName(m[1]), items, 'code', `${file} 的 ${m[1]}`);
+    }
+  }
+  // ③ 文档等式：field=v1|v2|v3（值里带空格/等号的不算，避免把说明句当枚举）
+  const PROSE_ENUM = /([A-Za-z][A-Za-z0-9_]{1,24})\s*=\s*([^=<>；;，,。\s|｜`\\[\]]+(?:[|｜][^=<>；;，,。\s`\\[\]]+)+)/g;
+  const proseSources = [];
+  for (const doc of Object.values(docEntries)) if (doc.summary) proseSources.push(doc.summary);
+  for (const g of groupDocs) proseSources.push(g.text);
+  for (const text of proseSources) {
+    for (const m of text.matchAll(PROSE_ENUM)) addEnum(m[1], m[2].split(/[|｜]/), 'doc');
+  }
+}
+
+
 const commands = {};
 const audit = { noDoc: [], noGroup: [], positionalOnly: [], verbButRead: [], noPositional: [], missingCase: [], docOnly: [] };
 
@@ -299,6 +364,14 @@ for (const c of cases) {
       return { name: n, takesValue: fromCode ? fromCode.takesValue : true, kind: fromCode ? fromCode.kind : 'text', source: fromCode ? 'code' : 'doc' };
     });
 
+  // 这条命令自己的值域：字段名对上位置参数名或旗标名才挂，别乱塞
+  const cmdEnums = {};
+  for (const [field, e] of Object.entries(enums)) {
+    const hitPos = d.positional.some(p => p.name === field);
+    const hitFlag = flags.some(f => f.name === field);
+    if (hitPos || hitFlag) cmdEnums[field] = { values: e.values, source: e.source };
+  }
+
   const entry = {
     name,
     group: g.group,
@@ -307,6 +380,7 @@ for (const c of cases) {
     summary: doc.summary || null,
     positional: d.positional,
     flags,
+    enums: cmdEnums,
     write: d.write,
     writeSource: d.writeSource,
     destructive: d.destructive,
@@ -333,15 +407,17 @@ const schema = {
     sourceLines: srcLines.length,
     commands: Object.keys(commands).length,
     writeCommands: Object.values(commands).filter(c => c.write).length,
+    enumSets: Object.keys(enums).length,
     generatedAt: new Date().toISOString(),
     note: '由 gen-schema.js 从源码分支推导；positional.required / flags 以 source 标注 code|doc，未推导出的进 audit 不臆造。'
   },
+  enums,
   commands,
   audit
 };
 
 fs.writeFileSync(OUT, JSON.stringify(schema, null, 2), 'utf8');
-console.log(`命令 ${schema.meta.commands} 条，写操作 ${schema.meta.writeCommands} 条 → ${OUT}`);
+console.log(`命令 ${schema.meta.commands} 条，写操作 ${schema.meta.writeCommands} 条，枚举集 ${schema.meta.enumSets} 个 → ${OUT}`);
 for (const [k, v] of Object.entries(audit)) {
   if (v.length) console.log(`  ${k}: ${v.length} 条 ${v.slice(0, 8).join(', ')}${v.length > 8 ? ' …' : ''}`);
 }
