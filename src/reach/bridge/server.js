@@ -1,15 +1,24 @@
 // 无垠学堂 AI 桥 · 本机服务
 // 作用：给 Chrome 插件和外部 AI（豆包 / Codex）牵一根线。
 // 插件连 ws://127.0.0.1:8787/ws，外部调 http://127.0.0.1:8787/tool/<名字>
+//
+// 多宿主（2026-12-12）：同一台机器上可能同时连着客户端内的教师端窗口，以及
+// 用户浏览器里的旧扩展、别的标签页。旧版只有一个 conn 槽，后连的会把先连的顶掉，
+// 结果 CLI 报「没有打开的无垠学堂教师端标签页」而 health 又显示已连接。
+// 现在保留全部连接，call() 按宿主 URL 挑：优先 teacher.reachacademy.cn。
 const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
 const pathMod = require('path');
 
 const PORT = Number(process.env.PORT) || 8787;
-let conn = null;          // 当前插件连接
-const pending = new Map(); // 等待回包的请求
+const HOST = '127.0.0.1';
+const TEACHER = 'teacher.reachacademy.cn';
+
+const conns = new Set();   // 全部插件连接
+const pending = new Map(); // id -> { resolve, reject, timer, conn }
 let seq = 0;
+let connSeq = 0;
 
 function log(...a) { console.log(new Date().toLocaleTimeString(), ...a); }
 
@@ -27,15 +36,15 @@ function json(res, obj, code = 200) {
 function wsAccept(key) {
   return crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
 }
-function wsSend(o) {
-  if (!conn) return;
+function wsSend(c, o) {
+  if (!c || !c.socket || c.socket.destroyed) return false;
   const data = Buffer.from(JSON.stringify(o));
   const len = data.length;
   let hdr;
   if (len < 126) { hdr = Buffer.from([0x81, len]); }
   else if (len < 65536) { hdr = Buffer.alloc(4); hdr[0] = 0x81; hdr[1] = 126; hdr.writeUInt16BE(len, 2); }
   else { hdr = Buffer.alloc(10); hdr[0] = 0x81; hdr[1] = 127; hdr.writeBigUInt64BE(BigInt(len), 2); }
-  try { conn.socket.write(Buffer.concat([hdr, data])); } catch (e) { log('写回失败', e.message); }
+  try { c.socket.write(Buffer.concat([hdr, data])); return true; } catch (e) { log('写回失败', e.message); return false; }
 }
 function wsDrain(c) {
   for (;;) {
@@ -51,7 +60,7 @@ function wsDrain(c) {
     let payload = b.slice(off + mlen, off + mlen + len);
     if (masked) { const m = b.slice(off, off + 4); payload = Buffer.from(payload.map((v, i) => v ^ m[i % 4])); }
     c.buf = b.slice(off + mlen + len);
-    if (op === 8) { try { c.socket.end(); } catch (e) { } if (conn === c) conn = null; return; }
+    if (op === 8) { try { c.socket.end(); } catch (e) { } dropConn(c); return; }
     if (op === 1) {
       let msg; try { msg = JSON.parse(payload.toString('utf8')); } catch (e) { continue; }
       const p = pending.get(msg.id);
@@ -64,14 +73,63 @@ function wsDrain(c) {
   }
 }
 
+/* ---------- 连接管理 ---------- */
+function dropConn(c) {
+  if (!conns.delete(c)) return;
+  c.dead = true;
+  log('插件断开 ' + (c.url || ('#' + c.id)));
+}
+
+/** 问宿主当前页面 URL。用 tabs 而不是 ping，ping 会装网络记录器，有副作用。 */
+function probeHost(c) {
+  const id = ++seq;
+  const timer = setTimeout(() => { pending.delete(id); }, 2500);
+  pending.set(id, {
+    resolve: r => {
+      const tabs = Array.isArray(r) ? r : [];
+      const t = tabs.find(x => String(x.url || '').includes(TEACHER)) || tabs[0];
+      c.url = t && t.url || '';
+      c.title = t && t.title || '';
+      log('插件已连接 ' + (c.url || '(无 url)'));
+    },
+    reject: () => { },
+    timer
+  });
+  wsSend(c, { id, method: 'tabs' });
+}
+
+/** 选宿主：优先教师端，其次唯一连接，最后第一个。 */
+function pickHost() {
+  if (conns.size === 0) return null;
+  const live = [...conns].filter(c => !c.dead);
+  if (live.length === 0) return null;
+  const teacher = live.find(c => String(c.url || '').includes(TEACHER));
+  if (teacher) return teacher;
+  if (live.length === 1) {
+    const only = live[0];
+    // 单连接且还没探到 url：等探针结果最多一轮
+    if (!only.url) return only;
+    return only;
+  }
+  // 多个都不像教师端：选第一个非空 url 的，并提示
+  const any = live.find(c => c.url) || live[0];
+  log('多个宿主且都不是教师端，暂用 ' + (any.url || ('#' + any.id)));
+  return any;
+}
+
 /* ---------- 调用插件 ---------- */
 function call(method, params = {}, timeout = 60000) {
-  if (!conn) return Promise.reject(new Error('插件未连接：先在 Chrome 里打开扩展并确认状态为已连接'));
+  const host = (params && params.__host) || pickHost();
+  if (!host) return Promise.reject(new Error('插件未连接：先在 Chrome 里打开扩展并确认状态为已连接'));
   const id = ++seq;
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { pending.delete(id); reject(new Error('等待插件超时：' + method)); }, timeout);
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      const hint = host.url ? '（当前宿主 ' + host.url + '）' : '';
+      reject(new Error('等待插件超时：' + method + hint));
+    }, timeout);
     pending.set(id, { resolve, reject, timer });
-    wsSend({ id, method, params });
+    wsSend(host, { id, method, params });
   });
 }
 
@@ -83,7 +141,8 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
   if (u.pathname === '/health') {
-    return json(res, { ok: true, connected: !!conn, pending: pending.size });
+    const hosts = [...conns].filter(c => !c.dead).map(c => ({ id: c.id, url: c.url || '', title: c.title || '' }));
+    return json(res, { ok: true, connected: hosts.length > 0, hosts, pending: pending.size });
   }
   // 取本地文件给页面用：GET /sink?path=<绝对路径>
   if (u.pathname === '/sink' && req.method === 'GET') {
@@ -147,15 +206,15 @@ server.on('upgrade', (req, socket) => {
     'Connection: Upgrade\r\n' +
     'Sec-WebSocket-Accept: ' + wsAccept(key) + '\r\n\r\n'
   );
-  const c = { socket, buf: Buffer.alloc(0) };
-  conn = c;
-  log('插件已连接');
+  const c = { id: ++connSeq, socket, buf: Buffer.alloc(0), url: '', title: '', dead: false };
+  conns.add(c);
   socket.on('data', d => { c.buf = Buffer.concat([c.buf, d]); wsDrain(c); });
-  socket.on('close', () => { if (conn === c) { conn = null; log('插件断开'); } });
-  socket.on('error', () => { if (conn === c) conn = null; });
+  socket.on('close', () => dropConn(c));
+  socket.on('error', () => { try { socket.destroy(); } catch (e) { } dropConn(c); });
+  probeHost(c);
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log('无垠学堂 AI 桥已启动  http://127.0.0.1:' + PORT);
+server.listen(PORT, HOST, () => {
+  console.log('无垠学堂 AI 桥已启动  http://' + HOST + ':' + PORT);
   console.log('健康检查: GET /health    调用工具: POST /tool/<名字>');
 });

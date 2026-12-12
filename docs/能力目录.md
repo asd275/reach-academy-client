@@ -14,7 +14,7 @@
 ```
 
 - 节点分三类：`章`、`节`、`模块`（`nodeType` = chapter / section / module）。
-- 模块的 `moduleType` 是**平台枚举**，`add-node` 直接透传给平台，写错会 400。已确认 5 种（中文名取自教学台代码里的映射）：
+- 模块的 `moduleType` 是**平台枚举**，`add-node` 原样透传给平台。实测传错值平台直接拒：`Unsupported module type: mycrazytype`。已确认 5 种：
 
 | 界面名 | moduleType | 里面是什么 | 关键命令 |
 |---|---|---|---|
@@ -26,12 +26,21 @@
 
 - 模块可以挂在节下面，也可以直接挂在章或课程根（`add-node` 的 `parentNodeId` 传 `-`）。
 
-## 二、课件（reach-deck）的页型
+## 二、课件（reach-deck）的页型：三种，测验页真实存在
 
-**编辑器里只见两种**：`幻灯片`、`互动`。数据层是 `reach-deck-document/v2` 的 `pages` + `nativeSlides`。
-> 证据等级：界面观察，未拿到真实 document 佐证。读到真实课件 document 发现别的页型，回来改这里。
+数据层是 `reach-deck-document/v2`，`pages[]` 每页有 **`sceneType`**。实测（47 份真实课件文档）出现三种：
 
-**没有「测验页」这种页型。** 想在课中间做题，做法是：在课程树里**另建一个 quiz 模块节点**，学生学完这节去做。不要在课件里找"插入测验页"的入口——那个入口不存在。
+| sceneType | 界面叫 | 数据在哪 | schema |
+|---|---|---|---|
+| `slide` | 幻灯片 | `nativeSlides[]`（elements 图形/文字） | `reach-deck-slide/v2` |
+| `interactive` | 互动 | 该页 `scene.documentHtml`（一段 HTML 场景） | `reach-interactive-scene/v2` |
+| `quiz` | 测验页 | 该页 `scene.content.questions`（题干/答案/解析/填空） | `reach-quiz-scene/v1` |
+
+> 证据等级：真实 document。5 份课件含 quiz 页，其中一份 78 页里夹了 40 多个。
+
+**课件里可以直接放题目**。想在课中间做题有两条路，都成立：课件里插 quiz 页，或另建 quiz 节点（整节作业/考试用后者）。不要把"没有测验页"当成结论。
+
+`nativeSlides` 只对应 `slide` 页，页数与 nativeSlides 数不必相等（实测 9 页 / 5 个 nativeSlides）。
 
 ## 三、课件内容是怎么产生的（最容易卡住的地方）
 
@@ -58,8 +67,8 @@
 | 教师说 | 落到 |
 |---|---|
 | 备一节课 / 做一节课 | 课程 → 节 → 若干模块（课件 + 测验 + 视频 + 活动） |
-| 加练习 / 出题 | 已有 quiz 节点用 `qz-add`；没有就先 `add-node <courseId> quiz <节id> <标题>` |
-| 课件里加一页 | `reach-deck` 的页（幻灯片 / 互动） |
+| 加练习 / 出题 | 随堂小题放进课件 quiz 页；整节作业用 quiz 节点：`add-node <courseId> quiz <节id> <标题>` + `qz-add` |
+| 课件里加一页 | 页型见第二节：`slide` 幻灯片 / `interactive` 互动 / `quiz` 测验页 |
 | 布置测验 / 考试 | quiz 节点 + `publish-quiz` |
 | 小组讨论 / 合作任务 | `group-collaboration` 节点 |
 | 每天/隔几天复习 | `spaced-review` 节点 + `sr-set --days=1,3,7` |
@@ -74,7 +83,7 @@
 | 界面上叫 | 代码/命令里叫 |
 |---|---|
 | 课件 | `reach-deck`、`deck-*` |
-| 幻灯片 / 互动 | page / slide / interactive |
+| 幻灯片 / 互动 / 测验页 | sceneType = slide / interactive / quiz |
 | 测验 | `quiz`、`qz-*` |
 | 讲稿 | narration / 台词 |
 | 附卷 | `qz-variant`（另出一套同结构的卷） |
