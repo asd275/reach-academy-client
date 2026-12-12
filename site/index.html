@@ -190,6 +190,26 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;background:var(--bg-
 .foot-r a:hover{color:var(--ink)}
 .copy{margin-top:20px;font-size:12px;color:#9AA3B8}
 
+/* 两窗口 + 键条 */
+.duo{display:grid;grid-template-columns:1.32fr 1fr;gap:22px;align-items:stretch}
+.duo .card-shot img{max-height:330px;object-fit:cover;object-position:top center}
+.tile{
+  background:var(--ink);color:#fff;border-radius:16px;padding:28px 28px 26px;
+  display:flex;flex-direction:column;
+  background-image:radial-gradient(420px 220px at 88% 0%,rgba(255,255,255,.13),transparent 68%);
+}
+.tile .key-big{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;color:#fff;
+  border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:4px 10px;align-self:flex-start;background:rgba(255,255,255,.06)}
+.tile h3{font-size:18px;margin-top:16px}
+.tile ul{margin-top:14px;list-style:none;display:flex;flex-direction:column;gap:10px}
+.tile li{font-size:13.2px;color:rgba(255,255,255,.8);display:flex;gap:9px}
+.tile li::before{content:"";flex:0 0 5px;height:5px;margin-top:8px;border-radius:50%;background:rgba(255,255,255,.5)}
+.tile .foot{margin-top:auto;padding-top:18px;font-size:12px;color:rgba(255,255,255,.45)}
+.keys{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.krow{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.krow .kk{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg-soft);border:1px solid var(--line);border-radius:7px;padding:3px 8px;color:var(--ink)}
+.krow .kn{font-size:13.5px;color:var(--ink-2)}
+@media (max-width:900px){.duo,.keys{grid-template-columns:1fr}}
 @media (max-width:900px){
   .hero-in{grid-template-columns:1fr;gap:34px}
   h1{font-size:31px}
@@ -234,53 +254,49 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;background:var(--bg-
       <div class="meta">350,987,435 字节 · 装完约 1.31 GB · 不需要 Node，也不用自己配环境</div>
     </div>
     <div class="hero-shot">
-      <img src="assets/main.png" alt="无垠学堂主界面">
+      <img src="assets/teacher.png" alt="无垠学堂 我的教学台">
     </div>
   </div>
 </div>
 
-<!-- 三个窗口 -->
+<!-- 两个窗口 -->
 <section id="cap">
   <div class="wrap">
     <div class="sec-head">
-      <div class="kicker">三个窗口</div>
-      <h2>不用记命令，也不用翻文档</h2>
-      <p class="sub">每个窗口只做一件事，快捷键直接调出来。下面这些内容都来自平台真实接口，不是演示数据。</p>
+      <div class="kicker">两个窗口，一句人话</div>
+      <h2>不用记命令，但要能看见平台的真账</h2>
+      <p class="sub">左图是命令面板原样，121 条一条不少；右边是控制台。所有数字都来自平台接口，不是演示数据。</p>
     </div>
-    <div class="cards">
+
+    <div class="duo">
       <article class="card">
-        <div class="card-shot"><img src="assets/teacher.png" alt="我的教学台"></div>
-        <div class="card-body">
-          <h3><span>我的教学台</span><span class="key">Ctrl+Shift+T</span></h3>
-          <ul>
-            <li>左边课程，中间章节，右边这一项的详情</li>
-            <li>只看中文课程名和「已发布 / 草稿」，没有一串乱码 ID</li>
-            <li>课件告诉你几页、有讲稿几页、有音频几页</li>
-          </ul>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-shot"><img src="assets/console.png" alt="平台控制台"></div>
-        <div class="card-body">
-          <h3><span>平台控制台</span><span class="key">Ctrl+Shift+D</span></h3>
-          <ul>
-            <li>未读消息、我的课程，两张卡一目了然</li>
-            <li>点开就进教学台，不用来回切</li>
-            <li>出错只说人话，不甩一屏报错堆栈</li>
-          </ul>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-shot"><img src="assets/panel.png" alt="平台命令面板"></div>
+        <div class="card-shot"><img src="assets/panel.png" alt="平台命令面板：121 条命令按组排列"></div>
         <div class="card-body">
           <h3><span>平台命令面板</span><span class="key">Ctrl+Shift+R</span></h3>
           <ul>
-            <li>121 条平台命令，按 11 个组排好</li>
-            <li>逐条实测过：109 条跑到实义返回，其余受权限或环境限制</li>
-            <li>给习惯动手的人留的后门</li>
+            <li>121 条平台命令按 11 个组排好，搜索框里打 <em>courses</em>、<em>qz</em>、<em>publish-deck</em> 就能筛</li>
+            <li>逐条实测过：109 条跑到实义返回，其余受权限或环境限制，已在客户端标注</li>
+            <li>选中一条，右侧填参数、点执行，结果留在下面。给习惯动手的人留的后门</li>
           </ul>
         </div>
       </article>
+
+      <div class="tile">
+        <div class="key-big">Ctrl+Shift+D</div>
+        <h3>平台控制台</h3>
+        <ul>
+          <li>未读消息一个数，我的课程一张表</li>
+          <li>每 30 秒自己刷一遍，也能手动刷新</li>
+          <li>右上角「命令面板」直达，不用回头找入口</li>
+        </ul>
+        <div class="foot">两个数就能判断「今天有没有事」，不用一层层点进去。</div>
+      </div>
+    </div>
+
+    <div class="keys">
+      <div class="krow"><span class="kk">Ctrl+Shift+T</span><span class="kn">我的教学台：课程 / 章节 / 这一项</span></div>
+      <div class="krow"><span class="kk">Ctrl+Shift+D</span><span class="kn">平台控制台：未读与我的课程</span></div>
+      <div class="krow"><span class="kk">Ctrl+Shift+R</span><span class="kn">平台命令面板：121 条命令</span></div>
     </div>
   </div>
 </section>
