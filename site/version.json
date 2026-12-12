@@ -1,12 +1,12 @@
 {
-  "version": "0.1.7",
-  "url": "https://dl.raysun.asia/reach-academy-client-setup-0.1.7.exe",
+  "version": "0.1.8",
+  "url": "https://dl.raysun.asia/reach-academy-client-setup-0.1.8.exe",
   "mirrors": [
-    "https://pub-49c9a6f6a5db4f98934f09c823cc2e09.r2.dev/reach-academy-client-setup-0.1.7.exe",
-    "https://github.com/asd275/reach-academy-client/releases/download/v0.1.7-win64/reach-academy-client-setup-0.1.7.exe"
+    "https://pub-49c9a6f6a5db4f98934f09c823cc2e09.r2.dev/reach-academy-client-setup-0.1.8.exe",
+    "https://github.com/asd275/reach-academy-client/releases/download/v0.1.8-win64/reach-academy-client-setup-0.1.8.exe"
   ],
-  "size": 351024587,
-  "sha256": "73d39f3d719a3c2a9e6bf068cd5786c79a43059df8697d7b008fae30e4c3f8b7",
-  "notes": "按官方《教师操作手册》校正能力目录：课件页型用官方名（幻灯片/测验/GenUI 互动）、补回「上传已有 PPT」通路、补 import-word 导题、教案仅作生成素材。",
+  "size": 350987435,
+  "sha256": "f5ecd284947e8010be9adcfabc877bf7dd133029f1270404cc49303cc42c37db",
+  "notes": "老师说大白话也能驱动：新增教师口语归一表（17 条意图/34 个别名）与 resolve 命令，学案/随堂练/贴段视频直接可用；14 条工具描述加入「口语先归一」硬约束。",
   "date": "2026-12-12"
 }
