@@ -48,7 +48,7 @@
 
 产出课件内容有五条路：
 
-1. **course-studio 生成**（正路）：一句话课题 → `deck-gen "课题" --pages=N` → `deck-replace`（或 `deck-gen ... --push=ids.json`）→ `narration`。生成器是 `reach-ai-bridge/course-studio`，客户端只负责回写、配音、验收，细节见 `reach-slide` skill。
+1. **course-studio 生成**（正路）：一句话课题 → `course-gen "课题"`（V1 课件 HTML → `slide_emit.py` 量成平台 slide，草稿档几何门不过会自动重排该页）→ `deck-replace`（或 `course-gen ... --push=ids.json`）→ `narration`。生成器在仓库里就是 `vendor/course-studio`，客户端只负责回写、配音、验收，细节见 `reach-slide` skill。自由画布那条 `deck-gen` 仍可用，但版式只有一种卡片拼贴。
 2. **客户端兜底编译**：没有 Python 或没有 DeepSeek key 时，模型写内容 JSON → `deck-build` → `deck-replace` → `narration`。零额度，但版式与文案要自己写。
 3. **一键备课**：`reach_prep_new` 在隔离区建草稿 → 平台 AI 生成整门课（课时计划 + 课件）→ `reach_prep_apply` 落进课程。全自动，但版式与文案由平台定。
 4. 平台上跑着的生成任务：`/api/reach-deck/generation/<jobId>` 可查进度。对应界面「从零生成互动课件」四步：教学设计 → 分页大纲 → Deck 工作台 → 完成。

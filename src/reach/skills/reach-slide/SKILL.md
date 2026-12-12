@@ -1,6 +1,6 @@
 ---
 name: reach-slide
-description: "「一句话课题 → 平台草稿里能播的一节课」。生成器是老师自己的 course-studio（`deck-gen` 调它的 `run_native.py`：大纲 → 逐页生成 → 渲染 native slide → 几何门多轮修复），产物直接是平台 slide JSON，不是 HTML 课件；`deck-replace` 整篇回写进模块草稿（保留测验/互动页），`narration` 逐页生成平台讲稿与配音。凡是老师要「生成一节课/一节课件/把这个知识点做成课件/按大纲出几页」都用这条；只要加一页仍走 deck-add-page。"
+description: "「一句话课题 → 平台草稿里能播的一节课」。生成器是老师自己的 course-studio（`course-gen` 调它的 `workflow.py` + `slide_emit.py`：大纲 → 逐页生成 → V1 课件 HTML → 量成平台 slide → 几何门自动重排），产物直接是平台 slide JSON，不是 HTML 课件；`deck-replace` 整篇回写进模块草稿（保留测验/互动页），`narration` 逐页生成平台讲稿与配音。凡是老师要「生成一节课/一节课件/把这个知识点做成课件/按大纲出几页」都用这条；只要加一页仍走 deck-add-page。"
 ---
 
 # 生成一节课：三件事，一个闭环
@@ -9,7 +9,7 @@ description: "「一句话课题 → 平台草稿里能播的一节课」。生�
 
 | 步 | 命令 | 干什么 | 不做什么 |
 |---|---|---|---|
-| 1 生成 | `deck-gen <课题> [--pages=N] [--mode=teach\|science]` | 调 course-studio 的平台链路，产出 native slide JSON | 不碰平台、不写讲稿 |
+| 1 生成 | `course-gen <课题> [--push=ids.json] [--final]` | 跑 course-studio 的 V1 链路（`workflow.py` → HTML → `slide_emit.py` 量成平台 slide），草稿档过几何门、不合格页自动重排 | 不碰平台、不写讲稿 |
 | 2 回写 | `deck-replace <ids.json> <deck.json> [--dry]` 或 `deck-gen ... --push=<ids.json>` | 读最新文档 → 换 pages/nativeSlides → rematerialize → 回读校验 | 不动 theme/resources/测验页 |
 | 3 配音 | `narration <ids.json> [页码...]` | 平台按页面元素生成讲稿 + TTS + 分段 | 不改版次 |
 
@@ -17,9 +17,21 @@ description: "「一句话课题 → 平台草稿里能播的一节课」。生�
 
 ## 一、生成器只有一套：course-studio
 
-`deck-gen` 不自己写内容，它就是把老师的 `reach-ai-bridge/course-studio` 拉起来跑：
+`course-gen` 不自己写内容，它就是把仓库里的 `vendor/course-studio`（老师的原仓库 `asd275/course-studio`）拉起来跑 `course-site/workflow.py`：大纲 → 逐页生成 → 渲染 V1 课件 HTML → `slide_emit.py` 用 Playwright 把 HTML 量成平台 native slide（一个页面一个 `nativeSlides` 元素，文字 / 图形按 DOM 实测坐标映射）。`deck-gen` 走的是同仓库的自由画布链路（`run_native.py`），版式只有"奶油色卡片拼贴"一种，只在想要那套视觉时用。
 
-- 找目录：`--studio=` → 环境变量 `REACH_COURSE_STUDIO` → 仓库同级 `reach-ai-bridge/course-studio` → `%USERPROFILE%\reach-ai-bridge\course-studio`。
+跑起来的样子（实测，草稿档）：
+
+```
+course-gen "等比数列求和"
+→ 大纲 → 逐页生成 → 渲染 → slide_emit 10 页 → 几何门报 10 条 → 自动重排 2 轮 → 通过
+→ OUT=...\course-site\static\slides\wf_12121935242859.slide.json（10 页 / 241 元素）
+```
+
+**几何门怎么判**：桌面 1280×800 单视口，逐步 `next()` 推进，查分步可见性、横向溢出、`.split` 遮挡、文字互压/大标题压正文、切换页号定位到具体页；手机端 V1 是固定舞台缩放预览、不是交付物，不再判。门不过时草稿档会自动把不合格页重生一版（步数不变，讲稿随之重生成），最多两轮；两轮仍不过就报错退出，不给废稿。
+
+原来的拉目录规则：
+
+- 找目录：`--studio=` → 环境变量 `REACH_COURSE_STUDIO` → 仓库内 `vendor/course-studio` → 仓库同级 `reach-ai-bridge/course-studio`。
 - 找解释器：`--python=` → `REACH_PYTHON` → `python` / `python3` / `py -3`。
 - 依赖：只吃 Python 标准库 + DeepSeek key（`course-site/config.json` 的 `providers.deepseek`）。缺 key 直接报错，不要拿别的生成器顶替。
 
@@ -46,12 +58,12 @@ deck-gen "数列的概念" --pages=4
 ## 三、生成后不满意怎么改
 
 - **整节重来**：改课题措辞或加 `--pages=`，重跑 `deck-gen`。
-- **单页版式坏**：几何门已经在 `run_native.py` 里自动重出该页；仍有报警就说明提示词约束不够，回 course-studio 调 `free_native_gen.py` 的零件说明，别在客户端里手写坐标硬顶。
+- **单页版式坏**：草稿档的几何门已经会自动重排该页（最多两轮）；两轮仍不过，说明提示词约束不够，回 course-studio 调 `deepseek_gen.py` 的 `SCHEMA_RULES` 或 `template.html`，别在客户端里手写坐标硬顶。
 - **只在客户端兜底**（机器上没有 Python 或没有 key）：可以用 `deck-build <内容.json>` 把一份手写内容编译成 native slide，这是降级路，不是主路；用它的产物同样走 `deck-replace`。内容 JSON 的零件与坐标见本文件附录。
 
 ## 四、验收：三个必须看的证据
 
-1. `deck-gen` 输出 `几何门：无报警`（`剩余报警：0`）。有报警先别回写。
+1. 跑完看到 `[workflow] 用时 … 桌面+手机通过`、没有 `[结构门]` 报错行。有报错先别回写。
 2. `deck-replace` 回读两行：`nativeSlides` 等于写入页数、元素数不为 0、revision 有变化。不一致就 `deck-doc` 复查，别发布。
 3. `pages <ids.json>` 看每页 `元素 / 讲稿字数 / 音频✓ / 分段`。讲稿 0 字 = `narration` 没跑或失败；音频 ✗ = TTS 没回。
 
