@@ -14,9 +14,9 @@
 
 | 路径 | 作用 |
 |---|---|
-| `mcp/server.js` | MCP 服务，14 个工具；`reach_cli` 把 121 条子命令转成对 `tools/platform-client.js` 的 execFile |
+| `mcp/server.js` | MCP 服务，14 个工具；`reach_cli` 把 124 条子命令转成对 `tools/platform-client.js` 的 execFile |
 | `bridge/server.js` | 本机桥，`/tool/<name>` 转发到壳插件，`/sink` 落大文件，`/health` 探活 |
-| `tools/platform-client.js` | 121 条平台命令的真实实现（3,544 行），唯一权威定义 |
+| `tools/platform-client.js` | 124 条平台命令的真实实现（3,544 行），唯一权威定义 |
 | `tools/deck*.js`、`native-pages.js`、`structure.js`、`quiz-import.js`、`prep-export.js` | deck 渲染 / 原生页 / 结构树 / 试题导入 / 备课导出等辅助脚本，由 `reach_cli` 调用 |
 | `tools/deck-style.example.json` | deck 样式示例 |
 

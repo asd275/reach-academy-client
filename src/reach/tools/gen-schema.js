@@ -1,0 +1,351 @@
+/**
+ * 从 platform-client.js 的真实分支推导命令契约，产出 schema.json。
+ * 三条事实来源：
+ *   1. 分支体里 `if (!aN)` → 该位置参数必填
+ *   2. 分支体里 `opt('x')` / `--x=` / `includes('--x')` → 该命令真实的旗标
+ *   3. 分支体里 `method: 'POST'|'PUT'|'PATCH'|'DELETE'` → 写操作
+ * 文档里的 usage/说明/旗标从 commands.md 取（它本身也是从源码生成的），
+ * 分组从 help/*.md 取。任何一项推导不出来就标 inferred + 进 audit，不假装知道。
+ *
+ * 用法：node gen-schema.js [--check]
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = __dirname;
+const SRC = path.join(ROOT, 'platform-client.js');
+const CMDS = path.join(ROOT, 'commands.md');
+const HELP = path.join(ROOT, 'help');
+const OUT = path.join(ROOT, 'schema.json');
+
+const src = fs.readFileSync(SRC, 'utf8');
+const srcLines = src.split(/\r?\n/);
+
+// ---------- 1. 切分 case 分支 ----------
+// 三种写法都要：`case 'x': {` 块体；`case 'x': case 'y': {` 多标签共用体；`case 'x':` 直接接代码（少数老分支）
+const cases = [];
+for (let i = 0; i < srcLines.length; i++) {
+  const m = /^\s{6}case '([^']+)':\s*(\{)?\s*$/.exec(srcLines[i]);
+  if (!m) continue;
+  const names = [m[1]];
+  let labelLine = i;
+  let hasBrace = !!m[2];
+  // 连续多个标签共用同一段代码（star / watch、node-copy / node-reuse）
+  while (!hasBrace && labelLine + 1 < srcLines.length) {
+    const next = /^\s{6}case '([^']+)':\s*(\{)?\s*$/.exec(srcLines[labelLine + 1]);
+    if (!next) break;
+    names.push(next[1]);
+    labelLine++;
+    hasBrace = !!next[2];
+    i = labelLine;
+  }
+  let end = labelLine + 1;
+  if (hasBrace) {
+    for (let j = labelLine + 1; j < srcLines.length; j++) {
+      if (/^\s{6}\}\s*$/.test(srcLines[j])) { end = j; break; }
+    }
+  } else {
+    for (let j = labelLine + 1; j < srcLines.length; j++) {
+      if (/^\s{6}case '/.test(srcLines[j]) || /^\s{6}\}\s*$/.test(srcLines[j]) || /^\s{6}default:/.test(srcLines[j])) { end = j - 1; break; }
+    }
+  }
+  cases.push({ names, start: i + 1, end: end + 1, body: srcLines.slice(i, end + 1).join('\n') });
+}
+
+// ---------- 2. 函数级写操作传播 ----------
+// 分支里多数写操作是调 helper（publish-deck → deckPublish），所以先建立“哪些函数会写”的索引，
+// 再看分支调了谁。显式 method 与 helper 调用两条路都算证据。
+const WRITE_METHOD = /method:\s*[^,}]{0,48}'(POST|PUT|PATCH|DELETE)'/;
+// 传输层：它们都带字面 POST（打本机桥就是 POST），但“用了桥”不等于“写了平台数据”
+const TRANSPORT = new Set(['call', 'api', 'fetchJson', 'post', 'request', 'rawCall', 'download']);
+const fnBodies = new Map();
+{
+  const scanFns = (re) => {
+    let m;
+    while ((m = re.exec(src))) {
+      const name = m[1];
+      const braceStart = src.indexOf('{', m.index + m[0].length - 1);
+      if (braceStart < 0) continue;
+      let depth = 0, i = braceStart;
+      for (; i < src.length; i++) {
+        if (src[i] === '{') depth++;
+        else if (src[i] === '}') { depth--; if (!depth) break; }
+      }
+      fnBodies.set(name, src.slice(braceStart, i + 1));
+      re.lastIndex = i;
+    }
+  };
+  const PARAMS = '(?:[^()]|\\([^()]*\\))*';
+  scanFns(new RegExp(`(?:async\\s+)?function\\s+(\\w+)\\s*\\(${PARAMS}\\)\\s*\\{`, 'g'));
+  // 箭头函数：块体与表达式体两种都要（写请求常写成 `const srSave = (...) => api(...)`）
+  scanFns(new RegExp(`const\\s+(\\w+)\\s*=\\s*(?:async\\s*)?(?:\\(${PARAMS}\\)|\\w+)\\s*=>\\s*\\{`, 'g'));
+  {
+    const arrowExpr = new RegExp(`const\\s+(\\w+)\\s*=\\s*(?:async\\s*)?(?:\\(${PARAMS}\\)|\\w+)\\s*=>\\s*(?!\\{)`, 'g');
+    let m;
+    while ((m = arrowExpr.exec(src))) {
+      let i = m.index + m[0].length;
+      let depth = 0;
+      const startExpr = i;
+      for (; i < src.length; i++) {
+        const ch = src[i];
+        if (ch === '(' || ch === '[' || ch === '{') depth++;
+        else if (ch === ')' || ch === ']' || ch === '}') depth--;
+        else if (ch === ';' && depth <= 0) { i++; break; }
+        else if (ch === '\n' && depth <= 0 && /^(const|function|async|let|var|\/\*|module|if|for|while|return)\b/.test(src.slice(i + 1, i + 40).trim())) break;
+      }
+      if (!fnBodies.has(m[1])) fnBodies.set(m[1], src.slice(startExpr, i));
+    }
+  }
+}
+const writeFns = new Set();
+for (const [name, body] of fnBodies) {
+  if (TRANSPORT.has(name)) continue;
+  if (WRITE_METHOD.test(body)) writeFns.add(name);
+}
+// 第三种写法：`async function structureOp(courseId, body, method = 'POST')` —— 默认参数就是写，
+// 请求里写 `method,` 而不是字面量。这类是平台写接口的总闸（authoring/ops），必须认出来。
+for (const m of src.matchAll(/(?:async\s+)?function\s+(\w+)\s*\([^)]*method\s*=\s*'(POST|PUT|PATCH|DELETE)'/g)) {
+  if (!TRANSPORT.has(m[1])) writeFns.add(m[1]);
+}
+// 同目录其它模块（structure.js / deck.js / quiz-import.js …）里的写 helper 也要认：
+// 按“离 method 字面最近的那条函数声明”归属，避免把整文件都算成写。
+{
+  const declRe = /(?:async\s+)?function\s+(\w+)|const\s+(\w+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|\w+)\s*=>/;
+  for (const f of fs.readdirSync(ROOT)) {
+    if (!f.endsWith('.js') || f === 'gen-schema.js') continue;
+    const lines = fs.readFileSync(path.join(ROOT, f), 'utf8').split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      if (!WRITE_METHOD.test(line)) return;
+      for (let j = idx; j >= Math.max(0, idx - 80); j--) {
+        const d = declRe.exec(lines[j]);
+        if (d) {
+          const name = d[1] || d[2];
+          if (name && !TRANSPORT.has(name)) writeFns.add(name);
+          break;
+        }
+      }
+    });
+  }
+}
+for (let pass = 0; pass < 4; pass++) {
+  let grew = false;
+  for (const [name, body] of fnBodies) {
+    if (writeFns.has(name)) continue;
+    for (const m of body.matchAll(/\b(\w+)\s*\(/g)) {
+      if (writeFns.has(m[1]) && !TRANSPORT.has(m[1])) { writeFns.add(name); grew = true; break; }
+    }
+  }
+  if (!grew) break;
+}
+
+const VERB = /^(publish|add|set|remove|delete|copy|patch|update|upload|import|reorder|move|regenerate|train|apply|abandon|decide|create|rename|revoke|grant|restore|kick|invite|abort|edit|submit|save|bind|unbind|reset|start|stop|clear)/i;
+
+function deriveFlags(body) {
+  const names = new Set();
+  const booleanOnly = new Set();
+  let m;
+  const reOpt = /opt\(\s*'([a-z0-9-]+)'\s*\)/g;
+  while ((m = reOpt.exec(body))) { names.add(m[1]); }
+  const reVal = /--([a-z0-9-]+)=/g;
+  while ((m = reVal.exec(body))) { names.add(m[1]); }
+  const reBool = /includes\(\s*'--([a-z0-9-]+)'\s*\)/g;
+  while ((m = reBool.exec(body))) { names.add(m[1]); booleanOnly.add(m[1]); }
+  const kindOf = (n) => {
+    const esc = n.replace(/[-]/g, '\\-');
+    // 只用来判断“出现没出现”（opt('x') !== undefined）→ 纯开关，给什么值都被忽略
+    const occ = [...body.matchAll(new RegExp(`opt\\(\\s*'${esc}'\\s*\\)`, 'g'))];
+    const presenceOnly = occ.length > 0 && occ.every(o => {
+      const around = body.slice(o.index, o.index + o[0].length + 24);
+      return /^\s*(?:===|!==)\s*undefined/.test(around.slice(o[0].length));
+    });
+    if (presenceOnly) return 'switch';
+    if (new RegExp(`onoff\\(\\s*opt\\(\\s*'${esc}'\\s*\\)\\s*\\)`).test(body)) return 'toggle';
+    if (new RegExp(`opt\\(\\s*'${esc}'\\s*\\)\\s*(?:===|!==|==)\\s*'(?:on|off|0|1|true|false)'`, 'i').test(body)) return 'toggle';
+    if (new RegExp(`Number\\(\\s*opt\\(\\s*'${esc}'\\s*\\)\\s*\\)`).test(body)) return 'number';
+    if (booleanOnly.has(n)) return 'boolean';
+    return 'text';
+  };
+  return [...names].map(n => ({
+    name: n,
+    takesValue: !booleanOnly.has(n),
+    kind: kindOf(n)
+  }));
+}
+
+function deriveCase(c, usage) {
+  const body = c.body;
+  // 位置参数个数：a1..aN 解构 + process.argv[N]（argv[2]=cmd，所以 argv[k] => a(k-2)）
+  let maxPos = 0;
+  for (const m of body.matchAll(/\ba([1-9])\b/g)) maxPos = Math.max(maxPos, Number(m[1]));
+  for (const m of body.matchAll(/process\.argv\[(\d+)\]/g)) {
+    const k = Number(m[1]);
+    if (k >= 3) maxPos = Math.max(maxPos, k - 2);
+  }
+  // 文档 usage 里真正的位置参数 = 第一个 `--` 之前、形如 <x> / [x] 的占位符；方括号是可选
+  const usageTokens = (usage || '').split(/\s+/).filter(Boolean);
+  let angleCount = 0;
+  const optionalIdx = new Set();
+  for (const t of usageTokens) {
+    if (t.startsWith('--') || t.startsWith('-')) break;
+    const bare = t.replace(/,/g, '');
+    if (/^<[^>]+>$/.test(bare)) angleCount++;
+    else if (/^\[[^\]]+\]$/.test(bare)) { angleCount++; optionalIdx.add(angleCount); }
+  }
+  maxPos = Math.max(maxPos, angleCount);
+  const positional = [];
+  for (let n = 1; n <= maxPos; n++) {
+    const guard = new RegExp(`!a${n}\\b`).test(body)
+      || new RegExp(`!process\\.argv\\[${n + 2}\\]`).test(body);
+    const fromDoc = n <= angleCount;
+    const optional = optionalIdx.has(n);
+    positional.push({
+      index: n,
+      required: guard || (fromDoc && !optional),
+      requiredSource: guard ? 'guard' : (fromDoc ? (optional ? 'doc-usage-optional' : 'doc-usage') : 'unknown')
+    });
+  }
+  // 写操作：显式 method，或调了会写的 helper
+  const explicitMethod = WRITE_METHOD.exec(body);
+  let viaHelper = null;
+  if (!explicitMethod) {
+    for (const m of body.matchAll(/\b(\w+)\s*\(/g)) {
+      if (writeFns.has(m[1])) { viaHelper = m[1]; break; }
+    }
+  }
+  const write = !!explicitMethod || !!viaHelper;
+  const destructive = /^(delete|remove|revoke|abort|kick|unpublish|rm|delete-)/i.test(c.name);
+  return {
+    positional,
+    flags: deriveFlags(body),
+    write,
+    writeSource: explicitMethod ? 'method' : (viaHelper ? 'helper:' + viaHelper : null),
+    destructive,
+    sourceLine: c.start
+  };
+}
+
+// ---------- 3. 从 commands.md 取 usage/说明 ----------
+const cmdsTxt = fs.readFileSync(CMDS, 'utf8');
+const docEntries = {};
+{
+  const lines = cmdsTxt.split(/\r?\n/);
+  let cur = null;
+  for (const line of lines) {
+    const h = /^- \*\*`([^`]+)`\*\* — (.+)$/.exec(line);
+    if (h) {
+      cur = { usage: h[2].trim(), flagsText: null, summary: null };
+      docEntries[h[1]] = cur;
+      continue;
+    }
+    if (!cur) continue;
+    const f = /^\s*旗标：(.+)$/.exec(line);
+    if (f) { cur.flagsText = f[1].trim(); continue; }
+    const s = /^\s*说明：(.+)$/.exec(line);
+    if (s) { cur.summary = s[1].trim(); continue; }
+    if (/^- \*\*/.test(line)) cur = null;
+  }
+}
+
+// ---------- 4. 分组：help/*.md 里出现过该命令即归该组 ----------
+const groupDocs = [];
+if (fs.existsSync(HELP)) {
+  for (const f of fs.readdirSync(HELP)) {
+    if (!f.endsWith('.md')) continue;
+    groupDocs.push({ group: f.replace(/\.md$/, ''), text: fs.readFileSync(path.join(HELP, f), 'utf8') });
+  }
+}
+const PREFIX_GROUP = [
+  [/^qz-|^quiz|^publish-quiz|^import-word/, '测验'],
+  [/^deck-|^publish-deck/, '课件'],
+  [/^track-|^schedule-|^spaced/, '轨迹与课表'],
+  [/^group-|^activity|^review/, '活动与复习'],
+  [/^class(room)?-|^students|^student-|^progress|^classroom|^clone/, '班级'],
+  [/^voice|^agent|^voices/, '语音与智能体'],
+  [/^video/, '视频'],
+  [/^structure|^add-|^delete-|^rename|^move-|^copy-|^course/, '课程结构'],
+  [/^publish-|^course-perm|^course-cover|^course-settings/, '课程设置与发布'],
+  [/^fs-|^live|^inbox|^msg|^notice|^board|^console/, '课堂与学情'],
+];
+
+function groupOf(name) {
+  if (name === 'schema' || name === 'resolve') return { group: '元命令', inferred: false };
+  if (name === 'deck-add-page') return { group: '课件', inferred: false };
+  for (const g of groupDocs) {
+    if (new RegExp('`' + name.replace(/-/g, '\\-') + '[,` ]').test(g.text) || g.text.includes('`' + name + ' ')) {
+      return { group: g.group, inferred: false };
+    }
+  }
+  for (const [re, group] of PREFIX_GROUP) if (re.test(name)) return { group, inferred: true };
+  return { group: null, inferred: true };
+}
+
+// ---------- 5. 组装 ----------
+const commands = {};
+const audit = { noDoc: [], noGroup: [], positionalOnly: [], verbButRead: [], noPositional: [], missingCase: [], docOnly: [] };
+
+for (const c of cases) {
+ for (const name of c.names) {
+  const doc = docEntries[name] || {};
+  const d = deriveCase({ name, body: c.body, start: c.start }, doc.usage);
+  const g = groupOf(name);
+  const docFlagNames = [];
+  if (doc.flagsText) {
+    for (const m of doc.flagsText.matchAll(/`--([a-z0-9-]+)`/g)) docFlagNames.push(m[1]);
+    for (const m of doc.flagsText.matchAll(/--([a-z0-9-]+)/g)) docFlagNames.push(m[1]);
+  }
+  const flags = [...new Set([...d.flags.map(f => f.name), ...docFlagNames])]
+    .map(n => {
+      const fromCode = d.flags.find(f => f.name === n);
+      return { name: n, takesValue: fromCode ? fromCode.takesValue : true, kind: fromCode ? fromCode.kind : 'text', source: fromCode ? 'code' : 'doc' };
+    });
+
+  const entry = {
+    name,
+    group: g.group,
+    groupInferred: g.inferred,
+    usage: doc.usage || null,
+    summary: doc.summary || null,
+    positional: d.positional,
+    flags,
+    write: d.write,
+    writeSource: d.writeSource,
+    destructive: d.destructive,
+    sourceLine: d.sourceLine
+  };
+  commands[name] = entry;
+  if (!doc.usage) audit.noDoc.push(name);
+  if (!g.group || g.inferred) audit.noGroup.push(name);
+  if (!flags.length) audit.positionalOnly.push(name);
+  if (!d.write && VERB.test(name)) audit.verbButRead.push(name);
+  if (!d.positional.length) audit.noPositional.push(name);
+ }
+}
+
+// 文档与源码的差集：文档有但代码里没有 case（可能是旧名），代码里有但文档没写
+for (const name of Object.keys(docEntries)) if (!commands[name]) audit.missingCase.push(name);
+for (const name of Object.keys(commands)) if (!docEntries[name]) audit.docOnly.push(name);
+
+const schema = {
+  meta: {
+    version: 'reach-cli-schema/v1',
+    generatedFrom: path.basename(SRC),
+    sourceBytes: fs.statSync(SRC).size,
+    sourceLines: srcLines.length,
+    commands: Object.keys(commands).length,
+    writeCommands: Object.values(commands).filter(c => c.write).length,
+    generatedAt: new Date().toISOString(),
+    note: '由 gen-schema.js 从源码分支推导；positional.required / flags 以 source 标注 code|doc，未推导出的进 audit 不臆造。'
+  },
+  commands,
+  audit
+};
+
+fs.writeFileSync(OUT, JSON.stringify(schema, null, 2), 'utf8');
+console.log(`命令 ${schema.meta.commands} 条，写操作 ${schema.meta.writeCommands} 条 → ${OUT}`);
+for (const [k, v] of Object.entries(audit)) {
+  if (v.length) console.log(`  ${k}: ${v.length} 条 ${v.slice(0, 8).join(', ')}${v.length > 8 ? ' …' : ''}`);
+}
+if (process.argv.includes('--check')) {
+  const bad = audit.noGroup.length + audit.verbButRead.length;
+  process.exit(bad ? 1 : 0);
+}

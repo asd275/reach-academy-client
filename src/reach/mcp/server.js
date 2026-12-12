@@ -17,7 +17,7 @@ const TOOLS = [
   {
     name: 'reach_cli',
     description:
-      '平台 CLI 全量命令入口（121 条子命令），覆盖班级/课程/课件/测验/课堂/成绩/广场/智能体等全部业务动作，适合复杂、多步任务。'
+      '平台 CLI 全量命令入口（124 条子命令），覆盖班级/课程/课件/测验/课堂/成绩/广场/智能体等全部业务动作，适合复杂、多步任务。'
       + '用法：cmd 传命令名，args 传参数数组（和命令行一致，支持 --yes/--dry/--json 这类旗标）。'
       + '常用命令：courses（我的课程）、course <courseId>（课程详情）、structure <courseId> <manifest.json>（重排骨架）、'
       + 'create-course <名称> <学段> <年级> <学科>、delete-course <courseId>、publish-deck <ids.json>、publish-quiz <courseId> <nodeId>、'
@@ -215,12 +215,14 @@ const TOOLS = [
 // 每条工具描述都带上，堵住「从工具门进来就看不到说明书」的缺口。
 const BOUNDARY =
   '【平台事实·别凭先验猜】① 课件页型三种：slide 幻灯片 / quiz 测验 / interactive GenUI 互动，'
-  + '课件里可直接放题，不必另建测验节点；② 121 条命令里没有「写课件页」和「导入 PPT」的入口，'
-  + '课件内容只能靠一键备课（reach_prep_new → 确认 → reach_prep_apply）生成，'
-  + '上传已有 PPT 只能由老师在界面里做；③ 平台没有学案、教案、跨课程题库。'
+  + '课件里可直接放题，不必另建测验节点；② 插页已有命令 deck-add-page（走编辑器 + 号同一条落库路径），'
+  + '但「导入 PPT」仍没有 CLI 入口、单页正文改写也只能整页重生成或界面做，'
+  + '整门课件内容靠一键备课（reach_prep_new → 确认 → reach_prep_apply）生成；③ 平台没有学案、教案、跨课程题库。'
   + '【口语先归一·别反问】老师说学案/学习单/讲义、随堂/课中间插一道、贴段视频、我自己的声音时，'
   + '先 reach_cli {cmd:"resolve",args:["<老师原话>"]} 取落点与默认动作，直接动手后一句说明「我按 X 做的」；'
   + '不要反问「你说的学案在平台上是哪种形态」，也不要让老师改用专业词。'
+  + '【参数契约·别猜】动手前 reach_cli {cmd:"schema",args:["<命令名>"]} 取位置参数必填与旗标类型（toggle/number/switch/text）、读/写、是否不可逆；'
+  + 'schema 不带参数列全表（写/读一眼看）。必填项没来源就问老师，别套默认。'
   + '动手前先 reach_cli {cmd:"help",args:["capabilities"]} 读能力目录，或加载 reach-platform skill。';
 
 for (const t of TOOLS) {
@@ -270,7 +272,7 @@ function runTool(script, args) {
   });
 }
 
-/** 跑平台 CLI（121 条子命令）：platform-client.js <cmd> [...args] */
+/** 跑平台 CLI（124 条子命令）：platform-client.js <cmd> [...args] */
 function runCli(cmd, args) {
   if (cmd === 'help' || cmd === 'list') {
     const argv = (Array.isArray(args) ? args : []).map(String);
@@ -300,7 +302,7 @@ function runCli(cmd, args) {
       }
     }
 
-    // help（无参数）→ 组目录，别一次吐 121 条
+    // help（无参数）→ 组目录，别一次吐 124 条
     if (!q && groups.length) {
       const lines = ['按对象分组的说明。用法：cmd=help，args=["<组名或英文别名>"]。', ''];
       for (const g of groups) {

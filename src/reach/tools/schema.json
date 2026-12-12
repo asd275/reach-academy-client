@@ -1,0 +1,4056 @@
+{
+  "meta": {
+    "version": "reach-cli-schema/v1",
+    "generatedFrom": "platform-client.js",
+    "sourceBytes": 208021,
+    "sourceLines": 3972,
+    "commands": 124,
+    "writeCommands": 77,
+    "generatedAt": "2026-12-12T04:59:23.793Z",
+    "note": "由 gen-schema.js 从源码分支推导；positional.required / flags 以 source 标注 code|doc，未推导出的进 audit 不臆造。"
+  },
+  "commands": {
+    "schema": {
+      "name": "schema",
+      "group": "元命令",
+      "groupInferred": false,
+      "usage": "schema [<命令名>] [--audit] [--json]",
+      "summary": "查参数契约：位置参数是否必填（来源是守卫还是文档 usage）、真实旗标、读/写、是否不可逆。不带参数列全表。由 gen-schema.js 从源码分支推导，改代码后重跑即可。",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "audit",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        },
+        {
+          "name": "json",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        }
+      ],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2448
+    },
+    "resolve": {
+      "name": "resolve",
+      "group": "元命令",
+      "groupInferred": false,
+      "usage": "resolve \"<老师原话>\"",
+      "summary": "口语 → 平台对象/默认动作的本地归一，不连桥；返回 target、moduleType、steps、still_need。",
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2474
+    },
+    "course": {
+      "name": "course",
+      "group": "课程设置与发布",
+      "groupInferred": false,
+      "usage": "course <id>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2479
+    },
+    "courses": {
+      "name": "courses",
+      "group": "课程设置与发布",
+      "groupInferred": false,
+      "usage": "`courses`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2484
+    },
+    "publish-deck": {
+      "name": "publish-deck",
+      "group": "课件",
+      "groupInferred": false,
+      "usage": "publish-deck <ids.json>",
+      "summary": "参数是文件路径，文件内容必须是 {\"ids\":{organizationId,courseId,courseWorkspaceType,courseNodeId,moduleId,moduleVersionId}}（外层必须有 ids 键）。ids 可用 tree <courseId> --ids 生成",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:deckPublish",
+      "destructive": false,
+      "sourceLine": 2493
+    },
+    "publish-quiz": {
+      "name": "publish-quiz",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "publish-quiz <courseId> <nodeId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:quizPublish",
+      "destructive": false,
+      "sourceLine": 2500
+    },
+    "qz": {
+      "name": "qz",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "qz <courseId> <nodeId>   看测验设置概览与题目清单",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2506
+    },
+    "qz-set": {
+      "name": "qz-set",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "qz-set <courseId> <nodeId> --scoring=on --pass=60 --multi=on --lock=10",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "scoring",
+          "takesValue": true,
+          "kind": "toggle",
+          "source": "code"
+        },
+        {
+          "name": "pass",
+          "takesValue": true,
+          "kind": "number",
+          "source": "code"
+        },
+        {
+          "name": "nopass",
+          "takesValue": true,
+          "kind": "switch",
+          "source": "code"
+        },
+        {
+          "name": "multi",
+          "takesValue": true,
+          "kind": "toggle",
+          "source": "code"
+        },
+        {
+          "name": "lock",
+          "takesValue": true,
+          "kind": "number",
+          "source": "code"
+        },
+        {
+          "name": "review",
+          "takesValue": true,
+          "kind": "toggle",
+          "source": "code"
+        },
+        {
+          "name": "ai",
+          "takesValue": true,
+          "kind": "toggle",
+          "source": "code"
+        },
+        {
+          "name": "time",
+          "takesValue": true,
+          "kind": "number",
+          "source": "code"
+        },
+        {
+          "name": "switch",
+          "takesValue": true,
+          "kind": "toggle",
+          "source": "code"
+        },
+        {
+          "name": "switch-limit",
+          "takesValue": true,
+          "kind": "number",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:quizPatchSettings",
+      "destructive": false,
+      "sourceLine": 2522
+    },
+    "qz-points": {
+      "name": "qz-points",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "qz-points <courseId> <nodeId> --all=5 | --type=single_choice:3 | --q=2:10",
+      "summary": "--all=5 | --type=题型:分值 | --q=题号:分值",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "all",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "type",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "q",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:quizSetPoints",
+      "destructive": false,
+      "sourceLine": 2548
+    },
+    "qz-variant": {
+      "name": "qz-variant",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "qz-variant <courseId> <nodeId> <标题> <specs.json>",
+      "summary": "qz-variant <courseId> <nodeId> <标题> <specs.json>（附卷至少 1 题）",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 4,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:quizAddVariant",
+      "destructive": false,
+      "sourceLine": 2562
+    },
+    "qz-add": {
+      "name": "qz-add",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "qz-add <courseId> <nodeId> <specs.json>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:quizAddQuestions",
+      "destructive": false,
+      "sourceLine": 2570
+    },
+    "qz-edit": {
+      "name": "qz-edit",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "qz-edit <courseId> <nodeId> <ref> --stem=\"..\" --analysis=\"..\" --points=5 --answer=A,B --options=\"a|b|c\"",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "stem",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "analysis",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "points",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "answer",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "options",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "type",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:quizUpdateQuestion",
+      "destructive": false,
+      "sourceLine": 2578
+    },
+    "qz-rm": {
+      "name": "qz-rm",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "qz-rm <courseId> <nodeId> <ref>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:quizRemoveQuestion",
+      "destructive": false,
+      "sourceLine": 2593
+    },
+    "qz-order": {
+      "name": "qz-order",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "qz-order <courseId> <nodeId> <order>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:quizReorder",
+      "destructive": false,
+      "sourceLine": 2598
+    },
+    "qz-sub": {
+      "name": "qz-sub",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "qz-sub <courseId> <nodeId> <ref> <spec.json>",
+      "summary": "qz-sub <courseId> <nodeId> <题号|id> <spec.json>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 4,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:quizAddSubProblem",
+      "destructive": false,
+      "sourceLine": 2604
+    },
+    "qz-attach": {
+      "name": "qz-attach",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "qz-attach <courseId> <nodeId> <题号|questionId> <file> [--analysis]",
+      "summary": "qz-attach <courseId> <nodeId> <题号|id> <file> [--analysis]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 4,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 5,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "analysis",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:quizAttach",
+      "destructive": false,
+      "sourceLine": 2612
+    },
+    "import-word": {
+      "name": "import-word",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "import-word <courseId> <nodeId> <file.docx> [--mode=fast|smart] [--pick=1,2] [--points=5]",
+      "summary": "import-word <courseId> <nodeId> <file.docx> [--mode=fast|smart] [--pick=1,2] [--points=5]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 5,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 6,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "pick",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "mode",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "points",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:wordImportFile",
+      "destructive": false,
+      "sourceLine": 2620
+    },
+    "video": {
+      "name": "video",
+      "group": "视频",
+      "groupInferred": false,
+      "usage": "video <courseId> <nodeId>   读视频模块草稿 + 未完成会话",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2639
+    },
+    "video-upload": {
+      "name": "video-upload",
+      "group": "视频",
+      "groupInferred": false,
+      "usage": "video-upload <courseId> <nodeId> <filePath> [--duration=12] [--dry]",
+      "summary": "video-upload <courseId> <nodeId> <filePath> [--duration=秒] [--dry]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 5,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "duration",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "dry",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:videoUpload",
+      "destructive": false,
+      "sourceLine": 2652
+    },
+    "video-abort": {
+      "name": "video-abort",
+      "group": "视频",
+      "groupInferred": false,
+      "usage": "video-abort <courseId> <nodeId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:videoAbort",
+      "destructive": false,
+      "sourceLine": 2663
+    },
+    "video-sub": {
+      "name": "video-sub",
+      "group": "视频",
+      "groupInferred": false,
+      "usage": "video-sub <courseId> <nodeId> [--gen] [--drop]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "gen",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        },
+        {
+          "name": "drop",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:videoDecideSubtitles",
+      "destructive": false,
+      "sourceLine": 2670
+    },
+    "video-sub-save": {
+      "name": "video-sub-save",
+      "group": "视频",
+      "groupInferred": false,
+      "usage": "video-sub-save <courseId> <nodeId> <cues.json>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:videoSaveSubtitles",
+      "destructive": false,
+      "sourceLine": 2686
+    },
+    "video-preview": {
+      "name": "video-preview",
+      "group": "视频",
+      "groupInferred": false,
+      "usage": "video-preview <courseId> <nodeId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2697
+    },
+    "video-retry": {
+      "name": "video-retry",
+      "group": "视频",
+      "groupInferred": false,
+      "usage": "video-retry <courseId> <nodeId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "transcode",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:videoTranscode",
+      "destructive": false,
+      "sourceLine": 2702
+    },
+    "gc": {
+      "name": "gc",
+      "group": "活动与复习",
+      "groupInferred": false,
+      "usage": "gc <courseId> <nodeId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2712
+    },
+    "gc-save": {
+      "name": "gc-save",
+      "group": "活动与复习",
+      "groupInferred": false,
+      "usage": "gc-save <courseId> <nodeId> --task=\"...\" --rubric=\"...\" --min=2 --max=4 --deadline=2026-12-25T15:59:00Z",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "task",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "rubric",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "min",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "max",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "deadline",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:gcSave",
+      "destructive": false,
+      "sourceLine": 2721
+    },
+    "gc-publish": {
+      "name": "gc-publish",
+      "group": "活动与复习",
+      "groupInferred": false,
+      "usage": "gc-publish <courseId> <nodeId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:gcPublishAuto",
+      "destructive": false,
+      "sourceLine": 2733
+    },
+    "gc-reviews": {
+      "name": "gc-reviews",
+      "group": "活动与复习",
+      "groupInferred": false,
+      "usage": "`gc-reviews`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [
+        {
+          "name": "page",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "status",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "project",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2738
+    },
+    "gc-review": {
+      "name": "gc-review",
+      "group": "活动与复习",
+      "groupInferred": false,
+      "usage": "gc-review <reviewId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2747
+    },
+    "gc-applications": {
+      "name": "gc-applications",
+      "group": "活动与复习",
+      "groupInferred": false,
+      "usage": "`gc-applications`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2755
+    },
+    "sr": {
+      "name": "sr",
+      "group": "活动与复习",
+      "groupInferred": false,
+      "usage": "sr <courseId> <nodeId> [--day=7]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "day",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2762
+    },
+    "sr-set": {
+      "name": "sr-set",
+      "group": "活动与复习",
+      "groupInferred": false,
+      "usage": "sr-set <courseId> <nodeId> --q=3 --days=1,3,7",
+      "summary": "sr-set <courseId> <nodeId> --q=3 --days=1,3,7",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "q",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "days",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:srSetDays",
+      "destructive": false,
+      "sourceLine": 2774
+    },
+    "quiz-draft": {
+      "name": "quiz-draft",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "quiz-draft <courseId> <nodeId>",
+      "summary": "读测验草稿：返回 moduleVersionId / exists / digest / 题数（只读）",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2786
+    },
+    "publish-course": {
+      "name": "publish-course",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "publish-course <manifest.json>",
+      "summary": "参数是 manifest **文件路径**（不是 courseId）；manifest 形如 {courseId,organizationId,nodes:[{courseNodeId,moduleType,moduleId,moduleVersionId,title}]}，内部按节点类型分别调 quiz/deck 发布",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:quizPublish",
+      "destructive": false,
+      "sourceLine": 2793
+    },
+    "structure": {
+      "name": "structure",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "structure <courseId> <manifest.json>",
+      "summary": "按 manifest.json 重排课程结构。manifest 必须列出**每一个 active 节点各一次**（缺一个报 400 \"must include every active course node exactly once\"），元素形如 {courseNodeId,nodeType,parentNodeId,title,moduleType,sortKey}，lockVersion 用 tree 打印的当前值",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "method",
+      "destructive": false,
+      "sourceLine": 2820
+    },
+    "deck-doc": {
+      "name": "deck-doc",
+      "group": "课件",
+      "groupInferred": false,
+      "usage": "deck-doc <ids.json>",
+      "summary": "同上：{\"ids\":{六字段}} 文件路径；deck 草稿无内容时 document 为空会报 nativeSlides 未定义",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2837
+    },
+    "deck-add-page": {
+      "name": "deck-add-page",
+      "group": "课件",
+      "groupInferred": false,
+      "usage": "deck-add-page <ids.json> [--title=页标题] [--after=页码或pageId] [--copy=页码或pageId]",
+      "summary": "真往课件里插一页（`POST /api/reach-deck/workspace/rematerialize?六字段&moduleTitle=`，body = 整篇 document + expectedDraftRevision + expectedContentDigest，与编辑器点 + 号同一条落库路径）。默认追加末尾，`--after` 插在指定页之后，`--copy` 复制某页幻灯片内容。只能插幻灯片页；整篇回写是覆盖式的，先读最新再写。",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "title",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "after",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "copy",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:deckAddPage",
+      "destructive": false,
+      "sourceLine": 2863
+    },
+    "projects": {
+      "name": "projects",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "`projects`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2885
+    },
+    "students": {
+      "name": "students",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "students <nameOrId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2891
+    },
+    "progress": {
+      "name": "progress",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "progress [arg1]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2899
+    },
+    "classroom": {
+      "name": "classroom",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "classroom <nameOrId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 2908
+    },
+    "course-perm": {
+      "name": "course-perm",
+      "group": "课程设置与发布",
+      "groupInferred": false,
+      "usage": "course-perm <courseId> --list[=admin|reuse_copy] --query=关键字",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "query",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "grant",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "teacher",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "reason",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "revoke",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "restore",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "list",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:courseGrantTransition",
+      "destructive": false,
+      "sourceLine": 2924
+    },
+    "course-cover": {
+      "name": "course-cover",
+      "group": "课程设置与发布",
+      "groupInferred": false,
+      "usage": "course-cover <courseId> --file=本地图片路径  |  --generate --name=… --tagline=…",
+      "summary": "course-cover <courseId> --file=D:\\\\path\\\\cover.png  或  --generate --name=… --tagline=…",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "file",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "name",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "tagline",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "generate",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        },
+        {
+          "name": "desc",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:courseCoverGenerate",
+      "destructive": false,
+      "sourceLine": 2951
+    },
+    "course-access": {
+      "name": "course-access",
+      "group": "课程设置与发布",
+      "groupInferred": false,
+      "usage": "course-access <courseId> [--org=on|off] [--platform=on|off]",
+      "summary": "course-access <courseId> --org=on --platform=off --class=理科221,文科222",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "org",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "platform",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "class",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "dry",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:scopePreviewProjects",
+      "destructive": false,
+      "sourceLine": 2995
+    },
+    "course-config": {
+      "name": "course-config",
+      "group": "课程设置与发布",
+      "groupInferred": false,
+      "usage": "course-config <courseId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3035
+    },
+    "course-set": {
+      "name": "course-set",
+      "group": "课程设置与发布",
+      "groupInferred": false,
+      "usage": "course-set <courseId> --name=… --tagline=… --stage=… --grade=… --subject=… --summary=…",
+      "summary": "course-set <courseId> --tagline=… --stage=…",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "name",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "tagline",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "stage",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "grade",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "subject",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "summary",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:courseUpdateSettings",
+      "destructive": false,
+      "sourceLine": 3049
+    },
+    "class-create": {
+      "name": "class-create",
+      "group": "班级",
+      "groupInferred": false,
+      "usage": "class-create <班级名称>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:createProject",
+      "destructive": false,
+      "sourceLine": 3074
+    },
+    "class-import": {
+      "name": "class-import",
+      "group": "班级",
+      "groupInferred": false,
+      "usage": "class-import <班级> <file.csv> [--dry] [--force]",
+      "summary": "CSV 表头 username,display_name,email,student_no,grade_level；student_no 必须是纯数字（S121 会 400），--dry 只预览不写",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "force",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        },
+        {
+          "name": "dry",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        },
+        {
+          "name": "existing",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:importPreview",
+      "destructive": false,
+      "sourceLine": 3082
+    },
+    "class-template": {
+      "name": "class-template",
+      "group": "班级",
+      "groupInferred": false,
+      "usage": "class-template <输出csv路径>",
+      "summary": "class-template <输出csv路径>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3110
+    },
+    "class-edit": {
+      "name": "class-edit",
+      "group": "班级",
+      "groupInferred": false,
+      "usage": "class-edit <班级|projectId> <新名称> [--desc=说明]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "desc",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:updateProject",
+      "destructive": false,
+      "sourceLine": 3117
+    },
+    "class-add-student": {
+      "name": "class-add-student",
+      "group": "班级",
+      "groupInferred": false,
+      "usage": "class-add-student <班级> <studentId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:addProjectStudent",
+      "destructive": false,
+      "sourceLine": 3127
+    },
+    "class-add-new": {
+      "name": "class-add-new",
+      "group": "班级",
+      "groupInferred": false,
+      "usage": "class-add-new <班级> <登录名> <显示名> [学号] [年级]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 5,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "grade",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:onboardStudent",
+      "destructive": false,
+      "sourceLine": 3134
+    },
+    "class-rm-student": {
+      "name": "class-rm-student",
+      "group": "班级",
+      "groupInferred": false,
+      "usage": "class-rm-student <班级> <studentId>",
+      "summary": "平台拒绝教师侧删除学生路径，实测 405 portal_teacher_self_project_route_rejected",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:removeProjectStudent",
+      "destructive": false,
+      "sourceLine": 3149
+    },
+    "class-candidates": {
+      "name": "class-candidates",
+      "group": "班级",
+      "groupInferred": false,
+      "usage": "class-candidates <班级> [页码]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3156
+    },
+    "class-del": {
+      "name": "class-del",
+      "group": "班级",
+      "groupInferred": false,
+      "usage": "class-del <班级> --yes **⚠️ 破坏性，必须带 `--yes`**",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "yes",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:deleteProject",
+      "destructive": false,
+      "sourceLine": 3166
+    },
+    "track-template": {
+      "name": "track-template",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-template <courseId> [模板名]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:trackTemplateFromCourse",
+      "destructive": false,
+      "sourceLine": 3174
+    },
+    "track-assign": {
+      "name": "track-assign",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-assign <templateId> <班级> [天数] [--free] [--no-changes] [--due=20:00] [--force] [--dry]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 5,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 6,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 7,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 8,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "due",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "free",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        },
+        {
+          "name": "force",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        },
+        {
+          "name": "dry",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        },
+        {
+          "name": "no-changes",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:assignTrackPlan",
+      "destructive": false,
+      "sourceLine": 3187
+    },
+    "track-unassign": {
+      "name": "track-unassign",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-unassign（无实际参数，仅打印提示）",
+      "summary": "平台路由层不接受任何删除轨道的写法，这里只做提示",
+      "positional": [
+        {
+          "index": 1,
+          "required": false,
+          "requiredSource": "unknown"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3209
+    },
+    "track-arr": {
+      "name": "track-arr",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-arr <trackId> [--json]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "json",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3216
+    },
+    "track-policy": {
+      "name": "track-policy",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-policy <trackId> [--changes=on|off] [--main-seq=on|off] [--self-seq=on|off] [--page-seq=on|off] [--dry]",
+      "summary": "这是**写**命令（PUT assignment-policy）。未传字段沿用平台现值不会清空；只想看现值加 --dry",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 5,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 6,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "changes",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "main-seq",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "self-seq",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "page-seq",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "dry",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:trackPolicy",
+      "destructive": false,
+      "sourceLine": 3231
+    },
+    "track-save": {
+      "name": "track-save",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-save <trackId> <body.json>",
+      "summary": "body.json 给**要改的字段**即可（如 {\"deadlineOverrides\":[]}）。平台要求 policy 非空且 learningSettingsIntent 只能是 keep|independent|follow；keep+policy 会被判「保持设置却改了有效值」400，故默认按 independent 写入平台现值",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:trackArrangementSave",
+      "destructive": false,
+      "sourceLine": 3254
+    },
+    "track-archive": {
+      "name": "track-archive",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-archive <trackId> --yes **⚠️ 破坏性，必须带 `--yes`**",
+      "summary": "平台路由拒绝 DELETE 已分配轨道，实测 405 portal_teacher_assigned_track_route_rejected，只能进平台手动取消",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [
+        {
+          "name": "yes",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:trackArchive",
+      "destructive": false,
+      "sourceLine": 3289
+    },
+    "plan-show": {
+      "name": "plan-show",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "plan-show <planId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3297
+    },
+    "plan-edit": {
+      "name": "plan-edit",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "plan-edit <planId> [--start=2026-12-09] [--end=] [--due=20:00] [--changes=on] [--main-seq=on] [--self-seq=off] [--page-seq=on] [--dry]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 5,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 6,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 7,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 8,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 9,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "start",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "end",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "due",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "changes",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "main-seq",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "self-seq",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "page-seq",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "dry",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:planEdit",
+      "destructive": false,
+      "sourceLine": 3305
+    },
+    "track-stage-add": {
+      "name": "track-stage-add",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-stage-add <templateId> <阶段序号|阶段名> <courseId> <courseNodeId> [--title=] [--type=] [--minutes=] [--day=] [--dry] [--force-topology]",
+      "summary": "走 update-preview → update-confirm（直接 PUT 模板会被平台 422 拒）；--dry 只看影响面",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 4,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 5,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 6,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 7,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 8,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 9,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 10,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "type",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "title",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "minutes",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "day",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "dry",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        },
+        {
+          "name": "force-topology",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:templateEdit",
+      "destructive": false,
+      "sourceLine": 3322
+    },
+    "track-catalog": {
+      "name": "track-catalog",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-catalog [--collection=created|managed|favorited|teacher-shared] [--page=1]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "collection",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "page",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "size",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3358
+    },
+    "track-self-add": {
+      "name": "track-self-add",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-self-add <trackId> <courseId> <courseNodeId> [--title=] [--type=quiz] [--minutes=20] [--at=ISO]",
+      "summary": "track-self-add <trackId> <courseId> <courseNodeId> [--title=] [--type=] [--minutes=] [--at=ISO]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 5,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 6,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 7,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "title",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "type",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "minutes",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "at",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:trackSelfStudyAdd",
+      "destructive": false,
+      "sourceLine": 3367
+    },
+    "track-self-clear": {
+      "name": "track-self-clear",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track-self-clear <trackId>",
+      "summary": "track-self-clear <trackId>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:trackSelfStudyClear",
+      "destructive": false,
+      "sourceLine": 3381
+    },
+    "template-edit": {
+      "name": "template-edit",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "template-edit <templateId> [--title=新名] [--dry] [--force-topology]",
+      "summary": "template-edit <templateId> [--title=] [--dry] [--force-topology]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "title",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "dry",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        },
+        {
+          "name": "force-topology",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:templateEdit",
+      "destructive": false,
+      "sourceLine": 3387
+    },
+    "market": {
+      "name": "market",
+      "group": "广场",
+      "groupInferred": false,
+      "usage": "market [--collection=marketplace|created|managed|favorited|teacher-shared] [--q=] [--page=] [--size=] [--sort=]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 5,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "collection",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "q",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "page",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "size",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "sort",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3404
+    },
+    "market-show": {
+      "name": "market-show",
+      "group": "广场",
+      "groupInferred": false,
+      "usage": "market-show <courseId>",
+      "summary": "market-show <courseId>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3417
+    },
+    "star": {
+      "name": "star",
+      "group": "广场",
+      "groupInferred": false,
+      "usage": "star <courseId>",
+      "summary": "star <courseId> [--off]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [
+        {
+          "name": "off",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:courseSocial",
+      "destructive": false,
+      "sourceLine": 3426
+    },
+    "watch": {
+      "name": "watch",
+      "group": "广场",
+      "groupInferred": false,
+      "usage": "watch <courseId>",
+      "summary": "watch <courseId> [--off]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [
+        {
+          "name": "off",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:courseSocial",
+      "destructive": false,
+      "sourceLine": 3426
+    },
+    "course-copy": {
+      "name": "course-copy",
+      "group": "课程设置与发布",
+      "groupInferred": false,
+      "usage": "course-copy <srcCourseId> [--name=] [--chapter=<id,id>] [--nodes=<id,id>]",
+      "summary": "course-copy <srcCourseId> [--name=副本名] [--chapter=id,id] [--nodes=id,id]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 3,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 4,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "name",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "chapter",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "nodes",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:copyCourse",
+      "destructive": false,
+      "sourceLine": 3433
+    },
+    "node-copy": {
+      "name": "node-copy",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "node-copy <srcCourseId> <courseNodeId> <targetCourseId>",
+      "summary": "node-copy|node-reuse <srcCourseId> <nodeId> <targetCourseId> [--parent=uuid]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [
+        {
+          "name": "parent",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:nodeReuse",
+      "destructive": false,
+      "sourceLine": 3449
+    },
+    "node-reuse": {
+      "name": "node-reuse",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "node-reuse <srcCourseId> <courseNodeId> <targetCourseId>",
+      "summary": "node-copy|node-reuse <srcCourseId> <nodeId> <targetCourseId> [--parent=uuid]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [
+        {
+          "name": "parent",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:nodeReuse",
+      "destructive": false,
+      "sourceLine": 3449
+    },
+    "node-convert": {
+      "name": "node-convert",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "node-convert <courseId> <courseNodeId>",
+      "summary": "node-convert <courseId> <nodeId>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:nodeConvert",
+      "destructive": false,
+      "sourceLine": 3471
+    },
+    "tracks": {
+      "name": "tracks",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "`tracks`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3477
+    },
+    "track": {
+      "name": "track",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "track <id>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3484
+    },
+    "templates": {
+      "name": "templates",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "`templates`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3489
+    },
+    "plans": {
+      "name": "plans",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "`plans`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3502
+    },
+    "changes": {
+      "name": "changes",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "changes <status>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3507
+    },
+    "assessments": {
+      "name": "assessments",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "assessments [arg1]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3514
+    },
+    "groups": {
+      "name": "groups",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "`groups`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3522
+    },
+    "voices": {
+      "name": "voices",
+      "group": "语音与智能体",
+      "groupInferred": false,
+      "usage": "`voices`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3528
+    },
+    "voice-slot-req": {
+      "name": "voice-slot-req",
+      "group": "语音与智能体",
+      "groupInferred": false,
+      "usage": "voice-slot-req <requestNote>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "note",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:voiceRequestSlot",
+      "destructive": false,
+      "sourceLine": 3541
+    },
+    "voice-new": {
+      "name": "voice-new",
+      "group": "语音与智能体",
+      "groupInferred": false,
+      "usage": "`voice-new`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [
+        {
+          "name": "name",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "lang",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        },
+        {
+          "name": "slot",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:voiceCreate",
+      "destructive": false,
+      "sourceLine": 3549
+    },
+    "voice-train": {
+      "name": "voice-train",
+      "group": "语音与智能体",
+      "groupInferred": false,
+      "usage": "voice-train <id>",
+      "summary": "voice-train <voiceId> --asset=<uploadAssetId> [--demo=试听文案] [--denoise] [--lang=zh-CN]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "asset",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "demo",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "lang",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "denoise",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:voiceTrain",
+      "destructive": false,
+      "sourceLine": 3562
+    },
+    "voice-stat": {
+      "name": "voice-stat",
+      "group": "语音与智能体",
+      "groupInferred": false,
+      "usage": "voice-stat <id>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:voiceStatus",
+      "destructive": false,
+      "sourceLine": 3575
+    },
+    "agents": {
+      "name": "agents",
+      "group": "语音与智能体",
+      "groupInferred": false,
+      "usage": "agents <courseId>",
+      "summary": "agents <courseId>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3581
+    },
+    "agent-set": {
+      "name": "agent-set",
+      "group": "语音与智能体",
+      "groupInferred": false,
+      "usage": "agent-set <courseId> [arg2]",
+      "summary": "agent-set <courseId> <teacher|assistant|classmate|agentId> [--name=] [--lang=] [--voice=] [--off|--on]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "name",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "lang",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "voice",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "off",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        },
+        {
+          "name": "on",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:agentUpdate",
+      "destructive": false,
+      "sourceLine": 3594
+    },
+    "agent-reset": {
+      "name": "agent-reset",
+      "group": "语音与智能体",
+      "groupInferred": false,
+      "usage": "agent-reset <courseId> [arg2]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:agentReset",
+      "destructive": false,
+      "sourceLine": 3610
+    },
+    "agent-del": {
+      "name": "agent-del",
+      "group": "语音与智能体",
+      "groupInferred": false,
+      "usage": "agent-del <courseId> [arg2] **⚠️ 破坏性，必须带 `--yes`**",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "yes",
+          "takesValue": true,
+          "kind": "text",
+          "source": "doc"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:agentDelete",
+      "destructive": false,
+      "sourceLine": 3617
+    },
+    "kb": {
+      "name": "kb",
+      "group": "语音与智能体",
+      "groupInferred": false,
+      "usage": "kb <courseId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3625
+    },
+    "timetable": {
+      "name": "timetable",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "`timetable`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3631
+    },
+    "tt-new": {
+      "name": "tt-new",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "tt-new <name>",
+      "summary": "tt-new <课表名>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:timetableCreate",
+      "destructive": false,
+      "sourceLine": 3640
+    },
+    "tt-rename": {
+      "name": "tt-rename",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "tt-rename <id> <name>",
+      "summary": "tt-rename <id> <新名字>  （PATCH 是整体校验，name 必填）",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:timetablePatch",
+      "destructive": false,
+      "sourceLine": 3646
+    },
+    "tt-slot-add": {
+      "name": "tt-slot-add",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "tt-slot-add <课表id> <星期1-7> <HH:mm> <HH:mm> <时段名>",
+      "summary": "tt-slot-add <课表id> <1-7> <08:00> <08:45> <时段名>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 4,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 5,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:timetableSlotAdd",
+      "destructive": false,
+      "sourceLine": 3652
+    },
+    "tt-slot-del": {
+      "name": "tt-slot-del",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "tt-slot-del <id> <slotId>",
+      "summary": "tt-slot-del <课表id> <时段id>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:timetableSlotDelete",
+      "destructive": false,
+      "sourceLine": 3660
+    },
+    "tt-del": {
+      "name": "tt-del",
+      "group": "轨迹与课表",
+      "groupInferred": false,
+      "usage": "tt-del <id>",
+      "summary": "tt-del <课表id>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:timetableDelete",
+      "destructive": false,
+      "sourceLine": 3666
+    },
+    "reviews": {
+      "name": "reviews",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "reviews [projectId] [--status=]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "status",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3672
+    },
+    "review-show": {
+      "name": "review-show",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "review-show <id>",
+      "summary": "review-show <submissionId>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3684
+    },
+    "review-save": {
+      "name": "review-save",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "review-save <submissionId> [--q=<题id>=<分>]... [--comment=]",
+      "summary": "review-save <submissionId> --q=<题id>=<分> [--comment=总评] [--dry]",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "q",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "comment",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        },
+        {
+          "name": "dry",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:reviewDraftSave",
+      "destructive": false,
+      "sourceLine": 3695
+    },
+    "review-pubs": {
+      "name": "review-pubs",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "review-pubs <id>",
+      "summary": "review-pubs <submissionId>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3735
+    },
+    "review-publish": {
+      "name": "review-publish",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "review-publish <id> **⚠️ 破坏性，必须带 `--yes`**",
+      "summary": "review-publish <submissionId> --yes  （会推送给学生，必须带 --yes）",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [
+        {
+          "name": "yes",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": true,
+      "writeSource": "helper:reviewPublish",
+      "destructive": false,
+      "sourceLine": 3743
+    },
+    "board": {
+      "name": "board",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "board [projectId] [--sort=online_first|stage]",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [
+        {
+          "name": "sort",
+          "takesValue": true,
+          "kind": "text",
+          "source": "code"
+        }
+      ],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3756
+    },
+    "board-stu": {
+      "name": "board-stu",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "board-stu <pid> <studentId>",
+      "summary": "board-stu <projectId> <studentId>",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "guard"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3774
+    },
+    "srl": {
+      "name": "srl",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "`srl`（无位置参数）",
+      "summary": null,
+      "positional": [],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3783
+    },
+    "tree": {
+      "name": "tree",
+      "group": "课件",
+      "groupInferred": false,
+      "usage": "tree <courseId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [
+        {
+          "name": "ids",
+          "takesValue": false,
+          "kind": "boolean",
+          "source": "code"
+        }
+      ],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3789
+    },
+    "add-chapter": {
+      "name": "add-chapter",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "add-chapter <courseId> <title>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:createChapter",
+      "destructive": false,
+      "sourceLine": 3819
+    },
+    "add-section": {
+      "name": "add-section",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "add-section <courseId> <chapterId> <title>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:createSection",
+      "destructive": false,
+      "sourceLine": 3824
+    },
+    "add-node": {
+      "name": "add-node",
+      "group": "测验",
+      "groupInferred": false,
+      "usage": "add-node <courseId> <moduleType> <parentNodeId|-> <title>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 4,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:createModuleNode",
+      "destructive": false,
+      "sourceLine": 3829
+    },
+    "rename": {
+      "name": "rename",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "rename <courseId> <courseNodeId> <title>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:renameNode",
+      "destructive": false,
+      "sourceLine": 3839
+    },
+    "rm-node": {
+      "name": "rm-node",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "rm-node <courseId> <courseNodeId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:deleteNode",
+      "destructive": true,
+      "sourceLine": 3844
+    },
+    "copy-node": {
+      "name": "copy-node",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "copy-node <courseId> <courseNodeId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:copyModuleNode",
+      "destructive": false,
+      "sourceLine": 3849
+    },
+    "unpublish": {
+      "name": "unpublish",
+      "group": "课程设置与发布",
+      "groupInferred": false,
+      "usage": "unpublish <courseId> <courseNodeId> <publishedVersionId> <moduleLockVersion>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 4,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:unpublishModule",
+      "destructive": true,
+      "sourceLine": 3854
+    },
+    "publish-node": {
+      "name": "publish-node",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "publish-node <courseId> <courseNodeId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:quizPublish",
+      "destructive": false,
+      "sourceLine": 3859
+    },
+    "pages": {
+      "name": "pages",
+      "group": "课件",
+      "groupInferred": false,
+      "usage": "pages <ids.json>",
+      "summary": "同上：{\"ids\":{六字段}} 文件路径；自检每页元素/讲稿/音频/动画",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3884
+    },
+    "narration": {
+      "name": "narration",
+      "group": "课件",
+      "groupInferred": false,
+      "usage": "narration <ids.json> [页码...]",
+      "summary": "同上：{\"ids\":{六字段}} 文件路径；不给页码=全量串行重新生成讲稿",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": false,
+          "requiredSource": "doc-usage-optional"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:deckNarrationRegenerate",
+      "destructive": false,
+      "sourceLine": 3897
+    },
+    "preview": {
+      "name": "preview",
+      "group": "课件",
+      "groupInferred": false,
+      "usage": "preview <ids.json>",
+      "summary": "同上：{\"ids\":{六字段}} 文件路径；建平台侧预览会话",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:previewSession",
+      "destructive": false,
+      "sourceLine": 3920
+    },
+    "preview-node": {
+      "name": "preview-node",
+      "group": "课件",
+      "groupInferred": false,
+      "usage": "preview-node <courseId> <courseNodeId>",
+      "summary": "仅 reach-deck 模块有预览路径；对 quiz 节点 GET /teacher/courses/<c>/preview/<n> 返回 404",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:previewNode",
+      "destructive": false,
+      "sourceLine": 3927
+    },
+    "risks": {
+      "name": "risks",
+      "group": "课堂与学情",
+      "groupInferred": false,
+      "usage": "risks <nameOrId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": false,
+      "writeSource": null,
+      "destructive": false,
+      "sourceLine": 3933
+    },
+    "create-course": {
+      "name": "create-course",
+      "group": "课程结构",
+      "groupInferred": false,
+      "usage": "create-course <name> <stage> <gradeLevel> <subjectCode> <tagline>",
+      "summary": "分类必须用平台枚举，否则 400 classification_invalid：stage=小学|小学（五四制）|初中|初中（五四制）|高中；gradeLevel=高一|高二|高三；subjectCode=语文|数学|英语|物理|化学|生物|道法|历史|地理|其他（必须是中文，不能写 physics 这类英文码）",
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 2,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 3,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 4,
+          "required": true,
+          "requiredSource": "doc-usage"
+        },
+        {
+          "index": 5,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:createCourse",
+      "destructive": false,
+      "sourceLine": 3942
+    },
+    "delete-course": {
+      "name": "delete-course",
+      "group": "课程设置与发布",
+      "groupInferred": false,
+      "usage": "delete-course <courseId>",
+      "summary": null,
+      "positional": [
+        {
+          "index": 1,
+          "required": true,
+          "requiredSource": "doc-usage"
+        }
+      ],
+      "flags": [],
+      "write": true,
+      "writeSource": "helper:deleteCourse",
+      "destructive": true,
+      "sourceLine": 3954
+    }
+  },
+  "audit": {
+    "noDoc": [],
+    "noGroup": [],
+    "positionalOnly": [
+      "resolve",
+      "course",
+      "courses",
+      "publish-deck",
+      "publish-quiz",
+      "qz",
+      "qz-variant",
+      "qz-add",
+      "qz-rm",
+      "qz-order",
+      "qz-sub",
+      "video",
+      "video-abort",
+      "video-sub-save",
+      "video-preview",
+      "gc",
+      "gc-publish",
+      "gc-review",
+      "gc-applications",
+      "quiz-draft",
+      "publish-course",
+      "structure",
+      "deck-doc",
+      "projects",
+      "students",
+      "progress",
+      "classroom",
+      "course-config",
+      "class-create",
+      "class-template",
+      "class-add-student",
+      "class-rm-student",
+      "class-candidates",
+      "track-template",
+      "track-unassign",
+      "track-save",
+      "plan-show",
+      "track-self-clear",
+      "market-show",
+      "node-convert",
+      "tracks",
+      "track",
+      "templates",
+      "plans",
+      "changes",
+      "assessments",
+      "groups",
+      "voices",
+      "voice-stat",
+      "agents",
+      "agent-reset",
+      "kb",
+      "timetable",
+      "tt-new",
+      "tt-rename",
+      "tt-slot-add",
+      "tt-slot-del",
+      "tt-del",
+      "review-show",
+      "review-pubs",
+      "board-stu",
+      "srl",
+      "add-chapter",
+      "add-section",
+      "add-node",
+      "rename",
+      "rm-node",
+      "copy-node",
+      "unpublish",
+      "publish-node",
+      "pages",
+      "narration",
+      "preview",
+      "preview-node",
+      "risks",
+      "create-course",
+      "delete-course"
+    ],
+    "verbButRead": [],
+    "noPositional": [
+      "resolve",
+      "courses",
+      "gc-reviews",
+      "gc-applications",
+      "projects",
+      "tracks",
+      "templates",
+      "plans",
+      "groups",
+      "voices",
+      "voice-new",
+      "timetable",
+      "srl"
+    ],
+    "missingCase": [],
+    "docOnly": []
+  }
+}

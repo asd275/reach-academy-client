@@ -2445,6 +2445,32 @@ if (require.main === module) {
   };
   (async () => {
     switch (cmd) {
+      case 'schema': {
+        // schema [<命令名>] [--audit] [--json]
+        // 参数契约：由 gen-schema.js 从源码分支推导（位置参数必填、旗标、读写、危险操作），纯本地不连桥
+        const p = path.join(__dirname, 'schema.json');
+        if (!fs.existsSync(p)) { console.log('没有 schema.json：先在 tools 目录运行 node gen-schema.js'); break; }
+        const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+        if (has('--audit')) { console.log(JSON.stringify(s.audit, null, 2)); break; }
+        if (has('--json')) { console.log(JSON.stringify(s, null, 2)); break; }
+        if (!a1) {
+          const rows = Object.entries(s.commands).map(([name, c]) =>
+            `${name}\t${c.write ? '写' : '读'}${c.destructive ? '/不可逆' : ''}\t${c.group || '-'}\t${c.usage || ''}`);
+          console.log(rows.join('\n'));
+          console.log(`\n共 ${s.meta.commands} 条，写操作 ${s.meta.writeCommands} 条。单条契约: schema <命令名>；推导缺口: schema --audit`);
+          break;
+        }
+        {
+          const c = s.commands[a1];
+          if (!c) {
+            const near = Object.keys(s.commands).filter(n => n.includes(a1));
+            console.log(`没有「${a1}」；相近的: ${near.join(', ') || '（无）'}`);
+            break;
+          }
+          console.log(JSON.stringify(c, null, 2));
+          break;
+        }
+      }
       case 'resolve': {
         // resolve "<老师原话>" —— 口语 → 平台对象/默认动作，纯本地，不连桥
         console.log(JSON.stringify(resolveVernacular(process.argv.slice(3).join(' ')), null, 1));

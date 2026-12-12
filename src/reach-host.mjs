@@ -1,5 +1,5 @@
 // reach 壳内宿主（ESM）
-// 职责：起窗口 → 确保有 reach 登录态 → 连桥 → 让 121 条平台命令有执行者
+// 职责：起窗口 → 确保有 reach 登录态 → 连桥 → 让 124 条平台命令有执行者
 // 由 lib/main.js 末尾的 dynamic import() 拉起；不修改 DSH 原有任何逻辑。
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
