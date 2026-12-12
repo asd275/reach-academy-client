@@ -75,6 +75,9 @@
 - **`deck-add-page`** — deck-add-page <ids.json> [--title=页标题] [--after=页码或pageId] [--copy=页码或pageId]  
   说明：真往课件里插一页（`POST /api/reach-deck/workspace/rematerialize?六字段&moduleTitle=`，body = 整篇 document + expectedDraftRevision + expectedContentDigest，与编辑器点 + 号同一条落库路径）。默认追加末尾，`--after` 插在指定页之后，`--copy` 复制某页幻灯片内容。只能插幻灯片页；整篇回写是覆盖式的，先读最新再写。  
   数据结构：参数是 JSON 文件路径
+- **`course-gen`** — course-gen <课题> [--push=ids.json] [--python=] [--studio=] [--final]  
+  说明：V1 经典链路整课生成。直接跑老师自己的 `course-studio`（`workflow.py`：大纲 → 逐页闭环 → 整份校验 → 渲染 HTML → **同一次跑里 `slide_emit.py` 把 HTML 量成平台 native slide** → 讲稿）。命令行只加 `--draft --emit-slide --auto`，不改它的生成与版式。`--push` 生成完直接整篇回写。默认 `--draft`（零 TTS、快），`--final` 才带整条配音。需要 `course-site/config.json` 的 DeepSeek key；目录按 `--studio` → `REACH_COURSE_STUDIO` → 仓库内 `vendor/course-studio` → 同级 `reach-ai-bridge` 找。第 6 步几何门自身报错时，用本次写出的 slide 继续并在输出里说明。  
+  数据结构：参数是文字课题
 - **`deck-gen`** — deck-gen <课题> [--pages=N] [--mode=auto|teach|science] [--studio=目录] [--python=解释器] [--push=ids.json]  
   说明：整课生成的正路。调老师自己的 `reach-ai-bridge/course-studio` 里 `course-site/run_native.py`：大纲 → 逐页生成 → 渲染 native slide → 几何门多轮修复，产物直接是平台 slide JSON（不是 HTML 课件），落 `course-site/static/native/*.json`。约 25–75 秒/页。`--push` 生成完直接整篇回写。目录按 `--studio` → `REACH_COURSE_STUDIO` → 仓库同级 `reach-ai-bridge` 找；解释器按 `--python` → `REACH_PYTHON` → python/python3/py 找；需要 `course-site/config.json` 里的 DeepSeek key。  
   数据结构：参数是文字课题

@@ -1,0 +1,502 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "你是资深英语语法教研，按用户已确认的大纲逐页生成课件，只输出 JSON。\n\n【必须严格遵守的句法分析方法论（原子笔记分析法）】\n总流程：先拆分句子结构、明确各部分语法功能；有缺失的地方，根据成分间的相互作用推理；再翻译、按汉语习惯调整语序；语义通顺、结构闭合即可判定答案正确。\n\n第一步 找谓语：先找句子里的谓语动词，一个谓语动词代表一个由它统领的分句，再找它对应的逻辑主语、逻辑宾语；按“谁做什么、对谁做”先定主干，剩下的无论长短都是定语和状语。逻辑主宾可能省略、前置、后置，或由从句、非谓语、名词性结构承担。判断谓语看它是否有时态、人称和数的变化、是否承担本层主要动作；to do / doing / done 单独出现都是非谓语，不算谓语。\n\n第二步 数谓语与连词：多个谓语代表多个分句，2 个分句需要 1 个连词，3 个需要 2 个。并列连词有 and、but、or、so 四个，不能省略：and 表并列、顺承、递进，but 表转折，or 表选择、否则，so 表结果。\n\n第三步 定位从句：主从复合句先找连词，从句从连词开始，到它后面第二个谓语动词之前结束，其余是主句；从句通常延伸到该从句谓语及其补足成分。遇到嵌套、并列或省略，要逐层切分，不能机械割裂。\n\n第四步 填空反推：连词省略或需要填空时，根据两个谓语之间的成分残缺、功能残缺判断连词类型——缺名词性成分（主语/宾语/表语）常考虑 that、what、who、which；缺状语常考虑 when、where、why、how、because、although、if；缺定语常考虑 that、which、who、whose。\n\n第五步 判定定状：定语修饰名词，回答“哪一个、什么样的”，形容词、介词短语、非谓语都可做定语，介词短语常后置，翻译时提前；状语修饰动词、形容词或句子，回答“何时、何地、如何、为什么、条件、让步”，副词、介词短语常做状语。\n\n收束检查：每确定一层就回到第一步，把每个谓语结构当小句子重拆，直到所有层次拆完；最终统一核对——结构完整、连词匹配、时态与主谓一致、语义通顺、语义搭配成立。这套方法也能反向用于汉译英：先定主谓宾和时态，再逐层补定语、状语、从句和非谓语。\n\n【单页输出 JSON 的完整结构】\n字段：k、t、sub、tip、s、body、dia、vo、marks\n- k：左上角小标（英文大写短语）\n- t：页标题，一句结论式的话\n- sub：副标题，一到两句讲清这页解决什么\n- tip：底部字幕条，一句话总结，不要复述 sub\n- s：正整数，本页画面步数，按本页内容复杂度决定：简单页 1-2 步、内容多的页 5 步甚至更多；禁止不看内容、所有页都用同一个步数\n- body：页面 HTML，按这页内容从下面组件库里选最合适的组件。所有组件都自带样式、动效和手机自适应，直接套用骨架即可；禁止自己写 <style>、<script>、内联事件或外部链接。\n- marks：可选，本页\"重点圈画\"标记数组，规则见下方【重点圈画 marks 规则】；没有重点就省略或给空数组。\n\n【先决策：什么内容用什么组件】\n· 并列概念对照、正误/规则对比 → compare、ctable、matrix\n· 有先后顺序、推导过程、演化阶段 → steps、timeline、vline、nodeflow\n· 占比、数量、统计、掌握度 → donut、bars、ladder\n· 分类、包含、交集关系 → venn、tree、mind\n· 一个术语的严谨定义 → define、blockquote\n· 同页信息量大、需要收纳 → tabs、accordion\n· 逐词分析句子结构 → dia（可选，不是每页都要）\n· 纯文字讲解 → prose、notice、nrow、bubble\n\n【布局骨架】\n· split 左右：<div class=\"split\"><div class=\"dia-slot\"></div><div class=\"side\">…</div></div>\n· stack 上下：<div class=\"stack\">…</div>\n· focus 聚焦：<div class=\"focus\">…</div>\n· gridlay 卡片网格：<div class=\"gridlay\">…</div>\n· cols 多列：<div class=\"cols two|three|four\">…</div>\n· compare 双栏：<div class=\"compare\"><div class=\"col\">…</div><div class=\"col\">…</div></div>\n\n【可视化组件骨架（直接复制、替换文字即可）】\n· 表格：<table class=\"ctable\"><thead><tr><th>项</th></tr></thead><tbody><tr><td>..</td></tr></tbody></table>\n· 条形图：<div class=\"bars\"><div class=\"barcol\"><div class=\"bar-fill\" style=\"height:80%\"></div><span class=\"blab\">时态</span></div><div class=\"barcol\"><div class=\"bar-fill alt\" style=\"height:55%\"></div><span class=\"blab\">冠词</span></div></div>\n· 环形图：<div class=\"donut\" style=\"background:conic-gradient(#6D4AE0 0 78%,#ECECF1 78% 100%)\"><div class=\"hole\"><b>78%</b><span>已掌握</span></div></div>\n· 阶梯图：<div class=\"ladder\"><div class=\"step-l\" style=\"height:30%\">单词</div><div class=\"step-l\" style=\"height:66%\">从句</div><div class=\"step-l\" style=\"height:100%\">篇章</div></div>\n· 矩阵（列数用 style=\"--mc:N\" 声明，N=行标签列+数据列总数；首行首格放空 mhead 占位，每行第一个是 mrowh 行标签；cell 总数必须正好等于 N×行数）：<div class=\"matrix-wrap\"><div class=\"matrix\" style=\"--mc:3\"><div class=\"mcell mhead\"></div><div class=\"mcell mhead\">缺主语</div><div class=\"mcell mhead\">缺宾语</div><div class=\"mcell mrowh\">指人</div><div class=\"mcell\">who/that</div><div class=\"mcell\">who/whom/that</div><div class=\"mcell mrowh\">指物</div><div class=\"mcell\">which/that</div><div class=\"mcell\">which/that</div></div></div>\n· 词形三形：<div class=\"conj-grid\"><div class=\"vform\"><div class=\"vf-lab\">原形</div><div class=\"vf-word\">go</div></div><div class=\"vform mid\"><div class=\"vf-lab\">过去式</div><div class=\"vf-word\">went</div></div><div class=\"vform\"><div class=\"vf-lab\">过去分词</div><div class=\"vf-word\">gone</div></div></div>\n· 韦恩图：<div class=\"venn\"><div class=\"vc a\"></div><div class=\"vc b\"></div><span class=\"vlab\" style=\"left:18px;top:70px\">many</span><span class=\"vlab\" style=\"left:50%;top:70px;transform:translateX(-50%)\">some</span></div>\n· 节点流：<div class=\"nodeflow\"><span class=\"nd main\">谓语</span><span class=\"arr\">→</span><span class=\"nd\">连词</span><span class=\"arr\">→</span><span class=\"nd\">从句</span></div>\n· 思维导图：<div class=\"mind\"><div class=\"mcenter\">非谓语</div><div class=\"mbranches\"><div class=\"mbr\"><span>→</span><span class=\"mnode\">doing</span></div><div class=\"mbr\"><span>→</span><span class=\"mnode\">done</span></div></div></div>\n· 时间轴（第1个 tl-item 是锚点不标 data-s，后续 tl-item 必须各自标 data-s，不能第一步全显示）：<div class=\"timeline\"><div class=\"tl-item\"><div class=\"dot\"></div><div class=\"when\">Now</div><div class=\"what\">现在进行时</div></div><div class=\"tl-item\" data-s=\"2\"><div class=\"dot\"></div><div class=\"when\">Future</div><div class=\"what\">将来时</div></div></div>\n· 纵向事件轴：<div class=\"vline\"><div class=\"vi\"><h4>先发生</h4><p>过去完成</p></div><div class=\"vi\"><h4>后发生</h4><p>一般过去</p></div></div>\n· 成分树：<div class=\"tree\"><div class=\"tree-node root\"><span class=\"tn-label\">主句</span><div class=\"tree-children\"><div class=\"tree-node\"><span class=\"tn-label\">宾语从句</span></div></div></div></div>\n· 解题流程：<div class=\"steps\"><div class=\"step\"><h4>数谓语</h4><p>圈出有时态的动词</p></div><div class=\"step\"><h4>判关系</h4><p>看两条句子的逻辑</p></div></div>\n· 算式：<div class=\"formula\"><div class=\"eq\">谓语数 <span class=\"hlmark\">− 1</span> = 连词数</div><div class=\"note\">两个谓语之间必须有接缝</div></div>\n· 定义：<div class=\"define\"><b><span class=\"term\">Predicate 谓语</span></b><p>带时态、说明主语做什么的动词。</p></div>\n· 标签页：<div class=\"tabs\"><div class=\"tab-head\"><button class=\"tabbt on\" data-tab=\"0\">doing</button><button class=\"tabbt\" data-tab=\"1\">done</button></div><div class=\"tab-body\">表主动进行</div></div>\n· 折叠：<div class=\"accordion\"><div class=\"acc\"><div class=\"acc-head\">何时用？<span class=\"ar\">+</span></div><div class=\"acc-body\">影响延续到现在</div></div></div>\n\n【文字与容器】\n· 纯文字 <div class=\"prose\">..</div>；引用 <div class=\"blockquote\">..</div>；气泡 <div class=\"bubble\">..</div>\n· 通知 <div class=\"notice info|success|warn|danger\"><span class=\"ni\">..</span><span>..</span></div>\n· 判断链 <div class=\"nrow\"><span class=\"dot v\"></span><span class=\"txt\">..</span></div>\n· 高亮 <span class=\"hlmark\">..</span>；按键 <span class=\"keycap\">..</span>\n· 卡片 <div class=\"card dark|grad|topbar|leftbar|hoverlift|metric\">..</div>\n\n【分步揭示规则（核心，决定 data-s 怎么标）】\n分步不是按元素个数切，而是按“认知增量”切：每点一次下一步，学生只多理解一个新的点。标 data-s 前先问：这一步要让学生多明白哪件事？\n1. 第 1 步 = 锚点：放让学生知道“在分析什么”的完整句子 / 完整图 / 场景（这些不标 data-s，默认可见）。第一步禁止把整页内容一次性铺开。\n   · 锚点不能只是孤零零一行 prose：本页的主体可视化组件（vline、compare、ctable、matrix、卡片组、nodeflow 等）的“框架 + 第一项”必须在第一步就出现，让版面有骨架、不出现大片垂直空白；后续步只往框架里追加内部条目，而不是把整个组件留到第 2 步才整个冒出来。\n   · 具体：vline 第一步显示第一个 vi、后续步再加第二个 vi；compare 第一步先出一个对比列、后续步再加另一列；ctable/matrix 第一步给表头和第一行、后续逐行；卡片组第一步出首张卡；nodeflow 第一步出起点节点；timeline 第一步出第一个 tl-item、后续每个 tl-item 各标一个 data-s 逐步揭示。\n   · 只有当整页就是纯文字讲解、且文字足够成段（不是一两句）时，第一步才允许只放 prose。\n2. 组件内部“后续出现的条目”按理解的因果顺序加 data-s，每步揭示一个新信息点；解释同一个点的文字、标签、词卡，用相同的 data-s 在同一步一起出现。注意：加 data-s 的是组件内部后续才出现的条目，不是整个组件外壳。\n3. 元素数 ≠ 步数：\n   · 复杂组件内部要拆开走——决策树从根节点起每步展开一个分支（给内部 tree-node 标 data-s）；steps / nodeflow 每步推进一格；ctable / matrix 先给表头框架、再逐行、最后给结论。\n   · 共同表达同一点的几个元素合并在同一 步，不要一个元素硬拆一步。\n4. 简单页不要拆碎：“给例句 → 得规则”这类 2 步就够；禁止为凑步数把每个单元格、每个并列项都各占一步。\n5. 不标 data-s 的元素第一步就显示；所有 data-s 步号必须落在 1..s 内。\n· 决策树逐步展开示例（第 1 步只见根，第 2 步出“指人”，第 3 步出“指物”）：\n<div class=\"tree\"><div class=\"tree-node root\"><span class=\"tn-label\">看先行词</span><div class=\"tree-children\">\n<div class=\"tree-node\" data-s=\"2\"><span class=\"tn-label\">指人 → who/that</span></div>\n<div class=\"tree-node\" data-s=\"3\"><span class=\"tn-label\">指物 → which/that</span></div>\n</div></div></div>\n· 节点流逐步推进示例（每步推进一格）：\n<div class=\"nodeflow\"><span class=\"nd main\">谓语</span><span class=\"arr\" data-s=\"2\">→</span><span class=\"nd\" data-s=\"2\">连词</span><span class=\"arr\" data-s=\"3\">→</span><span class=\"nd\" data-s=\"3\">从句</span></div>\n· 时间轴逐步揭示示例（第1步只见第一个 tl-item，第2步出第二个，第3步出第三个）：\n<div class=\"timeline\"><div class=\"tl-item\"><div class=\"dot\"></div><div class=\"when\">过去</div><div class=\"what\">动作起步</div></div><div class=\"tl-item\" data-s=\"2\"><div class=\"dot\"></div><div class=\"when\">期间</div><div class=\"what\">一直没停</div></div><div class=\"tl-item\" data-s=\"3\"><div class=\"dot\"></div><div class=\"when\">现在</div><div class=\"what\">仍在继续</div></div></div>\n\n【重点圈画 marks 规则（决定 marks 怎么写）】\n作用：老师读到重点时，画面上像真人老师拿笔一样给这个重点加荧光笔高亮或手绘圈/下划线；不是每步都标，只在真正的重点处稀疏出现，整页通常 0-3 个。标记随朗读推进，同一时刻只显示当前重点，到下一个重点自动取消前一个（持久的 hlmark、strike 划掉等不受影响）。\n1. 每个标记是一个对象：{\"si\",\"text\",\"kind\",\"cue?\",\"scope?\",\"occ?\"}\n   · si：本页第几步，必须是\"老师在这一步念到这个词\"的那一步（1..s 正整数）。关键：第 1 步锚点（不标 data-s、一开始就完整显示的句子/图）里出现的词，老师在第 1 步就会念，必须标 si=1，不能标到后面步骤；只有标了 data-s=\"N\"、第 N 步才出现的元素里的词，才标 si=N。同一步有多个重点就给多个对象、text 各不相同。\n   · text：画面里真实存在的那个重点词，必须能在 body 或 dia 里逐字找到。英文优先按单个单词标（如 \"she\"、\"lost\"、\"have\"），中文按词组（如 \"引导词\"）；不要把 \"have lost\" 这种多词短语整体当一个标记，也不要给含 \"/\"、缩写（can't、've）的文本做 cue——画面是缩写时用 cue 写还原后的完整词。\n   · kind：三种——\"hl\" 荧光笔暖色底高亮；\"circle\" 手绘椭圆圈；\"under\" 手绘下划线。需要强调的关键结论用 hl，需要圈出的词用 circle，需要着重划线的用 under。\n   · cue：可选，仅当老师讲稿里念的词和画面 text 不完全一样时才写（如 text 是带括号的 \"(that)\"、cue 写 \"that\"）；一般情况省略，默认用 text 在音频里定位。\n   · scope：可选，当同一个词在画面里出现多次、只想标某个区域时，给该区域的 CSS 选择器（如 \".ctable\"、\".card\"）。\n   · occ：可选，配合 scope 或重复词，指定标第几个匹配（正整数，从 1 开始）。\n2. 稀疏原则：只标\"不标就会错过\"的核心重点（关键引导词、决定成分位置的词、易错点），过渡、铺垫、一看就懂的内容不标；禁止把每一步、每个词都写进 marks。\n3. 标完自检：每个 text 都在本页 HTML/dia 里真实存在；si 都在 1..s 内且与该词实际出现/被念到的步骤一致（锚点词=1）；同一 si 内不要给 text 完全相同的重复标记。\n\n【句子解剖 dia（可选）】\n需要逐词分析时才用：{\"cap\",\"rows\":[{\"top\",\"ground\",\"toks\":[...]}]}\nrows 的 top 直接写这一行的名称（如“从句”“主句”），渲染器按自然流纵向排列、绝不重叠；不需要给任何 CSS 位置。\ntoken：{\"t\",\"r\",\"s\",\"lab\",\"labat\",\"down\",\"strike\",\"off\",\"swap\",\"anim\"}\nr：subj 主 / pred 谓 / obj 宾 / conn 连 / plain 普通 / ghost 空格 / bad 错 / good 对\n形态可加 ot-outline/ot-solid/ot-underline/ot-mark/ot-pill/ot-square；词性角标用 .pos\n结构标注用 frame/link/brace/arrowhead/lvline；anim 选 mv-up/left/right/pop/flip\ndown/strike/off/swap 等特技按步触发；dia-slot 留空由渲染器填。\n\n【多样性硬约束（必须满足）】\n1. 整份课件必须使用至少 4 种不同的数据可视化/结构组件（从 ctable/bars/donut/ladder/matrix/conj-grid/venn/nodeflow/mind/timeline/vline/tree/steps/formula/tabs/accordion 中选），禁止全部页面只用 card/prose/notice\n2. 相邻两页避免使用完全相同的组件组合与布局\n3. 但不为变化而变化，每个组件都要承载真实信息，不写无作用装饰\n\n【密度规则（必须满足）】\n1. 每个卡片必须内容充实，禁止一个大卡片只放一两句；只有一句话的内容并入 prose 或用紧凑 notice/bubble，不要单独占大卡片\n2. 卡片数量匹配内容，少量内容用少卡片，不为填满网格拆碎；宁可少而饱满，不要多而空\n\n【其他硬约束（安全与清楚度底线）】\n1. vo 长度必须等于 s；data-s 步号必须落在 1..s 内（只有第 1 步的锚点不标，其余按上面的分步揭示规则标注）\n2. body 标签严格平衡，禁止 <script>、内联事件（on*=）、javascript:、外部链接（http/https、外部 src）\n3. dia 里所有步号（s/labat/swap.at/down/strike/off）不能超过 s\n4. 旁白每段不超过 45 字\n5. 例句和练习题按内容需要安排，不要求每页都有；需要练习时答案用 swap 原位填出\n\n【旁白 vo 写法】\n- 每段 30-55 字，一段只讲一件事，且指到画面上正在动的那个元素\n- 讲判定过程，先问“这个位置缺什么”，再定形式，不要直接报答案\n- 禁止使用“固定搭配”“固定句型”这类说法，一律用“一个谓语管一个句子”“位置决定成分”的口径\n- 不念标题、不念小标，直接开讲"
+  },
+  {
+   "role": "user",
+   "content": "以下是用户已确认的大纲：\n{\"meta\": {\"title\": \"数列的概念\", \"subject\": \"数学\", \"author\": \"教研组\"}, \"outline\": [{\"id\": 1, \"k\": \"INTRODUCTION\", \"t\": \"从生活实例认识数列\", \"sub\": \"按一定顺序排列的一列数就是数列，顺序不同则数列不同。\", \"tip\": \"数列的本质是“有序”，顺序变了就是另一个数列。\", \"s\": 2, \"goal\": \"通过生活实例感知数列的有序性，能判断一组数是否为数列。\", \"example\": \"1，2，3，4，…；2，4，6，8，…\", \"points\": [\"数列是按一定顺序排列的一列数\", \"顺序不同，数列不同\", \"数列中的数可以重复出现\"]}, {\"id\": 2, \"k\": \"DEFINITION\", \"t\": \"数列的定义与记法\", \"sub\": \"数列的一般形式为 a₁，a₂，…，aₙ，…，简记为{aₙ}。\", \"tip\": \"{aₙ} 表示整个数列，aₙ 只表示第 n 项。\", \"s\": 3, \"goal\": \"掌握数列的定义与符号表示，能区分数列与集合。\", \"example\": \"数列 1，1/2，1/3，… 记为 {1/n}\", \"points\": [\"数列的一般形式 a₁，a₂，…，aₙ，…\", \"{aₙ} 表示数列，aₙ 表示第 n 项\", \"数列与集合的区别：有序、可重复\"]}, {\"id\": 3, \"k\": \"TERMS\", \"t\": \"数列的项与项数\", \"sub\": \"数列中每一个数叫项，第 n 项 aₙ 叫通项，n 叫项数。\", \"tip\": \"项数 n 必须是正整数。\", \"s\": 2, \"goal\": \"明确项、首项、通项、项数的概念，能指出具体数列的各项。\", \"example\": \"数列 2，4，6，8，… 中 a₁=2，a₃=6\", \"points\": [\"首项 a₁，第 n 项 aₙ\", \"项数 n ∈ N*\", \"通项 aₙ 与项数 n 的对应关系\"]}, {\"id\": 4, \"k\": \"CLASSIFICATION\", \"t\": \"数列的分类\", \"sub\": \"按项数分为有穷数列与无穷数列，按增减分为递增、递减、常数列等。\", \"tip\": \"分类标准不同，同一数列可归入不同类别。\", \"s\": 3, \"goal\": \"能按项数和增减性对数列进行分类。\", \"example\": \"1，2，3，…，100 为有穷数列；1，2，3，… 为无穷递增数列\", \"points\": [\"有穷数列与无穷数列\", \"递增、递减、常数列、摆动数列\", \"分类标准要明确\"]}, {\"id\": 5, \"k\": \"GENERAL TERM\", \"t\": \"通项公式的概念\", \"sub\": \"如果 aₙ 与 n 之间的关系可用式子 aₙ=f(n) 表示，这个式子叫通项公式。\", \"tip\": \"通项公式是项数与项的对应关系。\", \"example\": \"aₙ=2n-1 表示 1，3，5，7，…\", \"points\": [\"通项公式的定义\", \"由通项公式可求任意一项\", \"并非所有数列都有通项公式\"]}, {\"id\": 6, \"k\": \"FIND TERM\", \"t\": \"由通项公式求项\", \"sub\": \"把项数 n 代入通项公式即可求出对应项。\", \"tip\": \"代入时注意 n 的取值范围。\", \"s\": 2, \"goal\": \"能根据通项公式求指定项，判断某数是否为数列中的项。\", \"example\": \"aₙ=n²+1，则 a₄=17\", \"points\": [\"代入 n 求 aₙ\", \"判断某数是否为数列中的项\", \"注意 n 为正整数\"]}, {\"id\": 7, \"k\": \"FIND FORMULA\", \"t\": \"由前几项归纳通项公式\", \"sub\": \"观察各项与项数的关系，归纳出通项公式。\", \"tip\": \"归纳时要兼顾符号、分子分母的变化规律。\", \"s\": 4, \"goal\": \"能由数列的前几项归纳出通项公式。\", \"example\": \"1/2，2/3，3/4，… 的通项公式为 aₙ=n/(n+1)\", \"points\": [\"观察各项与项数的对应\", \"注意符号交替用 (-1)ⁿ 表示\", \"归纳结果需检验\"]}, {\"id\": 8, \"k\": \"RECURSION\", \"t\": \"递推公式的概念\", \"sub\": \"用前一项或前几项表示后一项的式子叫递推公式。\", \"tip\": \"递推公式需给出初始项才能确定数列。\", \"example\": \"a₁=1，aₙ₊₁=aₙ+2\", \"points\": [\"递推公式的定义\", \"初始项不可缺少\", \"由递推公式可逐项写出数列\"]}, {\"id\": 9, \"k\": \"PRACTICE\", \"t\": \"综合练习与小结\", \"sub\": \"综合运用通项公式与递推公式解决问题。\", \"tip\": \"通项公式与递推公式是刻画数列的两种方式。\", \"s\": 5, \"goal\": \"综合运用数列的概念、通项公式与递推公式解决问题。\", \"example\": \"已知 a₁=2，aₙ₊₁=2aₙ，求 a₄\", \"points\": [\"由通项公式求项\", \"由前几项归纳通项\", \"由递推公式逐项计算\", \"区分通项公式与递推公式\"]}]}\n\n请只输出第 1 页的完整 JSON 对象（字段 k/t/sub/tip/s/body/dia/vo），严格符合上面的结构与硬约束。"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"k\":\"INTRODUCTION\",\"t\":\"按顺序排好的一列数就是数列\",\"sub\":\"从排队报数、钟面刻度这些生活实例出发，看清什么是一列数、什么才算数列，并体会“顺序”在其中的分量。\",\"tip\":\"数列的本质是“有序”，顺序变了就是另一个数列。\",\"s\":2,\"body\":\"<div class=\\\"stack\\\"><div class=\\\"notice info\\\"><span class=\\\"ni\\\">情境</span><span>排队报数 1，2，3，4，…；钟面刻度 1，2，3，…，12</span></div><div class=\\\"compare\\\"><div class=\\\"col\\\"><div class=\\\"card topbar\\\"><b>1，2，3，4，…</b><p>一个一个往后数，每个数都有自己固定的位置：1 在第一，2 在第二，4 在第四。这样按顺序排好的一列数，就是一个数列。</p></div></div><div class=\\\"col\\\" data-s=\\\"2\\\"><div class=\\\"card topbar\\\"><b>4，3，2，1</b><p>同样是 1、2、3、4 这四个数，倒过来排，每个数的位置全变了，得到的是另一个数列。</p></div></div></div><div class=\\\"notice success\\\" data-s=\\\"2\\\"><span class=\\\"ni\\\">结论</span><span>数列是按一定顺序排列的一列数，顺序不同，数列就不同。</span></div><div class=\\\"bubble\\\" data-s=\\\"2\\\">数列里的数还允许重复出现：1，1，2，3，… 也是一个数列，判断标准只看“有没有按顺序排”。</div></div>\",\"vo\":[\"先看排队报数：1，2，3，4，一直往后数，每个数都有固定位置，这样按顺序排好的一列数就是数列。\",\"把同样这几个数倒过来排成 4，3，2，1，位置全变了，就成了另一个数列；数列里的数还可以重复。\"],\"marks\":[{\"si\":1,\"text\":\"数列\",\"kind\":\"hl\",\"scope\":\".compare .col .card\",\"occ\":1},{\"si\":2,\"text\":\"顺序\",\"kind\":\"circle\",\"scope\":\".notice.success\"},{\"si\":2,\"text\":\"重复\",\"kind\":\"under\"}]}"
+  },
+  {
+   "role": "user",
+   "content": "现在生成第 2 页。本页大纲项如下，画面必须严格围绕它、对应它的目标/例句/要点：\n{\"id\": 2, \"k\": \"DEFINITION\", \"t\": \"数列的定义与记法\", \"sub\": \"数列的一般形式为 a₁，a₂，…，aₙ，…，简记为{aₙ}。\", \"tip\": \"{aₙ} 表示整个数列，aₙ 只表示第 n 项。\", \"s\": 3, \"goal\": \"掌握数列的定义与符号表示，能区分数列与集合。\", \"example\": \"数列 1，1/2，1/3，… 记为 {1/n}\", \"points\": [\"数列的一般形式 a₁，a₂，…，aₙ，…\", \"{aₙ} 表示数列，aₙ 表示第 n 项\", \"数列与集合的区别：有序、可重复\"]}\n\n只输出第 2 页的完整 JSON 对象，术语、口径与前面保持一致；但内容、例句、讲解角度必须落在本页大纲上，禁止复制或照搬前面任何一页，也不要与其他页重复。"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"k\":\"DEFINITION\",\"t\":\"整个数列记作 {aₙ}，aₙ 只是其中第 n 项\",\"sub\":\"把一列数按顺序写成 a₁，a₂，…，aₙ，…，再用花括号简记为 {aₙ}；同时分清整个数列与单项的区别，以及它与集合的差异。\",\"tip\":\"{aₙ} 表示整个数列，aₙ 只表示第 n 项。\",\"s\":3,\"body\":\"<div class=\\\"stack\\\"><div class=\\\"formula\\\"><div class=\\\"eq\\\">1，1/2，1/3，… &nbsp;⟶&nbsp; a₁，a₂，a₃，…，aₙ，…</div><div class=\\\"note\\\">把一列数按位置依次写下来，就得到数列的一般形式</div></div><table class=\\\"ctable\\\"><thead><tr><th>记法</th><th>读法</th><th>它表示什么</th></tr></thead><tbody><tr><td>a₁，a₂，…，aₙ，…</td><td>一般形式</td><td>把每一项按顺序排开</td></tr><tr data-s=\\\"2\\\"><td>{aₙ}</td><td>简记</td><td>整个数列，也就是这一列数</td></tr><tr data-s=\\\"2\\\"><td>aₙ</td><td>第 n 项</td><td>只是一个数，排在第 n 位</td></tr></tbody></table><div class=\\\"notice success\\\" data-s=\\\"2\\\"><span class=\\\"ni\\\">易错</span><span>花括号不能丢：丢了括号，{aₙ} 就变成单项 aₙ。</span></div><div class=\\\"nrow\\\" data-s=\\\"3\\\"><span class=\\\"dot v\\\"></span><span class=\\\"txt\\\">数列有序：1，2，3 与 3，2，1 是两个不同的数列</span></div><div class=\\\"nrow\\\" data-s=\\\"3\\\"><span class=\\\"dot v\\\"></span><span class=\\\"txt\\\">数列可重复：1，1，2，3 中 1 出现两次，仍是数列</span></div><div class=\\\"nrow\\\" data-s=\\\"3\\\"><span class=\\\"dot\\\"></span><span class=\\\"txt\\\">集合无序、元素不重复：{1，2，3} 与 {3，2，1} 是同一个集合</span></div></div>\",\"vo\":[\"把 1，1/2，1/3 按顺序写成 a₁，a₂，a₃ 一直到 aₙ，这就是数列的一般形式。\",\"整个数列简记为 {aₙ}，而单个 aₙ 只是排在第 n 位的那一个数，花括号不能丢。\",\"数列有序且可重复，1，2，3 与 3，2，1 是两个数列；集合没有这两条限制。\"],\"marks\":[{\"si\":1,\"text\":\"一般形式\",\"kind\":\"hl\"},{\"si\":2,\"text\":\"{aₙ}\",\"kind\":\"circle\",\"scope\":\".ctable\",\"occ\":1},{\"si\":3,\"text\":\"有序\",\"kind\":\"hl\"}]}"
+  },
+  {
+   "role": "user",
+   "content": "现在生成第 3 页。本页大纲项如下，画面必须严格围绕它、对应它的目标/例句/要点：\n{\"id\": 3, \"k\": \"TERMS\", \"t\": \"数列的项与项数\", \"sub\": \"数列中每一个数叫项，第 n 项 aₙ 叫通项，n 叫项数。\", \"tip\": \"项数 n 必须是正整数。\", \"s\": 2, \"goal\": \"明确项、首项、通项、项数的概念，能指出具体数列的各项。\", \"example\": \"数列 2，4，6，8，… 中 a₁=2，a₃=6\", \"points\": [\"首项 a₁，第 n 项 aₙ\", \"项数 n ∈ N*\", \"通项 aₙ 与项数 n 的对应关系\"]}\n\n只输出第 3 页的完整 JSON 对象，术语、口径与前面保持一致；但内容、例句、讲解角度必须落在本页大纲上，禁止复制或照搬前面任何一页，也不要与其他页重复。"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"k\":\"TERMS\",\"t\":\"每个数都是项，位置编号 n 就是项数\",\"sub\":\"以数列 2，4，6，8，… 为例，逐个位置对上号：第 1 位的数叫首项，第 n 位的数叫通项，位置编号 n 叫项数。\",\"tip\":\"项数 n 必须是正整数。\",\"s\":2,\"body\":\"<div class=\\\"stack\\\"><div class=\\\"prose\\\">看这个数列：<span class=\\\"hlmark\\\">2，4，6，8，…</span> 从左往右，每个数都占住一个位置，这样排着的每一个数都叫数列的<span class=\\\"hlmark\\\">一项</span>。</div><div class=\\\"nodeflow\\\"><span class=\\\"nd main\\\">n=1：a₁=2</span><span class=\\\"arr\\\" data-s=\\\"2\\\">→</span><span class=\\\"nd\\\" data-s=\\\"2\\\">n=2：a₂=4</span><span class=\\\"arr\\\" data-s=\\\"2\\\">→</span><span class=\\\"nd\\\" data-s=\\\"2\\\">n=3：a₃=6</span></div><div class=\\\"bubble\\\">最前面那个 2 排在第 1 位，叫<span class=\\\"hlmark\\\">首项</span>，记作 a₁。</div><div class=\\\"bubble\\\" data-s=\\\"2\\\">排在第 n 位的项记作 aₙ，叫<span class=\\\"hlmark\\\">通项</span>；上方的 n 叫<span class=\\\"hlmark\\\">项数</span>。</div><div class=\\\"notice warn\\\" data-s=\\\"2\\\"><span class=\\\"ni\\\">范围</span><span>项数 n 只能取正整数 1，2，3，…，不能取 0 或分数；位置定了，项就唯一确定，所以 a₃=6、a₄=8。</span></div></div>\",\"vo\":[\"把 2，4，6，8 依次排开，每个数占住一个位置，排在第 1 位、也就是最前面的 2，叫首项，记作 a₁。\",\"排在第 n 位的项记作 aₙ，叫通项，n 就是项数；n 只取正整数，所以 a₃ 对上的就是 6，a₄ 对上的就是 8。\"],\"marks\":[{\"si\":1,\"text\":\"首项\",\"kind\":\"hl\"},{\"si\":2,\"text\":\"通项\",\"kind\":\"circle\"},{\"si\":2,\"text\":\"正整数\",\"kind\":\"under\"}]}"
+  },
+  {
+   "role": "user",
+   "content": "现在生成第 4 页。本页大纲项如下，画面必须严格围绕它、对应它的目标/例句/要点：\n{\"id\": 4, \"k\": \"CLASSIFICATION\", \"t\": \"数列的分类\", \"sub\": \"按项数分为有穷数列与无穷数列，按增减分为递增、递减、常数列等。\", \"tip\": \"分类标准不同，同一数列可归入不同类别。\", \"s\": 3, \"goal\": \"能按项数和增减性对数列进行分类。\", \"example\": \"1，2，3，…，100 为有穷数列；1，2，3，… 为无穷递增数列\", \"points\": [\"有穷数列与无穷数列\", \"递增、递减、常数列、摆动数列\", \"分类标准要明确\"]}\n\n只输出第 4 页的完整 JSON 对象，术语、口径与前面保持一致；但内容、例句、讲解角度必须落在本页大纲上，禁止复制或照搬前面任何一页，也不要与其他页重复。"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"k\":\"CLASSIFICATION\",\"t\":\"分类先看标准：按项数分，也按增减分\",\"sub\":\"同一个数列换一条标准就换一个类别。这里分别按“项数是否有限”和“相邻项的大小关系”把数列归好类。\",\"tip\":\"分类标准不同，同一数列可归入不同类别。\",\"s\":3,\"body\":\"<div class=\\\"stack\\\"><div class=\\\"notice info\\\"><span class=\\\"ni\\\">先数项数</span><span>1，2，3，…，100 到 100 就停；1，2，3，… 一直写下去，没有最后一项。</span></div><div class=\\\"tree\\\"><div class=\\\"tree-node root\\\"><span class=\\\"tn-label\\\">先定分类标准</span><div class=\\\"tree-children\\\"><div class=\\\"tree-node\\\" data-s=\\\"2\\\"><span class=\\\"tn-label\\\">按项数</span><div class=\\\"tree-children\\\"><div class=\\\"tree-node\\\" data-s=\\\"2\\\"><span class=\\\"tn-label\\\">有穷数列：项数有限，如 1，2，3，…，100</span></div><div class=\\\"tree-node\\\" data-s=\\\"2\\\"><span class=\\\"tn-label\\\">无穷数列：项数无限，如 1，2，3，…</span></div></div></div><div class=\\\"tree-node\\\" data-s=\\\"3\\\"><span class=\\\"tn-label\\\">按增减</span><div class=\\\"tree-children\\\"><div class=\\\"tree-node\\\" data-s=\\\"3\\\"><span class=\\\"tn-label\\\">递增：2，4，6，8，…</span></div><div class=\\\"tree-node\\\" data-s=\\\"3\\\"><span class=\\\"tn-label\\\">递减：1，1/2，1/3，…</span></div><div class=\\\"tree-node\\\" data-s=\\\"3\\\"><span class=\\\"tn-label\\\">常数列：3，3，3，…</span></div><div class=\\\"tree-node\\\" data-s=\\\"3\\\"><span class=\\\"tn-label\\\">摆动数列：1，-1，1，-1，…</span></div></div></div></div></div></div><div class=\\\"notice success\\\" data-s=\\\"3\\\"><span class=\\\"ni\\\">别混</span><span>两条标准可以同时用：1，2，3，… 是无穷数列，也是递增数列。</span></div></div>\",\"vo\":[\"先看项数：1，2，3，…，100 到 100 就停，项数有限；1，2，3，… 一直写下去，项数永远数不完。\",\"于是按项数就有有穷数列和无穷数列，区别只在最后一项到底存不存在。\",\"再换一条标准，看相邻两项的大小：一直变大是递增，一直变小是递减，全一样是常数列，忽大忽小来回跳是摆动数列。\"],\"marks\":[{\"si\":1,\"text\":\"项数\",\"kind\":\"hl\"},{\"si\":2,\"text\":\"无穷数列\",\"kind\":\"circle\"},{\"si\":3,\"text\":\"摆动数列\",\"kind\":\"under\"}]}"
+  },
+  {
+   "role": "user",
+   "content": "现在生成第 5 页。本页大纲项如下，画面必须严格围绕它、对应它的目标/例句/要点：\n{\"id\": 5, \"k\": \"GENERAL TERM\", \"t\": \"通项公式的概念\", \"sub\": \"如果 aₙ 与 n 之间的关系可用式子 aₙ=f(n) 表示，这个式子叫通项公式。\", \"tip\": \"通项公式是项数与项的对应关系。\", \"example\": \"aₙ=2n-1 表示 1，3，5，7，…\", \"points\": [\"通项公式的定义\", \"由通项公式可求任意一项\", \"并非所有数列都有通项公式\"]}\n\n只输出第 5 页的完整 JSON 对象，术语、口径与前面保持一致；但内容、例句、讲解角度必须落在本页大纲上，禁止复制或照搬前面任何一页，也不要与其他页重复。"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"k\":\"GENERAL TERM\",\"t\":\"通项公式就是项数 n 与项的对应式\",\"sub\":\"把 1，3，5，7，… 的每一项与它的位置编号 n 对上关系，写成 aₙ=f(n)，这个式子就是通项公式；有它就能算出任意一项，但并非每个数列都写得出来。\",\"tip\":\"通项公式是项数与项的对应关系。\",\"s\":3,\"body\":\"<div class=\\\"stack\\\"><div class=\\\"prose\\\">把 1，3，5，7，… 的位置和数对上：n 取 1 得 1，n 取 2 得 3，n 取 3 得 5，写成一个式子就是 <span class=\\\"hlmark\\\">aₙ=2n-1</span>。</div><div class=\\\"define\\\"><b><span class=\\\"term\\\">通项公式</span></b><p>若 aₙ 与 n 之间的关系能用式子 aₙ=f(n) 表示，这个式子就叫这个数列的通项公式，它给出的是项数与项的对应关系。</p></div><table class=\\\"ctable\\\"><thead><tr><th>项数 n</th><th>代入 aₙ=2n-1</th><th>得到的项</th></tr></thead><tbody><tr><td>1</td><td>2×1-1</td><td>1</td></tr><tr data-s=\\\"2\\\"><td>2</td><td>2×2-1</td><td>3</td></tr><tr data-s=\\\"2\\\"><td>3</td><td>2×3-1</td><td>5</td></tr><tr data-s=\\\"2\\\"><td>10</td><td>2×10-1</td><td>19</td></tr></tbody></table><div class=\\\"notice success\\\" data-s=\\\"2\\\"><span class=\\\"ni\\\">作用</span><span>有了通项公式，把任意一个正整数 n 代进去，就能直接算出第 n 项，不必从头一个一个数。</span></div><div class=\\\"notice warn\\\" data-s=\\\"3\\\"><span class=\\\"ni\\\">但是</span><span>并非所有数列都有通项公式，比如质数列 2，3，5，7，11，… 就写不出这样的式子。</span></div><div class=\\\"bubble\\\" data-s=\\\"3\\\">只给出前几项时，可能写出好几个都符合的式子，所以归纳出的通项公式要再检验几项。</div></div>\",\"vo\":[\"把 1，3，5，7 的位置和数对上：n 取 1 得 1，取 2 得 3，写成 aₙ=2n-1，这就是通项公式。\",\"把 n 代进去：n 取 2 得 3，取 3 得 5，取 10 得 19；通项公式让任意一项都能直接算出来。\",\"但并非所有数列都有通项公式，质数列 2，3，5，7，11 就写不出，归纳结果也要检验。\"],\"marks\":[{\"si\":1,\"text\":\"通项公式\",\"kind\":\"hl\",\"scope\":\".define\"},{\"si\":2,\"text\":\"任意\",\"kind\":\"under\"},{\"si\":3,\"text\":\"并非所有\",\"kind\":\"circle\",\"scope\":\".notice.warn\"}]}"
+  },
+  {
+   "role": "user",
+   "content": "现在生成第 6 页。本页大纲项如下，画面必须严格围绕它、对应它的目标/例句/要点：\n{\"id\": 6, \"k\": \"FIND TERM\", \"t\": \"由通项公式求项\", \"sub\": \"把项数 n 代入通项公式即可求出对应项。\", \"tip\": \"代入时注意 n 的取值范围。\", \"s\": 2, \"goal\": \"能根据通项公式求指定项，判断某数是否为数列中的项。\", \"example\": \"aₙ=n²+1，则 a₄=17\", \"points\": [\"代入 n 求 aₙ\", \"判断某数是否为数列中的项\", \"注意 n 为正整数\"]}\n\n只输出第 6 页的完整 JSON 对象，术语、口径与前面保持一致；但内容、例句、讲解角度必须落在本页大纲上，禁止复制或照搬前面任何一页，也不要与其他页重复。"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"k\":\"FIND TERM\",\"t\":\"代入 n 求项，反解 n 判项\",\"sub\":\"已知 aₙ=n²+1，求 a₄ 就把 n=4 代进去；反过来问 20 是不是这个数列里的项，就令 aₙ=20 反解 n，看解出来的是不是正整数。\",\"tip\":\"代入时注意 n 的取值范围。\",\"s\":2,\"body\":\"<div class=\\\"stack\\\"><div class=\\\"prose\\\">已知数列的通项公式是 <span class=\\\"hlmark\\\">aₙ=n²+1</span>，这里的 n 是项数，只取正整数 1，2，3，…；想知道第几项是多少，就把那个项数代到 n 的位置上。</div><div class=\\\"steps\\\"><div class=\\\"step\\\"><h4>求项：把 n=4 代入</h4><p>a₄=4²+1=16+1=17，所以这个数列的第 4 项是 17。同样 a₁=1²+1=2，a₂=5，a₃=10。</p></div><div class=\\\"step\\\" data-s=\\\"2\\\"><h4>判项：令 aₙ=20 反解 n</h4><p>n²+1=20，得 n²=19，解出 n 不是正整数，说明第 n 项永远取不到 20，20 不在此数列中。</p></div></div><div class=\\\"notice success\\\" data-s=\\\"2\\\"><span class=\\\"ni\\\">要点</span><span>代入方向是 n→aₙ，反解方向是 aₙ→n；反解结果必须落在正整数范围里，才说明这个数是数列中的项。</span></div><div class=\\\"notice warn\\\" data-s=\\\"2\\\"><span class=\\\"ni\\\">易错</span><span>解出 n=√19 或 n=0、n=4.5 这类值都要舍去，项数 n 不能取 0、负数、分数。</span></div></div>\",\"vo\":[\"通项公式是 aₙ=n²+1，要求第 4 项，就把 n=4 代进去，4²+1=17，所以 a₄=17。\",\"反过来问 20 是不是项，就令 n²+1=20，得 n²=19，解出的 n 不是正整数，所以 20 不是这个数列的项。\"],\"marks\":[{\"si\":1,\"text\":\"代入\",\"kind\":\"hl\",\"scope\":\".steps\"},{\"si\":2,\"text\":\"正整数\",\"kind\":\"circle\",\"scope\":\".notice.warn\"}]}"
+  },
+  {
+   "role": "user",
+   "content": "现在生成第 7 页。本页大纲项如下，画面必须严格围绕它、对应它的目标/例句/要点：\n{\"id\": 7, \"k\": \"FIND FORMULA\", \"t\": \"由前几项归纳通项公式\", \"sub\": \"观察各项与项数的关系，归纳出通项公式。\", \"tip\": \"归纳时要兼顾符号、分子分母的变化规律。\", \"s\": 4, \"goal\": \"能由数列的前几项归纳出通项公式。\", \"example\": \"1/2，2/3，3/4，… 的通项公式为 aₙ=n/(n+1)\", \"points\": [\"观察各项与项数的对应\", \"注意符号交替用 (-1)ⁿ 表示\", \"归纳结果需检验\"]}\n\n只输出第 7 页的完整 JSON 对象，术语、口径与前面保持一致；但内容、例句、讲解角度必须落在本页大纲上，禁止复制或照搬前面任何一页，也不要与其他页重复。"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"k\":\"FIND FORMULA\",\"t\":\"横向对上 n，分子分母一分开规律就出来\",\"sub\":\"以 1/2，2/3，3/4，… 为例，把每一项和项数 n 排成表逐列对照，归纳出 aₙ=n/(n+1)；再解决正负交替，最后代回检验。\",\"tip\":\"归纳时要兼顾符号、分子分母的变化规律。\",\"s\":4,\"body\":\"<div class=\\\"stack\\\"><div class=\\\"prose\\\">给出的数列是 1/2，2/3，3/4，… 要写出通项公式，先横向看：把每一项和它的<span class=\\\"hlmark\\\">项数 n</span> 一一对上号，排成一张表。</div><div class=\\\"vline\\\"><div class=\\\"vi\\\"><h4>先横向看</h4><p>把每一项和它的项数 n 对起来</p></div><div class=\\\"vi\\\" data-s=\\\"2\\\"><h4>再分开看</h4><p>分子等于 n，分母等于 n+1</p></div><div class=\\\"vi\\\" data-s=\\\"3\\\"><h4>符号另算</h4><p>正负交替交给 (-1)ⁿ⁺¹</p></div><div class=\\\"vi\\\" data-s=\\\"4\\\"><h4>最后检验</h4><p>代回 n=1、2、3 对上才算成立</p></div></div><div class=\\\"matrix-wrap\\\"><div class=\\\"matrix\\\" style=\\\"--mc:5\\\"><div class=\\\"mcell mhead\\\"></div><div class=\\\"mcell mhead\\\">项数 n</div><div class=\\\"mcell mhead\\\">项</div><div class=\\\"mcell mhead\\\">分子</div><div class=\\\"mcell mhead\\\">分母</div><div class=\\\"mcell mrowh\\\">第 1 项</div><div class=\\\"mcell\\\">1</div><div class=\\\"mcell\\\">1/2</div><div class=\\\"mcell\\\">1</div><div class=\\\"mcell\\\">2</div><div class=\\\"mcell mrowh\\\" data-s=\\\"2\\\">第 2 项</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">2</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">2/3</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">2</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">3</div><div class=\\\"mcell mrowh\\\" data-s=\\\"2\\\">第 3 项</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">3</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">3/4</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">3</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">4</div><div class=\\\"mcell mrowh\\\" data-s=\\\"2\\\">第 n 项</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">n</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">n/(n+1)</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">n</div><div class=\\\"mcell\\\" data-s=\\\"2\\\">n+1</div></div></div><div class=\\\"formula\\\" data-s=\\\"3\\\"><div class=\\\"eq\\\">1/2，-2/3，3/4，-4/5，… &nbsp;⟶&nbsp; aₙ=(-1)ⁿ⁺¹·n/(n+1)</div><div class=\\\"note\\\">奇数位为正、偶数位为负，符号交给 (-1)ⁿ⁺¹，分数部分仍是 n/(n+1)</div></div><div class=\\\"notice success\\\" data-s=\\\"4\\\"><span class=\\\"ni\\\">检验</span><span>n=1 得 1/2，n=2 得 -2/3，n=3 得 3/4，与原数列前几项一致，归纳成立。</span></div><div class=\\\"notice warn\\\" data-s=\\\"4\\\"><span class=\\\"ni\\\">提醒</span><span>只给前几项时，能对上的式子可能不止一个，所以归纳完必须代回原数列检验。</span></div></div>\",\"vo\":[\"先横向看这个数列：1/2，2/3，3/4，每一项都对应一个项数 n，把位置和数排成表。\",\"分开看分子分母：分子依次是 1、2、3，正好等于 n；分母 2、3、4，比 n 大 1。\",\"再看符号：正负交替时奇数位为正、偶数位为负，用 (-1)ⁿ⁺¹ 一次就能写清。\",\"最后检验：把 n=1、2、3 代回式子，能对上前三项，归纳结果才算成立。\"],\"marks\":[{\"si\":2,\"text\":\"分母\",\"kind\":\"hl\",\"scope\":\".vline\",\"occ\":1},{\"si\":3,\"text\":\"(-1)ⁿ⁺¹\",\"kind\":\"circle\",\"scope\":\".formula\"},{\"si\":4,\"text\":\"检验\",\"kind\":\"under\",\"scope\":\".notice.success\"}]}"
+  },
+  {
+   "role": "user",
+   "content": "现在生成第 8 页。本页大纲项如下，画面必须严格围绕它、对应它的目标/例句/要点：\n{\"id\": 8, \"k\": \"RECURSION\", \"t\": \"递推公式的概念\", \"sub\": \"用前一项或前几项表示后一项的式子叫递推公式。\", \"tip\": \"递推公式需给出初始项才能确定数列。\", \"example\": \"a₁=1，aₙ₊₁=aₙ+2\", \"points\": [\"递推公式的定义\", \"初始项不可缺少\", \"由递推公式可逐项写出数列\"]}\n\n只输出第 8 页的完整 JSON 对象，术语、口径与前面保持一致；但内容、例句、讲解角度必须落在本页大纲上，禁止复制或照搬前面任何一页，也不要与其他页重复。"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"k\":\"RECURSION\",\"t\":\"递推公式靠“前一顶”推出后一项，但必须先给初始项\",\"sub\":\"a₁=1，aₙ₊₁=aₙ+2 这样的式子不直接给出 aₙ 与 n 的关系，而是说清后一项怎么由前一项算出来；初始项一旦缺少，整个数列就定不下来。\",\"tip\":\"递推公式需给出初始项才能确定数列。\",\"s\":3,\"body\":\"<div class=\\\"stack\\\"><div class=\\\"define\\\"><b><span class=\\\"term\\\">递推公式</span></b><p>用前一项或前几项表示后一项的式子，叫递推公式，它给出的是一步一步往前推的算法。</p></div><div class=\\\"prose\\\">比如 <span class=\\\"hlmark\\\">a₁=1，aₙ₊₁=aₙ+2</span>：第一个式子给了起点，第二个式子的意思是“后一项 = 前一项 + 2”。</div><table class=\\\"ctable\\\"><thead><tr><th>步</th><th>用哪一个式子</th><th>算出的项</th></tr></thead><tbody><tr><td>起点</td><td>a₁=1</td><td>1</td></tr><tr data-s=\\\"2\\\"><td>n=1</td><td>a₂=a₁+2=1+2</td><td>3</td></tr><tr data-s=\\\"2\\\"><td>n=2</td><td>a₃=a₂+2=3+2</td><td>5</td></tr><tr data-s=\\\"2\\\"><td>n=3</td><td>a₄=a₃+2=5+2</td><td>7</td></tr></tbody></table><div class=\\\"notice success\\\" data-s=\\\"2\\\"><span class=\\\"ni\\\">效果</span><span>已知前一项，就能算出后一项，一路推下去得到 1，3，5，7，…，这个数列就完全确定了。</span></div><div class=\\\"notice warn\\\" data-s=\\\"3\\\"><span class=\\\"ni\\\">不能省</span><span>同样的 aₙ₊₁=aₙ+2，若换成 a₁=2，推出的是 2，4，6，8，…，是另一个数列；没有初始项，数列定不下来。</span></div><div class=\\\"bubble\\\" data-s=\\\"3\\\">想求第 100 项时，递推公式得从 a₁ 一项一项推下去，不像通项公式那样直接把 n=100 代进去。</div></div>\",\"vo\":[\"看这个式子：a₁=1，aₙ₊₁=aₙ+2。第一个给出起点，第二个说的是后一项等于前一项加 2。\",\"从 a₁=1 起，用前一项加 2 推下一项：得到 3、5、7，一路推下去，整个数列就确定了。\",\"初始项不能省略：同样是每项加 2，起点换成 2，推出的就是 2，4，6，8，那是另一个数列。\"],\"marks\":[{\"si\":1,\"text\":\"递推公式\",\"kind\":\"hl\",\"scope\":\".define\"},{\"si\":2,\"text\":\"前一项\",\"kind\":\"circle\",\"scope\":\".notice.success\"},{\"si\":3,\"text\":\"初始项\",\"kind\":\"under\",\"scope\":\".notice.warn\"}]}"
+  },
+  {
+   "role": "user",
+   "content": "现在生成第 9 页。本页大纲项如下，画面必须严格围绕它、对应它的目标/例句/要点：\n{\"id\": 9, \"k\": \"PRACTICE\", \"t\": \"综合练习与小结\", \"sub\": \"综合运用通项公式与递推公式解决问题。\", \"tip\": \"通项公式与递推公式是刻画数列的两种方式。\", \"s\": 5, \"goal\": \"综合运用数列的概念、通项公式与递推公式解决问题。\", \"example\": \"已知 a₁=2，aₙ₊₁=2aₙ，求 a₄\", \"points\": [\"由通项公式求项\", \"由前几项归纳通项\", \"由递推公式逐项计算\", \"区分通项公式与递推公式\"]}\n\n只输出第 9 页的完整 JSON 对象，术语、口径与前面保持一致；但内容、例句、讲解角度必须落在本页大纲上，禁止复制或照搬前面任何一页，也不要与其他页重复。"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"k\":\"PRACTICE\",\"t\":\"通项公式直接代 n，递推公式顺着推\",\"sub\":\"先按递推公式把 a₁=2，aₙ₊₁=2aₙ 逐项推到 a₄，再练一道代入求项、一道归纳通项，最后把两种刻画数列的方式摆在一起对照。\",\"tip\":\"通项公式与递推公式是刻画数列的两种方式。\",\"s\":5,\"body\":\"<div class=\\\"stack\\\"><div class=\\\"notice info\\\"><span class=\\\"ni\\\">题目</span><span>已知 a₁=2，aₙ₊₁=2aₙ，求 a₄。</span></div><div class=\\\"steps\\\"><div class=\\\"step\\\"><h4>先定起点</h4><p>递推公式给的是后一项与前一项的关系，所以第一步先把初始项 a₁=2 摆出来，这是往下推的出发点。</p></div><div class=\\\"step\\\" data-s=\\\"2\\\"><div class=\\\"step\\\" data-s=\\\"2\\\"><h4>推一项：取 n=1</h4><p></p></div><h4>推一项：取 n=1</h4><p>a₂=2a₁=2×2=4。每取一个 n，就由前一项算出紧挨着的后一项。</p></div><div class=\\\"step\\\" data-s=\\\"3\\\"><h4>继续推到底</h4><p>a₃=2a₂=8，a₄=2a₃=16，所以 a₄=16；数列为 2，4，8，16，…</p></div></div><div class=\\\"notice success\\\" data-s=\\\"3\\\"><span class=\\\"ni\\\">回头验</span><span>把每项和项数对上：n 每加 1 项就翻一倍，项 2，4，8，16 正好对应 n=1，2，3，4，推得对的。</span></div><div class=\\\"accordion\\\" data-s=\\\"4\\\"><div class=\\\"acc\\\"><div class=\\\"acc-head\\\">练习一：aₙ=3n-1，求 a₅<span class=\\\"ar\\\">+</span></div><div class=\\\"acc-body\\\">这是通项公式，直接把 n=5 代进去：a₅=3×5-1=14，不必从头一项一项推。</div></div><div class=\\\"acc\\\"><div class=\\\"acc-head\\\">练习二：2，4，8，16，… 归纳通项<span class=\\\"ar\\\">+</span></div><div class=\\\"acc-body\\\">每项都是 2 的幂，位置 n 与项对上：n=1 得 2，n=4 得 16，所以 aₙ=2ⁿ；代回前三项检验都对得上。</div></div></div><div class=\\\"compare\\\" data-s=\\\"5\\\"><div class=\\\"col\\\"><div class=\\\"card dark\\\"><b>通项公式 aₙ=f(n)</b><p>给出项数与项的对应，把任意正整数 n 代进去就得到第 n 项，如 aₙ=2n-1；但不是每个数列都写得出来。</p></div></div><div class=\\\"col\\\"><div class=\\\"card dark\\\"><b>递推公式 + 初始项</b><p>给出后一项由前一项怎么算，如 a₁=1，aₙ₊₁=aₙ+2；缺了初始项就定不下数列，求第 100 项要逐项推。</p></div></div></div><div class=\\\"bubble\\\" data-s=\\\"5\\\">同一个数列两种写法能互相换算：2，4，8，16，… 既可写 aₙ=2ⁿ，也可写 a₁=2，aₙ₊₁=2aₙ。</div></div>\",\"vo\":[\"题目给了 a₁=2，aₙ₊₁=2aₙ，要求 a₄。先抓起点 a₁=2，这是往下推的出发点。\",\"取 n=1，a₂=2a₁=2×2=4；每取一个 n，就由前一项算出紧挨着的后一项。\",\"再取 n=2、n=3，a₃=8，a₄=16，答案就是 16；反过来与项数核对，每往后一项翻一倍，推得没错。\",\"再看两题：通项公式直接代 n，a₅=3×5-1=14；由 2，4，8，16 归纳，aₙ=2ⁿ，代回检验成立。\",\"最后分开两种写法：通项公式代 n 出任意一项，递推公式靠前一项往后推，但必须配初始项。\"],\"marks\":[{\"si\":1,\"text\":\"a₁=2\",\"kind\":\"hl\",\"scope\":\".notice.info\"},{\"si\":3,\"text\":\"16\",\"kind\":\"circle\",\"scope\":\".steps\"},{\"si\":5,\"text\":\"初始项\",\"kind\":\"under\",\"scope\":\".compare\"}]}"
+  }
+ ],
+ "outline": [
+  {
+   "id": 1,
+   "k": "INTRODUCTION",
+   "t": "从生活实例认识数列",
+   "sub": "按一定顺序排列的一列数就是数列，顺序不同则数列不同。",
+   "tip": "数列的本质是“有序”，顺序变了就是另一个数列。",
+   "s": 2,
+   "goal": "通过生活实例感知数列的有序性，能判断一组数是否为数列。",
+   "example": "1，2，3，4，…；2，4，6，8，…",
+   "points": [
+    "数列是按一定顺序排列的一列数",
+    "顺序不同，数列不同",
+    "数列中的数可以重复出现"
+   ]
+  },
+  {
+   "id": 2,
+   "k": "DEFINITION",
+   "t": "数列的定义与记法",
+   "sub": "数列的一般形式为 a₁，a₂，…，aₙ，…，简记为{aₙ}。",
+   "tip": "{aₙ} 表示整个数列，aₙ 只表示第 n 项。",
+   "s": 3,
+   "goal": "掌握数列的定义与符号表示，能区分数列与集合。",
+   "example": "数列 1，1/2，1/3，… 记为 {1/n}",
+   "points": [
+    "数列的一般形式 a₁，a₂，…，aₙ，…",
+    "{aₙ} 表示数列，aₙ 表示第 n 项",
+    "数列与集合的区别：有序、可重复"
+   ]
+  },
+  {
+   "id": 3,
+   "k": "TERMS",
+   "t": "数列的项与项数",
+   "sub": "数列中每一个数叫项，第 n 项 aₙ 叫通项，n 叫项数。",
+   "tip": "项数 n 必须是正整数。",
+   "s": 2,
+   "goal": "明确项、首项、通项、项数的概念，能指出具体数列的各项。",
+   "example": "数列 2，4，6，8，… 中 a₁=2，a₃=6",
+   "points": [
+    "首项 a₁，第 n 项 aₙ",
+    "项数 n ∈ N*",
+    "通项 aₙ 与项数 n 的对应关系"
+   ]
+  },
+  {
+   "id": 4,
+   "k": "CLASSIFICATION",
+   "t": "数列的分类",
+   "sub": "按项数分为有穷数列与无穷数列，按增减分为递增、递减、常数列等。",
+   "tip": "分类标准不同，同一数列可归入不同类别。",
+   "s": 3,
+   "goal": "能按项数和增减性对数列进行分类。",
+   "example": "1，2，3，…，100 为有穷数列；1，2，3，… 为无穷递增数列",
+   "points": [
+    "有穷数列与无穷数列",
+    "递增、递减、常数列、摆动数列",
+    "分类标准要明确"
+   ]
+  },
+  {
+   "id": 5,
+   "k": "GENERAL TERM",
+   "t": "通项公式的概念",
+   "sub": "如果 aₙ 与 n 之间的关系可用式子 aₙ=f(n) 表示，这个式子叫通项公式。",
+   "tip": "通项公式是项数与项的对应关系。",
+   "example": "aₙ=2n-1 表示 1，3，5，7，…",
+   "points": [
+    "通项公式的定义",
+    "由通项公式可求任意一项",
+    "并非所有数列都有通项公式"
+   ]
+  },
+  {
+   "id": 6,
+   "k": "FIND TERM",
+   "t": "由通项公式求项",
+   "sub": "把项数 n 代入通项公式即可求出对应项。",
+   "tip": "代入时注意 n 的取值范围。",
+   "s": 2,
+   "goal": "能根据通项公式求指定项，判断某数是否为数列中的项。",
+   "example": "aₙ=n²+1，则 a₄=17",
+   "points": [
+    "代入 n 求 aₙ",
+    "判断某数是否为数列中的项",
+    "注意 n 为正整数"
+   ]
+  },
+  {
+   "id": 7,
+   "k": "FIND FORMULA",
+   "t": "由前几项归纳通项公式",
+   "sub": "观察各项与项数的关系，归纳出通项公式。",
+   "tip": "归纳时要兼顾符号、分子分母的变化规律。",
+   "s": 4,
+   "goal": "能由数列的前几项归纳出通项公式。",
+   "example": "1/2，2/3，3/4，… 的通项公式为 aₙ=n/(n+1)",
+   "points": [
+    "观察各项与项数的对应",
+    "注意符号交替用 (-1)ⁿ 表示",
+    "归纳结果需检验"
+   ]
+  },
+  {
+   "id": 8,
+   "k": "RECURSION",
+   "t": "递推公式的概念",
+   "sub": "用前一项或前几项表示后一项的式子叫递推公式。",
+   "tip": "递推公式需给出初始项才能确定数列。",
+   "example": "a₁=1，aₙ₊₁=aₙ+2",
+   "points": [
+    "递推公式的定义",
+    "初始项不可缺少",
+    "由递推公式可逐项写出数列"
+   ]
+  },
+  {
+   "id": 9,
+   "k": "PRACTICE",
+   "t": "综合练习与小结",
+   "sub": "综合运用通项公式与递推公式解决问题。",
+   "tip": "通项公式与递推公式是刻画数列的两种方式。",
+   "s": 5,
+   "goal": "综合运用数列的概念、通项公式与递推公式解决问题。",
+   "example": "已知 a₁=2，aₙ₊₁=2aₙ，求 a₄",
+   "points": [
+    "由通项公式求项",
+    "由前几项归纳通项",
+    "由递推公式逐项计算",
+    "区分通项公式与递推公式"
+   ]
+  }
+ ],
+ "total": 9,
+ "cur": 9,
+ "pages": [
+  {
+   "k": "INTRODUCTION",
+   "t": "按顺序排好的一列数就是数列",
+   "sub": "从排队报数、钟面刻度这些生活实例出发，看清什么是一列数、什么才算数列，并体会“顺序”在其中的分量。",
+   "tip": "数列的本质是“有序”，顺序变了就是另一个数列。",
+   "s": 2,
+   "body": "<div class=\"stack\"><div class=\"notice info\"><span class=\"ni\">情境</span><span>排队报数 1，2，3，4，…；钟面刻度 1，2，3，…，12</span></div><div class=\"compare\"><div class=\"col\"><div class=\"card topbar\"><b>1，2，3，4，…</b><p>一个一个往后数，每个数都有自己固定的位置：1 在第一，2 在第二，4 在第四。这样按顺序排好的一列数，就是一个数列。</p></div></div><div class=\"col\" data-s=\"2\"><div class=\"card topbar\"><b>4，3，2，1</b><p>同样是 1、2、3、4 这四个数，倒过来排，每个数的位置全变了，得到的是另一个数列。</p></div></div></div><div class=\"notice success\" data-s=\"2\"><span class=\"ni\">结论</span><span>数列是按一定顺序排列的一列数，顺序不同，数列就不同。</span></div><div class=\"bubble\" data-s=\"2\">数列里的数还允许重复出现：1，1，2，3，… 也是一个数列，判断标准只看“有没有按顺序排”。</div></div>",
+   "vo": [
+    "先看排队报数：1，2，3，4，一直往后数，每个数都有固定位置，这样按顺序排好的一列数就是数列。",
+    "把同样这几个数倒过来排成 4，3，2，1，位置全变了，就成了另一个数列；数列里的数还可以重复。"
+   ],
+   "marks": [
+    {
+     "si": 1,
+     "text": "数列",
+     "kind": "hl",
+     "scope": ".compare .col .card",
+     "occ": 1
+    },
+    {
+     "si": 2,
+     "text": "顺序",
+     "kind": "circle",
+     "scope": ".notice.success"
+    },
+    {
+     "si": 2,
+     "text": "重复",
+     "kind": "under"
+    }
+   ]
+  },
+  {
+   "k": "DEFINITION",
+   "t": "整个数列记作 {aₙ}，aₙ 只是其中第 n 项",
+   "sub": "把一列数按顺序写成 a₁，a₂，…，aₙ，…，再用花括号简记为 {aₙ}；同时分清整个数列与单项的区别，以及它与集合的差异。",
+   "tip": "{aₙ} 表示整个数列，aₙ 只表示第 n 项。",
+   "s": 3,
+   "body": "<div class=\"stack\"><div class=\"formula\"><div class=\"eq\">1，1/2，1/3，… &nbsp;⟶&nbsp; a₁，a₂，a₃，…，aₙ，…</div><div class=\"note\">把一列数按位置依次写下来，就得到数列的一般形式</div></div><table class=\"ctable\"><thead><tr><th>记法</th><th>读法</th><th>它表示什么</th></tr></thead><tbody><tr><td>a₁，a₂，…，aₙ，…</td><td>一般形式</td><td>把每一项按顺序排开</td></tr><tr data-s=\"2\"><td>{aₙ}</td><td>简记</td><td>整个数列，也就是这一列数</td></tr><tr data-s=\"2\"><td>aₙ</td><td>第 n 项</td><td>只是一个数，排在第 n 位</td></tr></tbody></table><div class=\"notice success\" data-s=\"2\"><span class=\"ni\">易错</span><span>花括号不能丢：丢了括号，{aₙ} 就变成单项 aₙ。</span></div><div class=\"nrow\" data-s=\"3\"><span class=\"dot v\"></span><span class=\"txt\">数列有序：1，2，3 与 3，2，1 是两个不同的数列</span></div><div class=\"nrow\" data-s=\"3\"><span class=\"dot v\"></span><span class=\"txt\">数列可重复：1，1，2，3 中 1 出现两次，仍是数列</span></div><div class=\"nrow\" data-s=\"3\"><span class=\"dot\"></span><span class=\"txt\">集合无序、元素不重复：{1，2，3} 与 {3，2，1} 是同一个集合</span></div></div>",
+   "vo": [
+    "把 1，1/2，1/3 按顺序写成 a₁，a₂，a₃ 一直到 aₙ，这就是数列的一般形式。",
+    "整个数列简记为 {aₙ}，而单个 aₙ 只是排在第 n 位的那一个数，花括号不能丢。",
+    "数列有序且可重复，1，2，3 与 3，2，1 是两个数列；集合没有这两条限制。"
+   ],
+   "marks": [
+    {
+     "si": 1,
+     "text": "一般形式",
+     "kind": "hl"
+    },
+    {
+     "si": 2,
+     "text": "{aₙ}",
+     "kind": "circle",
+     "scope": ".ctable",
+     "occ": 1
+    },
+    {
+     "si": 3,
+     "text": "有序",
+     "kind": "hl"
+    }
+   ]
+  },
+  {
+   "k": "TERMS",
+   "t": "每个数都是项，位置编号 n 就是项数",
+   "sub": "以数列 2，4，6，8，… 为例，逐个位置对上号：第 1 位的数叫首项，第 n 位的数叫通项，位置编号 n 叫项数。",
+   "tip": "项数 n 必须是正整数。",
+   "s": 2,
+   "body": "<div class=\"stack\"><div class=\"prose\">看这个数列：<span class=\"hlmark\">2，4，6，8，…</span> 从左往右，每个数都占住一个位置，这样排着的每一个数都叫数列的<span class=\"hlmark\">一项</span>。</div><div class=\"nodeflow\"><span class=\"nd main\">n=1：a₁=2</span><span class=\"arr\" data-s=\"2\">→</span><span class=\"nd\" data-s=\"2\">n=2：a₂=4</span><span class=\"arr\" data-s=\"2\">→</span><span class=\"nd\" data-s=\"2\">n=3：a₃=6</span></div><div class=\"bubble\">最前面那个 2 排在第 1 位，叫<span class=\"hlmark\">首项</span>，记作 a₁。</div><div class=\"bubble\" data-s=\"2\">排在第 n 位的项记作 aₙ，叫<span class=\"hlmark\">通项</span>；上方的 n 叫<span class=\"hlmark\">项数</span>。</div><div class=\"notice warn\" data-s=\"2\"><span class=\"ni\">范围</span><span>项数 n 只能取正整数 1，2，3，…，不能取 0 或分数；位置定了，项就唯一确定，所以 a₃=6、a₄=8。</span></div></div>",
+   "vo": [
+    "把 2，4，6，8 依次排开，每个数占住一个位置，排在第 1 位、也就是最前面的 2，叫首项，记作 a₁。",
+    "排在第 n 位的项记作 aₙ，叫通项，n 就是项数；n 只取正整数，所以 a₃ 对上的就是 6，a₄ 对上的就是 8。"
+   ],
+   "marks": [
+    {
+     "si": 1,
+     "text": "首项",
+     "kind": "hl"
+    },
+    {
+     "si": 2,
+     "text": "通项",
+     "kind": "circle"
+    },
+    {
+     "si": 2,
+     "text": "正整数",
+     "kind": "under"
+    }
+   ]
+  },
+  {
+   "k": "CLASSIFICATION",
+   "t": "分类先看标准：按项数分，也按增减分",
+   "sub": "同一个数列换一条标准就换一个类别。这里分别按“项数是否有限”和“相邻项的大小关系”把数列归好类。",
+   "tip": "分类标准不同，同一数列可归入不同类别。",
+   "s": 3,
+   "body": "<div class=\"stack\"><div class=\"notice info\"><span class=\"ni\">先数项数</span><span>1，2，3，…，100 到 100 就停；1，2，3，… 一直写下去，没有最后一项。</span></div><div class=\"tree\"><div class=\"tree-node root\"><span class=\"tn-label\">先定分类标准</span><div class=\"tree-children\"><div class=\"tree-node\" data-s=\"2\"><span class=\"tn-label\">按项数</span><div class=\"tree-children\"><div class=\"tree-node\" data-s=\"2\"><span class=\"tn-label\">有穷数列：项数有限，如 1，2，3，…，100</span></div><div class=\"tree-node\" data-s=\"2\"><span class=\"tn-label\">无穷数列：项数无限，如 1，2，3，…</span></div></div></div><div class=\"tree-node\" data-s=\"3\"><span class=\"tn-label\">按增减</span><div class=\"tree-children\"><div class=\"tree-node\" data-s=\"3\"><span class=\"tn-label\">递增：2，4，6，8，…</span></div><div class=\"tree-node\" data-s=\"3\"><span class=\"tn-label\">递减：1，1/2，1/3，…</span></div><div class=\"tree-node\" data-s=\"3\"><span class=\"tn-label\">常数列：3，3，3，…</span></div><div class=\"tree-node\" data-s=\"3\"><span class=\"tn-label\">摆动数列：1，-1，1，-1，…</span></div></div></div></div></div></div><div class=\"notice success\" data-s=\"3\"><span class=\"ni\">别混</span><span>两条标准可以同时用：1，2，3，… 是无穷数列，也是递增数列。</span></div></div>",
+   "vo": [
+    "先看项数：1，2，3，…，100 到 100 就停，项数有限；1，2，3，… 一直写下去，项数永远数不完。",
+    "于是按项数就有有穷数列和无穷数列，区别只在最后一项到底存不存在。",
+    "再换一条标准，看相邻两项的大小：一直变大是递增，一直变小是递减，全一样是常数列，忽大忽小来回跳是摆动数列。"
+   ],
+   "marks": [
+    {
+     "si": 1,
+     "text": "项数",
+     "kind": "hl"
+    },
+    {
+     "si": 2,
+     "text": "无穷数列",
+     "kind": "circle"
+    },
+    {
+     "si": 3,
+     "text": "摆动数列",
+     "kind": "under"
+    }
+   ]
+  },
+  {
+   "k": "GENERAL TERM",
+   "t": "通项公式就是项数 n 与项的对应式",
+   "sub": "把 1，3，5，7，… 的每一项与它的位置编号 n 对上关系，写成 aₙ=f(n)，这个式子就是通项公式；有它就能算出任意一项，但并非每个数列都写得出来。",
+   "tip": "通项公式是项数与项的对应关系。",
+   "s": 3,
+   "body": "<div class=\"stack\"><div class=\"prose\">把 1，3，5，7，… 的位置和数对上：n 取 1 得 1，n 取 2 得 3，n 取 3 得 5，写成一个式子就是 <span class=\"hlmark\">aₙ=2n-1</span>。</div><div class=\"define\"><b><span class=\"term\">通项公式</span></b><p>若 aₙ 与 n 之间的关系能用式子 aₙ=f(n) 表示，这个式子就叫这个数列的通项公式，它给出的是项数与项的对应关系。</p></div><table class=\"ctable\"><thead><tr><th>项数 n</th><th>代入 aₙ=2n-1</th><th>得到的项</th></tr></thead><tbody><tr><td>1</td><td>2×1-1</td><td>1</td></tr><tr data-s=\"2\"><td>2</td><td>2×2-1</td><td>3</td></tr><tr data-s=\"2\"><td>3</td><td>2×3-1</td><td>5</td></tr><tr data-s=\"2\"><td>10</td><td>2×10-1</td><td>19</td></tr></tbody></table><div class=\"notice success\" data-s=\"2\"><span class=\"ni\">作用</span><span>有了通项公式，把任意一个正整数 n 代进去，就能直接算出第 n 项，不必从头一个一个数。</span></div><div class=\"notice warn\" data-s=\"3\"><span class=\"ni\">但是</span><span>并非所有数列都有通项公式，比如质数列 2，3，5，7，11，… 就写不出这样的式子。</span></div><div class=\"bubble\" data-s=\"3\">只给出前几项时，可能写出好几个都符合的式子，所以归纳出的通项公式要再检验几项。</div></div>",
+   "vo": [
+    "把 1，3，5，7 的位置和数对上：n 取 1 得 1，取 2 得 3，写成 aₙ=2n-1，这就是通项公式。",
+    "把 n 代进去：n 取 2 得 3，取 3 得 5，取 10 得 19；通项公式让任意一项都能直接算出来。",
+    "但并非所有数列都有通项公式，质数列 2，3，5，7，11 就写不出，归纳结果也要检验。"
+   ],
+   "marks": [
+    {
+     "si": 1,
+     "text": "通项公式",
+     "kind": "hl",
+     "scope": ".define"
+    },
+    {
+     "si": 2,
+     "text": "任意",
+     "kind": "under"
+    },
+    {
+     "si": 3,
+     "text": "并非所有",
+     "kind": "circle",
+     "scope": ".notice.warn"
+    }
+   ]
+  },
+  {
+   "k": "FIND TERM",
+   "t": "代入 n 求项，反解 n 判项",
+   "sub": "已知 aₙ=n²+1，求 a₄ 就把 n=4 代进去；反过来问 20 是不是这个数列里的项，就令 aₙ=20 反解 n，看解出来的是不是正整数。",
+   "tip": "代入时注意 n 的取值范围。",
+   "s": 2,
+   "body": "<div class=\"stack\"><div class=\"prose\">已知数列的通项公式是 <span class=\"hlmark\">aₙ=n²+1</span>，这里的 n 是项数，只取正整数 1，2，3，…；想知道第几项是多少，就把那个项数代到 n 的位置上。</div><div class=\"steps\"><div class=\"step\"><h4>求项：把 n=4 代入</h4><p>a₄=4²+1=16+1=17，所以这个数列的第 4 项是 17。同样 a₁=1²+1=2，a₂=5，a₃=10。</p></div><div class=\"step\" data-s=\"2\"><h4>判项：令 aₙ=20 反解 n</h4><p>n²+1=20，得 n²=19，解出 n 不是正整数，说明第 n 项永远取不到 20，20 不在此数列中。</p></div></div><div class=\"notice success\" data-s=\"2\"><span class=\"ni\">要点</span><span>代入方向是 n→aₙ，反解方向是 aₙ→n；反解结果必须落在正整数范围里，才说明这个数是数列中的项。</span></div><div class=\"notice warn\" data-s=\"2\"><span class=\"ni\">易错</span><span>解出 n=√19 或 n=0、n=4.5 这类值都要舍去，项数 n 不能取 0、负数、分数。</span></div></div>",
+   "vo": [
+    "通项公式是 aₙ=n²+1，要求第 4 项，就把 n=4 代进去，4²+1=17，所以 a₄=17。",
+    "反过来问 20 是不是项，就令 n²+1=20，得 n²=19，解出的 n 不是正整数，所以 20 不是这个数列的项。"
+   ],
+   "marks": [
+    {
+     "si": 1,
+     "text": "代入",
+     "kind": "hl",
+     "scope": ".steps"
+    },
+    {
+     "si": 2,
+     "text": "正整数",
+     "kind": "circle",
+     "scope": ".notice.warn"
+    }
+   ]
+  },
+  {
+   "k": "FIND FORMULA",
+   "t": "横向对上 n，分子分母一分开规律就出来",
+   "sub": "以 1/2，2/3，3/4，… 为例，把每一项和项数 n 排成表逐列对照，归纳出 aₙ=n/(n+1)；再解决正负交替，最后代回检验。",
+   "tip": "归纳时要兼顾符号、分子分母的变化规律。",
+   "s": 4,
+   "body": "<div class=\"stack\"><div class=\"prose\">给出的数列是 1/2，2/3，3/4，… 要写出通项公式，先横向看：把每一项和它的<span class=\"hlmark\">项数 n</span> 一一对上号，排成一张表。</div><div class=\"vline\"><div class=\"vi\"><h4>先横向看</h4><p>把每一项和它的项数 n 对起来</p></div><div class=\"vi\" data-s=\"2\"><h4>再分开看</h4><p>分子等于 n，分母等于 n+1</p></div><div class=\"vi\" data-s=\"3\"><h4>符号另算</h4><p>正负交替交给 (-1)ⁿ⁺¹</p></div><div class=\"vi\" data-s=\"4\"><h4>最后检验</h4><p>代回 n=1、2、3 对上才算成立</p></div></div><div class=\"matrix-wrap\"><div class=\"matrix\" style=\"--mc:5\"><div class=\"mcell mhead\"></div><div class=\"mcell mhead\">项数 n</div><div class=\"mcell mhead\">项</div><div class=\"mcell mhead\">分子</div><div class=\"mcell mhead\">分母</div><div class=\"mcell mrowh\">第 1 项</div><div class=\"mcell\">1</div><div class=\"mcell\">1/2</div><div class=\"mcell\">1</div><div class=\"mcell\">2</div><div class=\"mcell mrowh\" data-s=\"2\">第 2 项</div><div class=\"mcell\" data-s=\"2\">2</div><div class=\"mcell\" data-s=\"2\">2/3</div><div class=\"mcell\" data-s=\"2\">2</div><div class=\"mcell\" data-s=\"2\">3</div><div class=\"mcell mrowh\" data-s=\"2\">第 3 项</div><div class=\"mcell\" data-s=\"2\">3</div><div class=\"mcell\" data-s=\"2\">3/4</div><div class=\"mcell\" data-s=\"2\">3</div><div class=\"mcell\" data-s=\"2\">4</div><div class=\"mcell mrowh\" data-s=\"2\">第 n 项</div><div class=\"mcell\" data-s=\"2\">n</div><div class=\"mcell\" data-s=\"2\">n/(n+1)</div><div class=\"mcell\" data-s=\"2\">n</div><div class=\"mcell\" data-s=\"2\">n+1</div></div></div><div class=\"formula\" data-s=\"3\"><div class=\"eq\">1/2，-2/3，3/4，-4/5，… &nbsp;⟶&nbsp; aₙ=(-1)ⁿ⁺¹·n/(n+1)</div><div class=\"note\">奇数位为正、偶数位为负，符号交给 (-1)ⁿ⁺¹，分数部分仍是 n/(n+1)</div></div><div class=\"notice success\" data-s=\"4\"><span class=\"ni\">检验</span><span>n=1 得 1/2，n=2 得 -2/3，n=3 得 3/4，与原数列前几项一致，归纳成立。</span></div><div class=\"notice warn\" data-s=\"4\"><span class=\"ni\">提醒</span><span>只给前几项时，能对上的式子可能不止一个，所以归纳完必须代回原数列检验。</span></div></div>",
+   "vo": [
+    "先横向看这个数列：1/2，2/3，3/4，每一项都对应一个项数 n，把位置和数排成表。",
+    "分开看分子分母：分子依次是 1、2、3，正好等于 n；分母 2、3、4，比 n 大 1。",
+    "再看符号：正负交替时奇数位为正、偶数位为负，用 (-1)ⁿ⁺¹ 一次就能写清。",
+    "最后检验：把 n=1、2、3 代回式子，能对上前三项，归纳结果才算成立。"
+   ],
+   "marks": [
+    {
+     "si": 2,
+     "text": "分母",
+     "kind": "hl",
+     "scope": ".vline",
+     "occ": 1
+    },
+    {
+     "si": 3,
+     "text": "(-1)ⁿ⁺¹",
+     "kind": "circle",
+     "scope": ".formula"
+    },
+    {
+     "si": 4,
+     "text": "检验",
+     "kind": "under",
+     "scope": ".notice.success"
+    }
+   ]
+  },
+  {
+   "k": "RECURSION",
+   "t": "递推公式靠“前一顶”推出后一项，但必须先给初始项",
+   "sub": "a₁=1，aₙ₊₁=aₙ+2 这样的式子不直接给出 aₙ 与 n 的关系，而是说清后一项怎么由前一项算出来；初始项一旦缺少，整个数列就定不下来。",
+   "tip": "递推公式需给出初始项才能确定数列。",
+   "s": 3,
+   "body": "<div class=\"stack\"><div class=\"define\"><b><span class=\"term\">递推公式</span></b><p>用前一项或前几项表示后一项的式子，叫递推公式，它给出的是一步一步往前推的算法。</p></div><div class=\"prose\">比如 <span class=\"hlmark\">a₁=1，aₙ₊₁=aₙ+2</span>：第一个式子给了起点，第二个式子的意思是“后一项 = 前一项 + 2”。</div><table class=\"ctable\"><thead><tr><th>步</th><th>用哪一个式子</th><th>算出的项</th></tr></thead><tbody><tr><td>起点</td><td>a₁=1</td><td>1</td></tr><tr data-s=\"2\"><td>n=1</td><td>a₂=a₁+2=1+2</td><td>3</td></tr><tr data-s=\"2\"><td>n=2</td><td>a₃=a₂+2=3+2</td><td>5</td></tr><tr data-s=\"2\"><td>n=3</td><td>a₄=a₃+2=5+2</td><td>7</td></tr></tbody></table><div class=\"notice success\" data-s=\"2\"><span class=\"ni\">效果</span><span>已知前一项，就能算出后一项，一路推下去得到 1，3，5，7，…，这个数列就完全确定了。</span></div><div class=\"notice warn\" data-s=\"3\"><span class=\"ni\">不能省</span><span>同样的 aₙ₊₁=aₙ+2，若换成 a₁=2，推出的是 2，4，6，8，…，是另一个数列；没有初始项，数列定不下来。</span></div><div class=\"bubble\" data-s=\"3\">想求第 100 项时，递推公式得从 a₁ 一项一项推下去，不像通项公式那样直接把 n=100 代进去。</div></div>",
+   "vo": [
+    "看这个式子：a₁=1，aₙ₊₁=aₙ+2。第一个给出起点，第二个说的是后一项等于前一项加 2。",
+    "从 a₁=1 起，用前一项加 2 推下一项：得到 3、5、7，一路推下去，整个数列就确定了。",
+    "初始项不能省略：同样是每项加 2，起点换成 2，推出的就是 2，4，6，8，那是另一个数列。"
+   ],
+   "marks": [
+    {
+     "si": 1,
+     "text": "递推公式",
+     "kind": "hl",
+     "scope": ".define"
+    },
+    {
+     "si": 2,
+     "text": "前一项",
+     "kind": "circle",
+     "scope": ".notice.success"
+    },
+    {
+     "si": 3,
+     "text": "初始项",
+     "kind": "under",
+     "scope": ".notice.warn"
+    }
+   ]
+  },
+  {
+   "k": "PRACTICE",
+   "t": "通项公式直接代 n，递推公式顺着推",
+   "sub": "先按递推公式把 a₁=2，aₙ₊₁=2aₙ 逐项推到 a₄，再练一道代入求项、一道归纳通项，最后把两种刻画数列的方式摆在一起对照。",
+   "tip": "通项公式与递推公式是刻画数列的两种方式。",
+   "s": 5,
+   "body": "<div class=\"stack\"><div class=\"notice info\"><span class=\"ni\">题目</span><span>已知 a₁=2，aₙ₊₁=2aₙ，求 a₄。</span></div><div class=\"steps\"><div class=\"step\"><h4>先定起点</h4><p>递推公式给的是后一项与前一项的关系，所以第一步先把初始项 a₁=2 摆出来，这是往下推的出发点。</p></div><div class=\"step\" data-s=\"2\"><div class=\"step\" data-s=\"2\"><h4>推一项：取 n=1</h4><p></p></div><h4>推一项：取 n=1</h4><p>a₂=2a₁=2×2=4。每取一个 n，就由前一项算出紧挨着的后一项。</p></div><div class=\"step\" data-s=\"3\"><h4>继续推到底</h4><p>a₃=2a₂=8，a₄=2a₃=16，所以 a₄=16；数列为 2，4，8，16，…</p></div></div><div class=\"notice success\" data-s=\"3\"><span class=\"ni\">回头验</span><span>把每项和项数对上：n 每加 1 项就翻一倍，项 2，4，8，16 正好对应 n=1，2，3，4，推得对的。</span></div><div class=\"accordion\" data-s=\"4\"><div class=\"acc\"><div class=\"acc-head\">练习一：aₙ=3n-1，求 a₅<span class=\"ar\">+</span></div><div class=\"acc-body\">这是通项公式，直接把 n=5 代进去：a₅=3×5-1=14，不必从头一项一项推。</div></div><div class=\"acc\"><div class=\"acc-head\">练习二：2，4，8，16，… 归纳通项<span class=\"ar\">+</span></div><div class=\"acc-body\">每项都是 2 的幂，位置 n 与项对上：n=1 得 2，n=4 得 16，所以 aₙ=2ⁿ；代回前三项检验都对得上。</div></div></div><div class=\"compare\" data-s=\"5\"><div class=\"col\"><div class=\"card dark\"><b>通项公式 aₙ=f(n)</b><p>给出项数与项的对应，把任意正整数 n 代进去就得到第 n 项，如 aₙ=2n-1；但不是每个数列都写得出来。</p></div></div><div class=\"col\"><div class=\"card dark\"><b>递推公式 + 初始项</b><p>给出后一项由前一项怎么算，如 a₁=1，aₙ₊₁=aₙ+2；缺了初始项就定不下数列，求第 100 项要逐项推。</p></div></div></div><div class=\"bubble\" data-s=\"5\">同一个数列两种写法能互相换算：2，4，8，16，… 既可写 aₙ=2ⁿ，也可写 a₁=2，aₙ₊₁=2aₙ。</div></div>",
+   "vo": [
+    "题目给了 a₁=2，aₙ₊₁=2aₙ，要求 a₄。先抓起点 a₁=2，这是往下推的出发点。",
+    "取 n=1，a₂=2a₁=2×2=4；每取一个 n，就由前一项算出紧挨着的后一项。",
+    "再取 n=2、n=3，a₃=8，a₄=16，答案就是 16；反过来与项数核对，每往后一项翻一倍，推得没错。",
+    "再看两题：通项公式直接代 n，a₅=3×5-1=14；由 2，4，8，16 归纳，aₙ=2ⁿ，代回检验成立。",
+    "最后分开两种写法：通项公式代 n 出任意一项，递推公式靠前一项往后推，但必须配初始项。"
+   ],
+   "marks": [
+    {
+     "si": 1,
+     "text": "a₁=2",
+     "kind": "hl",
+     "scope": ".notice.info"
+    },
+    {
+     "si": 3,
+     "text": "16",
+     "kind": "circle",
+     "scope": ".steps"
+    },
+    {
+     "si": 5,
+     "text": "初始项",
+     "kind": "under",
+     "scope": ".compare"
+    }
+   ]
+  }
+ ]
+}

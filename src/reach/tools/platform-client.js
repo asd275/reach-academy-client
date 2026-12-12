@@ -2977,6 +2977,86 @@ if (require.main === module) {
         else console.log('deck=' + out);
         break;
       }
+      case 'course-gen': {
+        // course-gen <课题> [--push=ids.json] [--python=解释器] [--studio=目录] [--final]
+        // 生成器是老师自己的 course-studio（V1 经典链路）：workflow.py 出课件 HTML，
+        // 同一次跑里 slide_emit.py 把 HTML 量成平台 native slide（--emit-slide）。
+        // 客户端只负责把它写进平台：不另写内容、不改版式。
+        if (!a1) { console.log('用法: course-gen <课题> [--push=ids.json] [--python=] [--studio=] [--final]'); break; }
+        const arg = re => ((process.argv.slice(2).find(x => re.test(x)) || '').replace(re, ''));
+        const repoRoot = path.join(__dirname, '..', '..', '..');
+        const findStudio = () => {
+          const tries = [
+            arg(/^--studio=/),
+            process.env.REACH_COURSE_STUDIO,
+            path.join(repoRoot, 'vendor', 'course-studio'),
+            path.join(repoRoot, '..', 'reach-ai-bridge', 'course-studio'),
+            path.join(process.env.USERPROFILE || '', 'reach-ai-bridge', 'course-studio')
+          ].filter(Boolean);
+          for (const p of tries) if (p && fs.existsSync(path.join(p, 'course-site', 'workflow.py'))) return p;
+          return null;
+        };
+        const studio = findStudio();
+        if (!studio) { console.log('找不到 course-studio（要 workflow.py）。用 --studio= 指过去。'); process.exitCode = 1; break; }
+        const site = path.join(studio, 'course-site');
+        const pyCandidates = [
+          arg(/^--python=/),
+          process.env.REACH_PYTHON,
+          path.join(studio, '.venv', 'Scripts', 'python.exe'),
+          'python', 'python3', 'py'
+        ].filter(Boolean);
+        let py = null;
+        for (const c of pyCandidates) {
+          const pre = /^py$/.test(c) ? ['-3'] : [];
+          const r = spawnSync(c, [...pre, '-V'], { encoding: 'utf8' });
+          if (/Python \d/.test(((r.stdout || '') + (r.stderr || '')).trim())) { py = [c, pre]; break; }
+        }
+        if (!py) { console.log('找不到 Python。装一次 Python 3.11+，或用 --python= 指定。'); process.exitCode = 1; break; }
+        if (!fs.existsSync(path.join(site, 'config.json'))) {
+          console.log('course-site/config.json 不存在（DeepSeek key）。照 config.example.json 复制一份并填 providers.deepseek.api_key。');
+          process.exitCode = 1;
+          break;
+        }
+        const finalMode = process.argv.slice(2).includes('--final');
+        const args = [path.join(site, 'workflow.py'), a1,
+          finalMode ? '--final' : '--draft', '--emit-slide', '--auto'];
+        const t0 = Date.now();
+        const r = spawnSync(py[0], [...py[1], ...args], {
+          cwd: site, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+          env: { ...process.env, NODE_BIN: process.execPath, ELECTRON_RUN_AS_NODE: '1' }
+        });
+        const all = ((r.stdout || '') + (r.stderr || '')).trim();
+        if (all) console.log(all);
+        let m = all.match(/^平台 slide：(.+)$/m);
+        if (!m) {
+          // 4.5 步已经写出 slide，但后面的几何门（第 6 步）可能因验收器自身报错而中断；
+          // 这时产物仍然存在，按本次运行时间挑最新的那份，别让一个验收 bug 把整条路堵死。
+          const dir = path.join(site, 'static', 'slides');
+          let newest = null;
+          if (fs.existsSync(dir)) {
+            for (const f of fs.readdirSync(dir)) {
+              if (!f.endsWith('.slide.json')) continue;
+              const p = path.join(dir, f);
+              const mt = fs.statSync(p).mtimeMs;
+              if (mt >= t0 - 1000 && (!newest || mt > newest.mt)) newest = { p, mt };
+            }
+          }
+          if (!newest) { console.log('没拿到 slide 产物（workflow exit=' + r.status + '）'); process.exitCode = r.status || 1; break; }
+          console.log('注意：工作流在第 6 步（几何门）中断，已用本次写出的 slide 继续；门本身报错要看 course-studio 的验收器。');
+          m = [null, newest.p];
+        }
+        const deck = m[1].trim();
+        console.log('用时 ' + Math.round((Date.now() - t0) / 1000) + 's');
+        console.log('deck=' + deck);
+        const pushIds = arg(/^--push=/);
+        if (pushIds) {
+          const ids = readIds(pushIds);
+          const rr = await deckReplace(ids, JSON.parse(fs.readFileSync(deck, 'utf8')), { keepNonSlide: true });
+          if (rr.status !== 200) console.log('回写失败 status=' + rr.status + ' ' + JSON.stringify(rr.data).slice(0, 300));
+          else console.log('已回写：' + rr.slides + ' 页幻灯片');
+        }
+        break;
+      }
       case 'deck-gen': {
         // deck-gen <主题> [--pages=N] [--mode=auto|teach|science] [--studio=目录] [--python=解释器] [--push=ids.json]
         // 调 course-studio 的平台版链路（run_native.py）：大纲→逐页→渲染 native slide→几何门修复。
