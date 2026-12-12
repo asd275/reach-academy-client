@@ -30,7 +30,7 @@ const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 
 /** 当前版本：与 installer/reach-academy.iss 的 MyAppVersion 必须一致 */
-const APP_VERSION = '0.1.8'; // 每次发新版必须同步改这里，否则装完会自认旧版、反复提示更新
+const APP_VERSION = '0.1.9'; // 每次发新版必须同步改这里，否则装完会自认旧版、反复提示更新
 const DEFAULT_FEED = 'https://reach-academy.pages.dev/version.json';
 
 function eapi() {

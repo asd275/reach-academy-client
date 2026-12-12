@@ -5,8 +5,8 @@
     "https://pub-49c9a6f6a5db4f98934f09c823cc2e09.r2.dev/reach-academy-client-setup-0.1.9.exe",
     "https://github.com/asd275/reach-academy-client/releases/download/v0.1.9-win64/reach-academy-client-setup-0.1.9.exe"
   ],
-  "size": 351028018,
-  "sha256": "850b591efa539f76823da4feba45a765522dcde6998f1e2f971bdc8f87bb288c",
-  "notes": "124 条命令的参数契约全部落地：位置参数必填、旗标类型、10 组值域、同名旗标语义、互斥与伴生约束、值格式；课件加页 deck-add-page 实测可用；缺参数时弹窗追问（reach-intake）。",
+  "size": 351028016,
+  "sha256": "add5ed9e74f1f81c1c2389b782b90797fe6932d93641d9095e809476103f38c0",
+  "notes": "124 条命令的参数契约全部落地（位置参数必填、旗标类型、10 组值域、同名旗标语义、互斥与伴生约束、值格式）；课件加页 deck-add-page 实测可用；缺参数时弹窗追问（reach-intake）。修复：客户端内部版本号已同步 0.1.9，装完不再自认 0.1.8 反复提示更新。",
   "date": "2026-12-12"
 }
