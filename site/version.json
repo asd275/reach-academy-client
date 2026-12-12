@@ -1,12 +1,12 @@
 {
-  "version": "0.1.6",
-  "url": "https://dl.raysun.asia/reach-academy-client-setup-0.1.6.exe",
+  "version": "0.1.7",
+  "url": "https://dl.raysun.asia/reach-academy-client-setup-0.1.7.exe",
   "mirrors": [
-    "https://pub-49c9a6f6a5db4f98934f09c823cc2e09.r2.dev/reach-academy-client-setup-0.1.6.exe",
-    "https://github.com/asd275/reach-academy-client/releases/download/v0.1.6-win64/reach-academy-client-setup-0.1.6.exe"
+    "https://pub-49c9a6f6a5db4f98934f09c823cc2e09.r2.dev/reach-academy-client-setup-0.1.7.exe",
+    "https://github.com/asd275/reach-academy-client/releases/download/v0.1.7-win64/reach-academy-client-setup-0.1.7.exe"
   ],
-  "size": 351015208,
-  "sha256": "570fb9bf672ae3b23ba447be8b2c8830a6c9224ba8a89921c1574540fc1215d5",
-  "notes": "修好教师端连接（多宿主桥，不再被浏览器扩展顶掉）；内置平台能力目录 skill，14 条工具描述带硬边界；用 30 门真实课程、47 份课件核对后改正了「课件没有测验页」的错判。",
+  "size": 351024587,
+  "sha256": "73d39f3d719a3c2a9e6bf068cd5786c79a43059df8697d7b008fae30e4c3f8b7",
+  "notes": "按官方《教师操作手册》校正能力目录：课件页型用官方名（幻灯片/测验/GenUI 互动）、补回「上传已有 PPT」通路、补 import-word 导题、教案仅作生成素材。",
   "date": "2026-12-12"
 }
