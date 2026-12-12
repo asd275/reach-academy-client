@@ -12,6 +12,8 @@
  *   node client.js publish-quiz <courseId> <nodeId>        发布测验
  *   node client.js quiz-draft <courseId> <nodeId>          读测验草稿
  *   node client.js deck-doc <ids.json>                     读课件已物化文档
+ *   node client.js deck-add-page <ids.json> [--title=] [--after=页码] [--copy=页码]
+ *                                                          往课件里插一页（默认末尾）
  *
  * 作为模块：
  *   const { deckPublish, quizPublish } = require('./platform-client');
@@ -245,6 +247,107 @@ async function deckNarrationRegenerate(ids, pageId) {
       body: { expectedDraftRevision: doc.materialization.draftRevision }
     }
   );
+}
+
+// 课件整篇回写：平台编辑器保存时走的就是这条路（rematerialize）
+// body = { document, expectedDraftRevision, expectedContentDigest }
+async function deckRematerialize(ids, document, mat) {
+  const qs = deckQS(ids) + (document && document.title
+    ? `&moduleTitle=${encodeURIComponent(document.title)}` : '');
+  return api(`/api/reach-deck/workspace/rematerialize?${qs}`, {
+    method: 'POST',
+    body: {
+      document,
+      expectedDraftRevision: mat.draftRevision,
+      expectedContentDigest: mat.contentDigest
+    }
+  });
+}
+
+function deckSlideIsBlank(entry) {
+  const s = (entry && entry.slide) || {};
+  const na = s.narration || {};
+  return (s.elements || []).length <= 1 && !(na.markdown || '').length && !na.audioResourceId;
+}
+
+function deckRetitle(slide, title) {
+  const tf = (slide.elements || []).find(e => e.type === 'textFrame' && e.text && e.text.doc);
+  if (!tf) return;
+  const p = (tf.text.doc.content || []).find(n => n.type === 'paragraph');
+  const t = p && (p.content || []).find(n => n.type === 'text');
+  if (t) t.text = title;
+}
+
+/**
+ * 在课件里插入一页。默认插在末尾；--after 可给页码或 pageId，--copy 可复制某一页的内容。
+ * 平台只认整篇文档，所以这里读全量 → 改数组 → 回写，和界面点"+"是同一个落库路径。
+ */
+async function deckAddPage(ids, { title, after, copyFrom } = {}) {
+  const raw = await deckDocRaw(ids);
+  if (!raw || raw.materialized === false || !raw.document) {
+    throw new Error('该课件还没有物化文档（未生成过内容），先让平台生成一份再来加页');
+  }
+  const doc = raw.document;
+  const mat = raw.materialization;
+  const pages = doc.pages || [];
+  const slides = doc.nativeSlides || [];
+
+  const tpl = slides.find(deckSlideIsBlank) || slides[0];
+  if (!tpl) throw new Error('这份课件里没有可复用的幻灯片模板（nativeSlides 为空）');
+
+  let pos; // 0 基插入位置
+  if (copyFrom) {
+    const i = pages.findIndex(p => p.pageId === copyFrom || String(p.order) === String(copyFrom));
+    if (i < 0) throw new Error('找不到要复制的页：' + copyFrom);
+    pos = i + 1;
+  } else if (after === undefined || after === null || after === '') {
+    pos = pages.length;
+  } else {
+    const i = pages.findIndex(p => p.pageId === after || String(p.order) === String(after));
+    if (i < 0) throw new Error('找不到插入位置：--after=' + after);
+    pos = i + 1;
+  }
+
+  const pageId = 'page-' + crypto.randomUUID();
+  const pageTitle = title || '新幻灯片';
+
+  const src = copyFrom
+    ? slides.find(s => s.pageId === pages.find(p => p.pageId === copyFrom || String(p.order) === String(copyFrom)).pageId)
+    : tpl;
+  if (!src) throw new Error('要复制的那页没有幻灯片内容（可能是互动/测验页，暂不支持复制）');
+
+  const slideEntry = JSON.parse(JSON.stringify(src));
+  slideEntry.pageId = pageId;
+  slideEntry.slide.id = 'slide-' + crypto.randomUUID();
+  slideEntry.slide.title = pageTitle;
+  deckRetitle(slideEntry.slide, pageTitle);
+  if (!copyFrom && slideEntry.slide.narration) {
+    slideEntry.slide.narration = { ...slideEntry.slide.narration, markdown: '', audioResourceId: undefined };
+    delete slideEntry.slide.narration.audioResourceId;
+  }
+
+  const newPage = { pageId, title: pageTitle, order: pos + 1, revision: 1, sceneType: 'slide' };
+  pages.splice(pos, 0, newPage);
+  pages.forEach((p, i) => { p.order = i + 1; });
+  doc.pages = pages;
+
+  // nativeSlides 与 pages 不是一一对应（测验页在 pages 里带 scene），按插入点前有几个 slide 页决定槽位
+  let slot = 0;
+  for (let i = 0; i < pos; i++) if (slides.some(s => s.pageId === pages[i].pageId)) slot++;
+  slides.splice(slot, 0, slideEntry);
+  doc.nativeSlides = slides;
+
+  const r = await deckRematerialize(ids, doc, mat);
+  return { status: r.status, data: r.data, pageId, order: pos + 1, title: pageTitle };
+}
+
+async function deckDocRaw(ids) {
+  const sink = path.join(process.env.TEMP || '/tmp', `deck-${Date.now()}.json`);
+  await call('download', {
+    path: `/api/reach-deck/workspace/materialized-document?${deckQS(ids)}`,
+    sink, maxMs: 90000
+  }, 120000);
+  return JSON.parse(fs.readFileSync(sink, 'utf8'));
 }
 
 async function jobWait(ids, jobId, { interval = 3000, tries = 120 } = {}) {
@@ -2195,7 +2298,7 @@ module.exports = {
   scopeSetProjects, scopePreviewProjects,
   courseCoverUpload, courseCoverGenerate, courseCoverStatus, courseCoverWait, courseCoverGenerateAndApply,
   coursePermCandidates, courseGrant, courseGrantTransition,
-  deckQS, deckDoc, deckPublish, deckNarrationRegenerate, jobWait,
+  deckQS, deckDoc, deckPublish, deckNarrationRegenerate, deckAddPage, deckRematerialize, jobWait,
   quizDraft, quizPublish, srRead, srSave, srSetDays, SR_DAYS,
   videoManifest, videoDraft, videoSessionCurrent, videoSessionStatus, videoSessionCreate,
   videoPartPush, videoComplete, videoAbort, videoUpload, VIDEO_PART,
@@ -2729,6 +2832,27 @@ if (require.main === module) {
           const na = (n.slide && n.slide.narration) || {};
           console.log(`  P${i + 1} 讲稿=${(na.markdown || '').length}字 audio=${na.audioResourceId || '-'}`);
         });
+        break;
+      }
+      case 'deck-add-page': {
+        // deck-add-page <ids.json> [--title=] [--after=页码|pageId] [--copy=页码|pageId]
+        const ids = readIds(a1);
+        const arg = re => ((process.argv.slice(2).find(x => re.test(x)) || '').replace(re, ''));
+        const title = arg(/^--title=/);
+        const after = arg(/^--after=/);
+        const copyFrom = arg(/^--copy=/);
+        const r = await deckAddPage(ids, {
+          title: title || undefined,
+          after: after || undefined,
+          copyFrom: copyFrom || undefined
+        });
+        if (r.status !== 200) {
+          console.log('失败 status=' + r.status + ' ' + JSON.stringify(r.data).slice(0, 300));
+          break;
+        }
+        const got = (r.data && r.data.document) || {};
+        console.log(`已加页：第 ${r.order} 页「${r.title}」 id=${r.pageId}`);
+        console.log(`现在共 ${(got.pages || []).length} 页，revision=${r.data?.materialization?.draftRevision}`);
         break;
       }
       // ---------- 教学运营 ----------

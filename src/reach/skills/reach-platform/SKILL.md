@@ -1,6 +1,6 @@
 ---
 name: reach-platform
-description: "无垠学堂平台的对象模型与能力边界。任务涉及建课、改课、给课件加页、出题/测验、小组活动、间隔复习、学习轨迹、班级名单、学情、配音或智能体时，先加载我。我写明：五种模块类型；课件页三种——幻灯片 / 测验 / GenUI 互动（课件里可直接放题，不必另建测验节点）；课件内容靠一键备课或上传已有 PPT 生成，121 条命令没有写页入口；平台没有学案、教案、跨课程题库。老师用大白话（学案/小测/讲一练一/我的声音）时按 tools/aliases.json 归一再动手，不反问术语。不加载就靠猜，会撞 Unsupported module type 或白跑。"
+description: "无垠学堂平台的对象模型与能力边界。任务涉及建课、改课、给课件加页、出题/测验、小组活动、间隔复习、学习轨迹、班级名单、学情、配音或智能体时，先加载我。我写明：五种模块类型；课件页三种——幻灯片 / 测验 / GenUI 互动（课件里可直接放题，不必另建测验节点）；课件内容靠一键备课或上传已有 PPT 生成，`deck-add-page` 能在任意位置插一页幻灯片（整篇回写 rematerialize，非页级 CRUD）；平台没有学案、教案、跨课程题库。老师用大白话（学案/小测/讲一练一/我的声音）时按 tools/aliases.json 归一再动手，不反问术语。不加载就靠猜，会撞 Unsupported module type 或白跑。"
 ---
 
 # 无垠学堂平台 · 能力边界
@@ -51,16 +51,23 @@ description: "无垠学堂平台的对象模型与能力边界。任务涉及建
 
 ## 四、课件内容是怎么产生的（最容易卡住）
 
-**121 条命令里没有"往课件写页面"的入口。** `deck-doc` / `pages` / `preview` 是读，`publish-deck` 是发布，`narration` 是重生成讲稿，`deck-replace` 只替换已有文字——没有一条能新建或改写页面。
+**写页面有入口，但只有一个：`deck-add-page`。** 平台没有页级 CRUD（`POST /workspace/pages` 实测 404，`PUT/PATCH /workspace/pages/{id}` 走 catch-all）；编辑器"点 + 号加页"实际是**整篇回写** `POST /api/reach-deck/workspace/rematerialize?<六字段>&moduleTitle=`，body 为 `{document, expectedDraftRevision, expectedContentDigest}`。`deck-add-page` 就是这条路的命令行版：读全量文档 → 改 `pages` / `nativeSlides` 数组 → 回写，实测 2026-12-12 在副本课件上 45→49 页全 200，编辑器刷新后可见、页序正确。
+
+它的边界要说准：
+- 能：往任意位置插一页空白幻灯片（`--after=页码`）、复制某一页的幻灯片内容再插（`--copy=页码`）、改新页标题。
+- 不能：在原页里增删元素（元素级编辑走界面"属性"，或 DeckSmith 提案→审批）；不能直接造 quiz / interactive 页（那两种页型的 `scene` 结构不同，模板得从已有页复制）。
+- 整篇回写是**破坏性覆盖**：拿旧 `expectedDraftRevision` / `expectedContentDigest` 回写会被拒；中途若有人在界面改了同一份文档，回写会冲掉——先读最新再写。
+
+读用 `deck-doc` / `pages` / `preview`，发布用 `publish-deck`，重生成讲稿用 `narration`，替换已有文字用 `deck-replace`。
 
 产出课件内容有四条路（前两条是 AI 生成，后两条是界面里手工做）：
 
 1. **一键备课**：`reach_prep_new` 在隔离区建草稿 → 平台 AI 生成整门课（课时计划 + 课件，默认就是 slide / quiz / GenUI 互动 混排）→ 确认后 `reach_prep_apply` 落进课程。**推荐走这条，agent 能全自动跑完。**
 2. 平台上跑着的生成任务：`/api/reach-deck/generation/<jobId>` 可查进度。对应界面上「从零生成互动课件」的四步：教学设计 → 分页大纲 → Deck 工作台 → 生成完成。
 3. **上传已有 PPT**（界面上有，CLI 没有）：模块编辑页 → 右侧箭头 → 「上传我的 PPT 以开始」→ 解析并预览 → 「导入并生成讲稿、音频和动画」。老师要把现成 PPT 变课件时，告诉他在界面走这条，不要找 CLI 命令——121 条里没有。
-4. **Deck 工作台里手工加页/改页**（界面上有，CLI 只能改字）：点页面之间的 + 号选页型加空白页；改组件走"属性"；改讲稿要「保存讲稿并生成音频」；也可以跟右侧 DeckSmith 对话让 AI 改。
+4. **Deck 工作台里手工改页**（界面最全，CLI 只能插页与改字）：点页面之间的 + 号选页型加空白页；改组件走"属性"；改讲稿要「保存讲稿并生成音频」；也可以跟右侧 DeckSmith 对话让 AI 改。
 
-接到"做一节课件"时不要去找写页面的命令，直接走 1（或让老师走 3）。
+接到"做一节课件"时，能给大纲就从 1 走；老师只是要在现成课件里加一页/插一页，用 `deck-add-page`；要精细改某一页的内容，才回界面。
 
 ## 五、测验：两种用法别混
 
@@ -136,7 +143,7 @@ node platform-client.js resolve "这节加个学案，发给学生自己看"
 
 - 猜 `moduleType` 写 `deck` / `courseware` / `lesson` → 平台回 `Unsupported module type`。
 - 断言"课件里没有测验页" → 有，`sceneType: quiz`。
-- 找"往课件里写页面/插页"的命令 → 没有，走一键备课。
+- 找"往课件里插页"的命令却去走一键备课 → 现成课件加一页用 `deck-add-page`，别重建整份课件。
 - 找"学案"入口 → 没有这个对象；但**别把这句话当答复**，归一成自学课件（讲解 + 填空 + 小节测）后直接做。
 - 反问"你说的学案/讲义是哪种形态" → 老师在教的是课，不是在填平台术语表；先归一、先动手、再说明理解。
 - 一上来就 `reach_api` 乱打接口猜路径 → 先走 CLI，CLI 才对得上平台。
