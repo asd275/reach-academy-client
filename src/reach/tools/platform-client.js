@@ -2451,7 +2451,11 @@ if (require.main === module) {
         const p = path.join(__dirname, 'schema.json');
         if (!fs.existsSync(p)) { console.log('没有 schema.json：先在 tools 目录运行 node gen-schema.js'); break; }
         const s = JSON.parse(fs.readFileSync(p, 'utf8'));
-        if (has('--audit')) { console.log(JSON.stringify(s.audit, null, 2)); break; }
+        if (has('--audit')) {
+          const ks = Object.values(s.commands).flatMap(c => (c.constraints || []).map(k => ({ cmd: c.name, ...k })));
+          console.log(JSON.stringify({ ...s.audit, constraints: ks }, null, 2));
+          break;
+        }
         if (has('--enums')) {
           const rows = Object.entries(s.enums).map(([k, e]) => `${k}\t${e.source}\t${e.values.join(' | ')}`);
           console.log(rows.join('\n'));
@@ -2463,8 +2467,7 @@ if (require.main === module) {
           const rows = Object.entries(s.commands).map(([name, c]) =>
             `${name}\t${c.write ? '写' : '读'}${c.destructive ? '/不可逆' : ''}\t${c.group || '-'}\t${c.usage || ''}`);
           console.log(rows.join('\n'));
-          console.log(`\n共 ${s.meta.commands} 条，写操作 ${s.meta.writeCommands} 条。单条契约: schema <命令名>；推导缺口: schema --audit`);
-          break;
+          console.log(`\n共 ${s.meta.commands} 条，写操作 ${s.meta.writeCommands} 条。单条契约: schema <命令名>；推导缺口: schema --audit`);          break;
         }
         {
           const c = s.commands[a1];
@@ -2472,6 +2475,12 @@ if (require.main === module) {
             const near = Object.keys(s.commands).filter(n => n.includes(a1));
             console.log(`没有「${a1}」；相近的: ${near.join(', ') || '（无）'}`);
             break;
+          }
+          if (c.constraints && c.constraints.length) {
+            const lines = c.constraints.map(k => k.kind === 'oneOf'
+              ? `互斥·${k.required ? '必须给一个' : '至多给一个'}: ${k.flags.map(f => '--' + f).join(' / ')}`
+              : `不能同给: ${k.flags.map(f => '--' + f).join(' 与 ')}（${k.reason}）`);
+            console.log('约束:\n  ' + lines.join('\n  '));
           }
           console.log(JSON.stringify(c, null, 2));
           break;

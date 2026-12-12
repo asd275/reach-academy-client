@@ -223,6 +223,7 @@ const BOUNDARY =
   + '不要反问「你说的学案在平台上是哪种形态」，也不要让老师改用专业词。'
   + '【参数契约·别猜】动手前 reach_cli {cmd:"schema",args:["<命令名>"]} 取位置参数必填与旗标类型（toggle/number/switch/text）、读/写、是否不可逆、该命令的值域 enums；'
   + 'schema 不带参数列全表（写/读一眼看），schema --enums 列全部值域（阶段/年级/学科/模块型/页型/题型/智能体角色）。'
+  + '同一命令里 constraints 是互斥约束：oneOf=这几个旗标至多给一个（required 为 true 时至少给一个，如 qz-points 的 --all/--type/--q），exclusive=不能同给（如 qz-set 的 --pass 与 --nopass）。'
   + '有值域就照值域取值，别自创；必填项没来源就问老师，别套默认。'
   + '动手前先 reach_cli {cmd:"help",args:["capabilities"]} 读能力目录，或加载 reach-platform skill。';
 

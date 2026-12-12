@@ -7,7 +7,7 @@
     "commands": 124,
     "writeCommands": 77,
     "enumSets": 10,
-    "generatedAt": "2026-12-12T05:34:34.832Z",
+    "generatedAt": "2026-12-12T05:45:05.877Z",
     "note": "由 gen-schema.js 从源码分支推导；positional.required / flags 以 source 标注 code|doc，未推导出的进 audit 不臆造。"
   },
   "enums": {
@@ -125,7 +125,7 @@
       "group": "元命令",
       "groupInferred": false,
       "usage": "schema [<命令名>] [--audit] [--enums] [--json]",
-      "summary": "查参数契约：位置参数是否必填（来源是守卫还是文档 usage）、真实旗标、读/写、是否不可逆；`--enums` 列全部值域（alias/code/doc 三来源）。不带参数列全表。由 gen-schema.js 从源码分支推导，改代码后重跑即可。",
+      "summary": "查参数契约：位置参数是否必填（来源是守卫还是文档 usage）、真实旗标（含同名旗标的 meaning 与取值）、读/写、是否不可逆；`--enums` 列全部值域（alias/code/doc 三来源）。不带参数列全表。由 gen-schema.js 从源码分支推导，改代码后重跑即可。",
       "positional": [
         {
           "index": 1,
@@ -154,6 +154,7 @@
           "source": "doc"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -168,6 +169,7 @@
       "summary": "口语 → 平台对象/默认动作的本地归一，不连桥；返回 target、moduleType、steps、still_need。",
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -189,6 +191,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -203,6 +206,7 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -224,6 +228,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:deckPublish",
@@ -251,6 +256,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:quizPublish",
@@ -278,6 +284,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -366,6 +373,17 @@
           "source": "code"
         }
       ],
+      "constraints": [
+        {
+          "kind": "exclusive",
+          "flags": [
+            "pass",
+            "nopass"
+          ],
+          "field": "mastery_enabled",
+          "reason": "pass 置 true / nopass 置 false 同一字段 mastery_enabled"
+        }
+      ],
       "enums": {},
       "write": true,
       "writeSource": "helper:quizPatchSettings",
@@ -423,6 +441,17 @@
           "source": "code"
         }
       ],
+      "constraints": [
+        {
+          "kind": "oneOf",
+          "flags": [
+            "all",
+            "type",
+            "q"
+          ],
+          "required": true
+        }
+      ],
       "enums": {
         "quizType": {
           "values": [
@@ -474,6 +503,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:quizAddVariant",
@@ -507,6 +537,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:quizAddQuestions",
@@ -588,6 +619,7 @@
           "valuesSource": "code"
         }
       ],
+      "constraints": [],
       "enums": {
         "quizType": {
           "values": [
@@ -633,6 +665,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:quizRemoveQuestion",
@@ -666,6 +699,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:quizReorder",
@@ -705,6 +739,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:quizAddSubProblem",
@@ -751,6 +786,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:quizAttach",
@@ -808,6 +844,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {
         "mode": {
           "values": [
@@ -843,6 +880,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -889,6 +927,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:videoUpload",
@@ -916,6 +955,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:videoAbort",
@@ -956,6 +996,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:videoDecideSubtitles",
@@ -989,6 +1030,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:videoSaveSubtitles",
@@ -1016,6 +1058,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1050,6 +1093,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:videoTranscode",
@@ -1077,6 +1121,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1135,6 +1180,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:gcSave",
@@ -1162,6 +1208,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:gcPublishAuto",
@@ -1195,6 +1242,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1216,6 +1264,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1230,6 +1279,7 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1264,6 +1314,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1304,6 +1355,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:srSetDays",
@@ -1331,6 +1383,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1352,6 +1405,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:quizPublish",
@@ -1379,6 +1433,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "method",
@@ -1400,6 +1455,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1440,6 +1496,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:deckAddPage",
@@ -1454,6 +1511,7 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1475,6 +1533,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1496,6 +1555,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1517,6 +1577,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1581,6 +1642,7 @@
           "source": "doc"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:courseGrantTransition",
@@ -1633,6 +1695,7 @@
           "source": "doc"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:courseCoverGenerate",
@@ -1679,6 +1742,7 @@
           "source": "doc"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:scopePreviewProjects",
@@ -1700,6 +1764,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1758,6 +1823,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {
         "stage": {
           "values": [
@@ -1790,6 +1856,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:createProject",
@@ -1836,6 +1903,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:importPreview",
@@ -1857,6 +1925,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -1891,6 +1960,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:updateProject",
@@ -1918,6 +1988,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:addProjectStudent",
@@ -1970,6 +2041,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:onboardStudent",
@@ -1997,6 +2069,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:removeProjectStudent",
@@ -2024,6 +2097,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -2052,6 +2126,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:deleteProject",
@@ -2079,6 +2154,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:trackTemplateFromCourse",
@@ -2149,6 +2225,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:assignTrackPlan",
@@ -2170,6 +2247,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -2198,6 +2276,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -2250,6 +2329,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:trackPolicy",
@@ -2277,6 +2357,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:trackArrangementSave",
@@ -2305,6 +2386,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:trackArchive",
@@ -2326,6 +2408,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -2396,6 +2479,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:planEdit",
@@ -2482,6 +2566,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {
         "moduleType": {
           "values": [
@@ -2526,6 +2611,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -2594,6 +2680,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {
         "moduleType": {
           "values": [
@@ -2626,6 +2713,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:trackSelfStudyClear",
@@ -2666,6 +2754,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:templateEdit",
@@ -2711,6 +2800,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -2732,6 +2822,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -2760,6 +2851,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:courseSocial",
@@ -2788,6 +2880,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:courseSocial",
@@ -2828,6 +2921,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:copyCourse",
@@ -2868,6 +2962,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:nodeReuse",
@@ -2908,6 +3003,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:nodeReuse",
@@ -2935,6 +3031,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:nodeConvert",
@@ -2949,6 +3046,7 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -2970,6 +3068,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -2984,6 +3083,7 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -2998,6 +3098,7 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3019,6 +3120,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3040,6 +3142,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3054,6 +3157,7 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3068,6 +3172,7 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3096,6 +3201,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:voiceRequestSlot",
@@ -3129,6 +3235,7 @@
           "source": "doc"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:voiceCreate",
@@ -3175,6 +3282,7 @@
           "source": "doc"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:voiceTrain",
@@ -3196,6 +3304,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:voiceStatus",
@@ -3217,6 +3326,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3275,6 +3385,7 @@
           "source": "doc"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:agentUpdate",
@@ -3302,6 +3413,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:agentReset",
@@ -3336,6 +3448,7 @@
           "source": "doc"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:agentDelete",
@@ -3357,6 +3470,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3371,6 +3485,7 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3392,6 +3507,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:timetableCreate",
@@ -3419,6 +3535,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:timetablePatch",
@@ -3464,6 +3581,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:timetableSlotAdd",
@@ -3491,6 +3609,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:timetableSlotDelete",
@@ -3512,6 +3631,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:timetableDelete",
@@ -3540,6 +3660,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3561,6 +3682,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3601,6 +3723,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:reviewDraftSave",
@@ -3622,6 +3745,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3650,6 +3774,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:reviewPublish",
@@ -3678,6 +3803,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3705,6 +3831,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3719,6 +3846,7 @@
       "summary": null,
       "positional": [],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3747,6 +3875,7 @@
           "source": "code"
         }
       ],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -3774,6 +3903,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:createChapter",
@@ -3807,6 +3937,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:createSection",
@@ -3846,6 +3977,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {
         "moduleType": {
           "values": [
@@ -3890,6 +4022,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:renameNode",
@@ -3917,6 +4050,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:deleteNode",
@@ -3944,6 +4078,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:copyModuleNode",
@@ -3983,6 +4118,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:unpublishModule",
@@ -4010,6 +4146,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:quizPublish",
@@ -4031,6 +4168,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -4058,6 +4196,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:deckNarrationRegenerate",
@@ -4079,6 +4218,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:previewSession",
@@ -4106,6 +4246,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:previewNode",
@@ -4127,6 +4268,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": false,
       "writeSource": null,
@@ -4172,6 +4314,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {
         "stage": {
           "values": [
@@ -4227,6 +4370,7 @@
         }
       ],
       "flags": [],
+      "constraints": [],
       "enums": {},
       "write": true,
       "writeSource": "helper:deleteCourse",

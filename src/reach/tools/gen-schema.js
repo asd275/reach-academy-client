@@ -172,9 +172,70 @@ function deriveFlags(body) {
   }));
 }
 
+// ---------- 2.5 约束：互斥组与“必须选一个” ----------
+// 证据全在分支代码里：
+//   ① if (opt('a') !== undefined) … else if (opt('b') …) 链 → 这几个旗标互斥（至多一个）
+//   ② 链尾还有 else { console.log('用法…') } → 至少要给一个（oneOfRequired）
+//   ③ 两个旗标把同一个字段分别置 true/false → 语义互斥（exclusive）
+function deriveConstraints(body) {
+  const out = [];
+  // ① / ② if-else-if 链
+  const heads = [...body.matchAll(/(if|else\s+if)\s*\(\s*opt\('([a-z0-9-]+)'\s*\)\s*!==\s*undefined/g)];
+  let chain = [];
+  const flush = () => {
+    if (chain.length >= 2) {
+      const lastAt = chain[chain.length - 1].tail;
+      const tailTxt = body.slice(lastAt, lastAt + 260);
+      const required = /\belse\s*\{[\s\S]{0,200}(用法|Usage|没有要|至少要)/.test(tailTxt);
+      out.push({ kind: 'oneOf', flags: chain.map(x => x.flag), required });
+    }
+    chain = [];
+  };
+  for (const m of heads) {
+    const isElseIf = /else\s+if/.test(m[1]);
+    if (!isElseIf && chain.length) flush();
+    chain.push({ flag: m[2], tail: m.index + m[0].length });
+  }
+  flush();
+  // ③ 同一字段被两个旗标置成相反的布尔
+  const setting = new Map(); // prop -> [{flag, val}]
+  for (const m of body.matchAll(/(\w+)\s*=\s*(true|false)\s*[;}]/g)) {
+    const prop = m[1];
+    const before = body.slice(Math.max(0, m.index - 220), m.index);
+    const f = [...before.matchAll(/opt\('([a-z0-9-]+)'\s*\)\s*!==\s*undefined/g)].pop();
+    if (!f) continue;
+    if (!setting.has(prop)) setting.set(prop, []);
+    setting.get(prop).push({ flag: f[1], val: m[2] === 'true' });
+  }
+  for (const [prop, list] of setting) {
+    const pos = new Set(list.filter(x => x.val).map(x => x.flag));
+    const neg = new Set(list.filter(x => !x.val).map(x => x.flag));
+    for (const p of pos) for (const n of neg) {
+      if (p === n) continue;
+      out.push({ kind: 'exclusive', flags: [p, n], field: prop, reason: `${p} 置 true / ${n} 置 false 同一字段 ${prop}` });
+    }
+  }
+  // ④ 「至少要给一个」的另一种写法：if (!opt('a') && !opt('b')) { … 用法 … }
+  const guarded = [...body.matchAll(/if\s*\(([^)]{0,200})\)\s*\{[\s\S]{0,160}?(用法|Usage)/g)];
+  for (const m of guarded) {
+    const cond = m[1];
+    if (!/opt\('|has\('--|includes\('--/.test(cond)) continue;
+    const fs_ = [...cond.matchAll(/opt\('([a-z0-9-]+)'\)|has\('--([a-z0-9-]+)'\)|includes\('--([a-z0-9-]+)'\)/g)]
+      .map(x => x[1] || x[2] || x[3]);
+    const uniq = [...new Set(fs_)];
+    if (uniq.length >= 2 && /!/.test(cond)) out.push({ kind: 'oneOf', flags: uniq, required: true });
+  }
+  // 同一组别重复登记
+  const dedup = [];
+  for (const item of out) {
+    const key = item.kind + ':' + item.flags.slice().sort().join(',');
+    if (!dedup.some(x => x.key === key)) dedup.push({ key, item });
+  }
+  return dedup.map(x => x.item);
+}
+
 function deriveCase(c, usage) {
   const body = c.body;
-  // 位置参数个数：a1..aN 解构 + process.argv[N]（argv[2]=cmd，所以 argv[k] => a(k-2)）
   let maxPos = 0;
   for (const m of body.matchAll(/\ba([1-9])\b/g)) maxPos = Math.max(maxPos, Number(m[1]));
   for (const m of body.matchAll(/process\.argv\[(\d+)\]/g)) {
@@ -224,6 +285,7 @@ function deriveCase(c, usage) {
   return {
     positional,
     flags: deriveFlags(body),
+    constraints: deriveConstraints(body),
     write,
     writeSource: explicitMethod ? 'method' : (viaHelper ? 'helper:' + viaHelper : null),
     destructive,
@@ -425,6 +487,7 @@ for (const c of cases) {
     summary: doc.summary || null,
     positional: d.positional,
     flags,
+    constraints: d.constraints,
     enums: cmdEnums,
     write: d.write,
     writeSource: d.writeSource,
