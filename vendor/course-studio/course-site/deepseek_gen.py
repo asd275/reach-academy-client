@@ -360,3 +360,26 @@ def commit_page(session, page, content):
               + ("\n\n只输出第 %d 页的完整 JSON 对象，术语、口径与前面保持一致；但内容、例句、讲解角度必须"
                  "落在本页大纲上，禁止复制或照搬前面任何一页，也不要与其他页重复。" % nxt))
         session["messages"].append({"role": "user", "content": uc})
+
+
+def repair_page(page, errs, outline_item, config, note=""):
+    """按几何门报错修一页：只输出修正后的单页 JSON，步数保持与本页原 s 相同。"""
+    system = ("你是资深教研，负责修改一页已生成课件的 JSON，只输出 JSON 对象。\n\n"
+              + METHODOLOGY + "\n\n" + SCHEMA_RULES + "\n\n" + VOICE_RULES)
+    user = ("这是已经生成并渲染过的一页课件 JSON：\n" + json.dumps(page, ensure_ascii=False)
+            + "\n\n渲染后几何门报出以下问题：\n" + "\n".join("- " + str(e)[:120] for e in errs[:8])
+            + "\n\n本页大纲项：\n" + json.dumps(outline_item or {}, ensure_ascii=False)
+            + "\n\n请只输出修正后的本页完整 JSON：步数 s 必须保持为 %d 不变，" % int(page.get("s", 1))
+            + "凡是文字被裁/文字互压/文字贴死/元素越界的，一律通过减少同行元素数量、缩短文案、"
+              "把拥挤内容拆到后续步来解，不要靠缩字号或删要点解决；不要新增页、不要改 k/t 的层级。"
+            + (("\n补充要求：" + note) if note else ""))
+    msg, finish = _chat([{"role": "system", "content": system},
+                         {"role": "user", "content": user}],
+                        config, thinking=True, max_tokens=16000, temperature=0.3)
+    content = (msg.get("content") or "").strip()
+    if not content:
+        raise RuntimeError("修复页未返回内容（finish_reason=%s）" % finish)
+    got = _parse(content)
+    if not isinstance(got, dict):
+        raise RuntimeError("修复页返回的不是单页对象")
+    return got

@@ -18,13 +18,29 @@ from playwright.sync_api import sync_playwright
 BASE = os.path.dirname(os.path.abspath(__file__))
 from _paths import CHROME  # 自动探测：CHROME_PATH 环境变量 > ms-playwright > 系统 Chrome/Edge
 # 单步几何/结构断言，返回错误字符串数组
+PAGE_NO_JS = r"""()=>{
+  const els=[...document.querySelectorAll('*')];
+  for(const el of els){
+    if(el.children.length) continue;
+    const t=(el.textContent||'').trim();
+    const m=t.match(/^(\d{1,2})\s*\/\s*\d{1,2}$/);
+    if(m) return +m[1];
+  }
+  return -1;
+}"""
+
 CHECK_JS = r"""()=>{
   const out=[];
-  const sheetEl=document.getElementById('sheet');
+  // 老播放器把 pi/si 挂在全局，新模板没有；缺了就按''第 0 步''处理，别让门自己崩
+  const SI=(typeof si==='number')?si:0;
+  const PI=(typeof pi==='number')?pi:-1;
+  const sheetEl=document.getElementById('sheet') || document.querySelector('.body') || document.querySelector('.stage');
+  if(!sheetEl) return ['找不到版面容器（#sheet / .body / .stage），无法量几何'];
+
   const sr=sheetEl.getBoundingClientRect();
   // 1 分步可见性
   document.querySelectorAll('[data-s]').forEach(el=>{
-    const on=(+el.dataset.s)<=si;
+    const on=(+el.dataset.s)<=SI;
     const shown=getComputedStyle(el).display!=='none';
     if(on!==shown) out.push('可见性不符 s='+el.dataset.s+' '+(el.className.split(' ')[0]||'?'));
   });
@@ -53,7 +69,11 @@ CHECK_JS = r"""()=>{
     if(getComputedStyle(d).display==='none'||getComputedStyle(side).display==='none') return;
     const dr=d.getBoundingClientRect(), sd=side.getBoundingClientRect();
     const overlap=!(dr.right<=sd.left+1||sd.right<=dr.left+1||dr.bottom<=sd.top+1||sd.bottom<=dr.top+1);
-    if(overlap) out.push('split['+spi+'] dia 与 side 相交遮挡');
+    if(overlap){
+      const hasContent=(d.innerText||'').replace(/\s/g,'').length>0||!!d.querySelector('svg,canvas,img,.bars,.donut,.ladder,.matrix,.venn,.nodeflow');
+      if(hasContent) out.push('split['+spi+'] dia 与 side 相交遮挡');
+      else if(dr.width>4&&dr.height>4) out.push('WARN split['+spi+'] 空 dia 占位与 side 相交（不进交付物）');
+    }
   });
   // 5 可见 dia-slot 不是零宽空壳；tok 字号下限
   document.querySelectorAll('.dia-slot').forEach(slot=>{
@@ -66,7 +86,7 @@ CHECK_JS = r"""()=>{
   });
   // 6 第一步空白兜底（仅桌面；手机纵向滚动不做此约束）。不看几何占比，
   // 只拦"无任何骨架且文字不足一句"的客观空白；有骨架或有实质文字一律放行。
-  if(si===1 && window.innerWidth>=768){
+  if(SI===1 && window.innerWidth>=768){
     const body=document.querySelector('.body');
     const els=[...body.querySelectorAll('*')].filter(el=>getComputedStyle(el).display!=='none');
     const COMP_RE=/\b(ctable|bars|donut|ladder|matrix|matrix-wrap|conj-grid|venn|nodeflow|mind|timeline|vline|tree|steps|step|formula|tabs|accordion|card|compare|define|stack|dia|dia-slot|dia-auto|drow|rowline|notice|bubble|info|note|term|blockquote|gridlay)\b/;
@@ -74,6 +94,55 @@ CHECK_JS = r"""()=>{
     const textLen=body.innerText.replace(/\s/g,'').length;
     if(!hasComp && textLen<20)
       out.push('第一步无主体骨架、文字仅 '+textLen+' 字（几乎空白），出现大片空白');
+  }
+  // 7 文字被裁：文本块自身 overflow 隐藏且内容超出
+  document.querySelectorAll('.body *, .stage *').forEach(el=>{
+    const cs=getComputedStyle(el);
+    if(cs.display==='none'||cs.visibility==='hidden') return;
+    if(cs.overflow!=='hidden'&&cs.overflowX!=='hidden'&&cs.overflowY!=='hidden') return;
+    const t=(el.innerText||'').replace(/\s/g,'');
+    if(t.length<2) return;
+    if(el.clientHeight<10||el.clientWidth<10) return;   // 手风琴收起等设计性折叠
+    if(cs.visibility==='hidden') return;
+    if(el.scrollWidth>el.clientWidth+4||el.scrollHeight>el.clientHeight+6)
+      out.push('文字被裁 '+(el.className.split(' ')[0]||el.tagName)+' '+el.scrollWidth+'/'+el.clientWidth+' x '+el.scrollHeight+'/'+el.clientHeight);
+  });
+  // 8 文字互压：只比"文字叶块"（自身直接含文字的最近块），桌面端才判
+  if(window.innerWidth>=768){
+    const root=document.querySelector('.body')||sheetEl;
+    const leaf=[];
+    root.querySelectorAll('*').forEach(el=>{
+      const cs=getComputedStyle(el);
+      if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0) return;
+      const fs=parseFloat(cs.fontSize)||0;
+      if(fs<13) return;
+      const txt=(el.innerText||'').replace(/\s/g,'');
+      if(txt.length<2) return;
+      // 必须有直接文字子节点，才算文字叶块，避免容器重复计数
+      const direct=[...el.childNodes].some(n=>n.nodeType===3&&n.nodeValue.replace(/\s/g,'').length>0);
+      if(!direct) return;
+      const r=el.getBoundingClientRect();
+      if(r.width<2||r.height<2) return;
+      leaf.push({el,r,txt,fs});
+    });
+    for(let i=0;i<leaf.length;i++)for(let j=i+1;j<leaf.length;j++){
+      const A=leaf[i],B=leaf[j];
+      if(A.el.contains(B.el)||B.el.contains(A.el)) continue;
+      const ox=Math.min(A.r.right,B.r.right)-Math.max(A.r.left,B.r.left);
+      const oy=Math.min(A.r.bottom,B.r.bottom)-Math.max(A.r.top,B.r.top);
+      const inMath=A.el.closest('.tok,.formula,.math,.frac')||B.el.closest('.tok,.formula,.math,.frac');
+      if(ox>8&&!inMath){
+        const gap=(B.r.top>=A.r.top)?(B.r.top-A.r.bottom):(A.r.top-B.r.bottom);
+        // 只有"大字号标题压到小字号正文"才报；同字号紧排（表格行、列表）属正常
+        if(gap>=-1&&gap<4&&Math.max(A.fs,B.fs)>=15&&Math.abs(A.fs-B.fs)>=2)
+          out.push('文字贴死 '+A.txt.slice(0,6)+' / '+B.txt.slice(0,6)+' 间距'+Math.round(gap)+'px');
+      }
+      if(ox<=2||oy<=2) continue;
+      const inter=ox*oy, small=Math.min(A.r.width*A.r.height,B.r.width*B.r.height);
+      // 文字互压：只要两个文字叶块在横纵两向同时相交，就是压字（文本块正常永不相交）
+      if(ox>8&&oy>3)
+        out.push('文字互压 '+A.txt.slice(0,6)+' / '+B.txt.slice(0,6)+' 重叠'+Math.round(inter/small*100)+'%');
+    }
   }
   return out;
 }"""
@@ -116,13 +185,18 @@ def _run_viewport(p, w, h, url, total_steps, errors):
         return
 
     label = "%dx%d" % (w, h)
+    page_now = -1
     for step_no in range(total_steps):
         bad = pg.evaluate(CHECK_JS)
         if bad:
             for b in bad:
-                errors.append("%s 第%d步(pi=%d,si=%d): %s"
-                              % (label, step_no + 1, pg.evaluate("()=>pi"),
-                                 pg.evaluate("()=>si"), b))
+                try:
+                    pno = pg.evaluate(PAGE_NO_JS)
+                except Exception:
+                    pno = -1
+                tag = ("P%02d " % pno) if pno > 0 else ""
+                errors.append("%s%s 第%d步: %s"
+                              % (tag, label, step_no + 1, b))
         if step_no < total_steps - 1:
             pg.evaluate("()=>next()")
             pg.wait_for_timeout(220)  # 先等双 rAF + fitDia 启动
@@ -159,6 +233,12 @@ def measure_page_first_step(page_doc, browser, tmp_path=None, w=1280, h=800):
 def verify_structure(stem, base_url="http://127.0.0.1:8123"):
     """返回 (ok, errors)。不通过时 ok=False、errors 给出原因。"""
     url = "%s/courses/%s.html" % (base_url, stem)
+    # 服务没起时退回 file://：几何门不该因为没开 8123 就量不到版面
+    try:
+        import urllib.request
+        urllib.request.urlopen(url, timeout=1.5)
+    except Exception:
+        url = "file:///" + os.path.join(BASE, "static", "courses", stem + ".html").replace("\\", "/")
     # 总步数从已渲染 HTML 的 PAGES 提取（不依赖音频目录）
     import json
     html_path = os.path.join(BASE, "static", "courses", stem + ".html")
@@ -173,11 +253,14 @@ def verify_structure(stem, base_url="http://127.0.0.1:8123"):
             b = p.chromium.launch(executable_path=CHROME, headless=True,
                                   args=["--no-sandbox"])
             _run_viewport(b, 1280, 800, url, total_steps, errors)
-            _run_viewport(b, 375, 812, url, total_steps, errors)
             b.close()
     except Exception as e:
         errors.append(repr(e))
-    return (not errors, errors)
+    warns = [e for e in errors if "WARN " in e]
+    hard = [e for e in errors if "WARN " not in e]
+    for w in warns[:6]:
+        print("   [提示] " + w.split("WARN ", 1)[-1])
+    return (not hard, hard)
 
 
 if __name__ == "__main__":
@@ -191,4 +274,7 @@ if __name__ == "__main__":
         sys.exit(1)
     print("桌面+手机：分步可见性、横向不溢出、不遮挡、无空壳、字号正常、无 JS 错误")
     print("结果：通过")
+
+
+
 

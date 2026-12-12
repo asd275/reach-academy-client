@@ -515,7 +515,56 @@ def run_workflow(topic, auto=False, outline_path=None, deploy=False, mode="final
         if not s_ok:
             for e in s_err[:8]:
                 print("   [结构门] " + e)
-            raise WorkflowError("草稿结构/几何验收不通过")
+        # 自动重排：门报出的不合格页就地重生一版（步数不变），每轮最多修 3 页，最多两轮
+        import re as _re
+        for rnd in (1, 2):
+            bad = {}
+            for e in s_err:
+                m = _re.search(r"P(\d{2}) ", e)
+                if not m:
+                    continue
+                bad.setdefault(int(m.group(1)), []).append(e)
+            if not bad:
+                break
+            _log("自动重排第 %d 轮：%d 页不合格 %s" % (rnd, len(bad), sorted(bad)))
+            fixed_any = False
+            for pno in sorted(bad)[:3]:
+                idx = pno - 1
+                if idx < 0 or idx >= len(pages):
+                    continue
+                ol = outline_doc.get("outline") or []
+                item = ol[idx] if idx < len(ol) else {}
+                try:
+                    newp = deepseek_gen.repair_page(pages[idx], bad[pno], item, cfg)
+                except Exception as ex:
+                    _log("P%02d 重排失败：%s" % (pno, repr(ex)[:100]))
+                    continue
+                pe, _w2 = check({"pages": [newp]})
+                if pe:
+                    _log("P%02d 重排后单页校验不过：%s" % (pno, pe[0]))
+                    continue
+                if int(newp.get("s", 0)) != int(pages[idx].get("s", 0)):
+                    _log("P%02d 重排改了步数，讲稿会对不上，丢弃" % pno)
+                    continue
+                pages[idx] = newp
+                fixed_any = True
+                _log("P%02d 已重排" % pno)
+            if not fixed_any:
+                break
+            render(doc, course_path, audio_map={})
+            if emit_slide and style == "v1":
+                from slide_emit import emit as emit_slide_json
+                slide_path = os.path.join(ROOT, "static", "slides", stem + ".slide.json")
+                emit_slide_json(course_path, slide_path)
+            _, lec = lecture_gen.generate_for(course_path, cfg)
+            s_ok, s_err = verify_structure(stem)
+            _log("重排第 %d 轮后：%s" % (rnd, "通过" if s_ok else "仍有 %d 条问题" % len(s_err)))
+            if s_ok:
+                break
+        if not s_ok:
+            for e in s_err[:10]:
+                print("   [结构门] " + e)
+            raise WorkflowError("草稿结构/几何验收不通过（已自动重排 2 轮）")
         _done(t0, "桌面+手机通过，未生成音频（零 TTS）")
         # 草稿成功也要清理断点（此前直接 return 绕过末尾清理，导致残留误续跑）
         clear_checkpoint(topic)
