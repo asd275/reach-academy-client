@@ -1,12 +1,12 @@
 {
-  "version": "0.1.8",
-  "url": "https://dl.raysun.asia/reach-academy-client-setup-0.1.8.exe",
+  "version": "0.1.9",
+  "url": "https://dl.raysun.asia/reach-academy-client-setup-0.1.9.exe",
   "mirrors": [
-    "https://pub-49c9a6f6a5db4f98934f09c823cc2e09.r2.dev/reach-academy-client-setup-0.1.8.exe",
-    "https://github.com/asd275/reach-academy-client/releases/download/v0.1.8-win64/reach-academy-client-setup-0.1.8.exe"
+    "https://pub-49c9a6f6a5db4f98934f09c823cc2e09.r2.dev/reach-academy-client-setup-0.1.9.exe",
+    "https://github.com/asd275/reach-academy-client/releases/download/v0.1.9-win64/reach-academy-client-setup-0.1.9.exe"
   ],
-  "size": 350987435,
-  "sha256": "f5ecd284947e8010be9adcfabc877bf7dd133029f1270404cc49303cc42c37db",
-  "notes": "老师说大白话也能驱动：新增教师口语归一表（17 条意图/34 个别名）与 resolve 命令，学案/随堂练/贴段视频直接可用；14 条工具描述加入「口语先归一」硬约束。",
+  "size": 351028018,
+  "sha256": "850b591efa539f76823da4feba45a765522dcde6998f1e2f971bdc8f87bb288c",
+  "notes": "124 条命令的参数契约全部落地：位置参数必填、旗标类型、10 组值域、同名旗标语义、互斥与伴生约束、值格式；课件加页 deck-add-page 实测可用；缺参数时弹窗追问（reach-intake）。",
   "date": "2026-12-12"
 }
