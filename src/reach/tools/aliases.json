@@ -1,0 +1,481 @@
+{
+  "version": "reach-vernacular/v2",
+  "updated": "2026-12-12",
+  "policy": "老师不会说 moduleType，用的是大白话、习惯说法甚至方言。命中本表就按 target 直接动手，动手后一句话说明「我按 X 做的」；本表没命中，按最接近的对象做，同样先说明理解，不要反问平台有没有某个东西、也不要要求老师改用专业词。",
+  "scoring": "score = 命中词长度 + priority×2，取最高；同分按表内顺序。priority 3=一对一的强信号，2=较明确，1=宽泛（容易被别的意图抢）。改表时先看这两个例子再动手：「这节加个学案，发给学生」要落到学案（不是发布），「谁没交作业」要落到学情（不是建作业）。",
+  "objects": {
+    "课件": "reach-deck",
+    "互动课件": "reach-deck",
+    "ppt": "reach-deck",
+    "PPT课件": "reach-deck",
+    "幻灯": "reach-deck",
+    "幻灯片": "reach-deck",
+    "上课用的": "reach-deck",
+    "演示": "reach-deck",
+    "讲课材料": "reach-deck",
+    "学案": "reach-deck",
+    "导学案": "reach-deck",
+    "学习单": "reach-deck",
+    "讲义": "reach-deck",
+    "测验": "quiz",
+    "小测": "quiz",
+    "随堂测": "quiz",
+    "随堂练": "quiz",
+    "练习": "quiz",
+    "习题": "quiz",
+    "练习册": "quiz",
+    "作业": "quiz",
+    "课后作业": "quiz",
+    "卷子": "quiz",
+    "试卷": "quiz",
+    "考试": "quiz",
+    "刷题": "spaced-review",
+    "复习": "spaced-review",
+    "间隔复习": "spaced-review",
+    "每天练": "spaced-review",
+    "错题重练": "spaced-review",
+    "视频": "video",
+    "微课": "video",
+    "录课": "video",
+    "放段视频": "video",
+    "小组活动": "group-collaboration",
+    "讨论": "group-collaboration",
+    "分组": "group-collaboration",
+    "合作任务": "group-collaboration",
+    "一起做": "group-collaboration"
+  },
+  "pages": {
+    "幻灯片": "slide",
+    "讲解页": "slide",
+    "跟着讲": "slide",
+    "测验页": "quiz",
+    "题页": "quiz",
+    "互动": "interactive",
+    "动画": "interactive",
+    "交互": "interactive",
+    "能动手的": "interactive",
+    "可操作": "interactive"
+  },
+  "intents": [
+    {
+      "id": "worksheet",
+      "priority": 3,
+      "phrases": [
+        "学案",
+        "导学案",
+        "学练案",
+        "自学案",
+        "预习单",
+        "学习单",
+        "任务单",
+        "导学",
+        "讲义",
+        "学生看的那份",
+        "发给学生看",
+        "学生自己看"
+      ],
+      "target": "平台无「学案」对象 → 落到 reach-deck（自学用课件：讲解页 + GenUI 互动填空 + 小节测验页）",
+      "do": [
+        "reach_prep_new：提示词写明「学生自学用，讲解—填空—小节测三段」",
+        "reach_prep_apply 落到指定节",
+        "要纸质/PDF 就在课件界面导出 PDF"
+      ],
+      "say": "平台没有「学案」这个对象，我按自学课件来做（讲解+填空+小节测），学生端能看，也能导出 PDF 打印。",
+      "ask": ""
+    },
+    {
+      "id": "lesson_plan",
+      "priority": 3,
+      "phrases": [
+        "教案",
+        "教学设计",
+        "备课稿",
+        "授课思路",
+        "讲课思路",
+        "上课思路",
+        "怎么讲这节"
+      ],
+      "target": "教案不是平台对象 → 作为一键备课的素材/提示词，或直接产出一份 Markdown 给老师自己看",
+      "do": [
+        "写进 reach_prep_new 的提示词（课型、重难点、时长）",
+        "需要给老师存档就额外输出 Markdown，不占课程节点"
+      ],
+      "say": "教案在平台上不是可建的对象，我把它当备课输入用；要成文档我另给你一份 Markdown。",
+      "ask": ""
+    },
+    {
+      "id": "make_deck",
+      "priority": 2,
+      "phrases": [
+        "做一节课",
+        "备一节课",
+        "这节课我做",
+        "搞个课件",
+        "做课件",
+        "重新做一份课",
+        "这节内容做成",
+        "帮我备"
+      ],
+      "target": "课程 → 章 → 节 → reach-deck 模块",
+      "do": [
+        "courses 找课程 / create-course 新建",
+        "reach_prep_new 生成课时计划与课件",
+        "确认后 reach_prep_apply",
+        "publish-deck 发布给学生"
+      ],
+      "say": "我按「一节一课件」来做：先课纲，再课件（幻灯片/互动/测验混排），确认后落进课程。",
+      "ask": "只差一件事：落到哪门课、哪一节"
+    },
+    {
+      "id": "mid_quiz",
+      "priority": 3,
+      "phrases": [
+        "课中间",
+        "随堂",
+        "讲完就练",
+        "讲完就做",
+        "课上做一道",
+        "中间插一道",
+        "插一道题",
+        "边讲边练",
+        "讲一练一",
+        "讲完再做题",
+        "讲着讲着做题"
+      ],
+      "target": "课件里插 quiz 页（编辑器里叫「测验」页）；但 121 条命令没有写页入口",
+      "do": [
+        "自动路 A：reach_prep_new 时在该节提示词里指定「第 N 页放随堂题」，apply 后即带 quiz 页",
+        "自动路 B：在该节下建 quiz 节点（add-node quiz），学生看完课件接着做",
+        "手工路：老师在课件编辑器页面之间的 + 号选「测验」，或让 DeckSmith 生成题"
+      ],
+      "say": "CLI 插不进现成课件（没有写页命令）。我给了两条能自动跑的路：重新备课指定插题，或建个随堂 quiz 节点；想原地插页得在编辑器点 + 号。",
+      "ask": "重新生成这一节，还是加个独立随堂测验节点？"
+    },
+    {
+      "id": "add_page",
+      "priority": 2,
+      "phrases": [
+        "加个动画",
+        "加一页",
+        "插一页",
+        "加个互动",
+        "整页动画",
+        "来个动画",
+        "加个页面",
+        "这页不够",
+        "再加个互动页",
+        "弄个能动手的"
+      ],
+      "target": "课件页（slide / quiz / interactive 三种）；121 条命令没有写页入口",
+      "do": [
+        "自动路：reach_prep_new 时在提示词里写明要加的页型与内容，apply 后即带",
+        "手工路：课件编辑器 → 页面之间的 + 号 → 选页型（幻灯片/测验/GenUI 互动）",
+        "先 deck-doc 读现状，确认要加在第几页"
+      ],
+      "say": "加页 CLI 做不了（没有写页命令）。要么我重新备课把这一页生成进去，要么你在编辑器点 + 号选页型；我先把要加的内容写好给你。",
+      "ask": "要重新生成这一节，还是我出内容、你在编辑器里贴？"
+    },
+    {
+      "id": "homework",
+      "priority": 2,
+      "phrases": [
+        "布置作业",
+        "留作业",
+        "课后作业",
+        "作业发下去",
+        "做练习",
+        "练一练",
+        "回家做",
+        "课后练",
+        "当作业"
+      ],
+      "target": "quiz 节点（界面叫「课后测验模块」）",
+      "do": [
+        "add-node <courseId> quiz <节id> <标题>",
+        "qz-add 灌题 / import-word 从 docx 导题",
+        "publish-quiz 发布"
+      ],
+      "say": "作业我建成课后测验模块，能自动判分、出附卷、看逐题对错。",
+      "ask": ""
+    },
+    {
+      "id": "exam",
+      "priority": 3,
+      "phrases": [
+        "考试",
+        "单元测",
+        "月考",
+        "期中",
+        "期末",
+        "大测",
+        "正式测",
+        "限时做",
+        "考场模式"
+      ],
+      "target": "quiz 节点 + 附卷 + 限时",
+      "do": [
+        "add-node quiz",
+        "qz-add / import-word 灌题",
+        "qz-variant 出 A/B 附卷",
+        "publish-quiz（可设限时、切屏检测）"
+      ],
+      "say": "按考试来做：独立测验模块，可以出多份附卷、设限时。",
+      "ask": ""
+    },
+    {
+      "id": "video",
+      "priority": 3,
+      "phrases": [
+        "放个视频",
+        "放段视频",
+        "贴个视频",
+        "贴段视频",
+        "插个视频",
+        "微课",
+        "录一段",
+        "看视频",
+        "视频讲解",
+        "用视频讲"
+      ],
+      "target": "video 节点",
+      "do": [
+        "add-node <courseId> video <节id> <标题>",
+        "video-upload 传文件 / 已有视频用 video-draft 配置",
+        "video-subtitles 生成字幕"
+      ],
+      "say": "视频是独立模块节点，能挂字幕，学生端单独一屏。",
+      "ask": ""
+    },
+    {
+      "id": "group",
+      "priority": 3,
+      "phrases": [
+        "小组活动",
+        "分组讨论",
+        "组内讨论",
+        "分四组",
+        "分三组",
+        "合作任务",
+        "一起完成",
+        "几个人一组",
+        "组内互评",
+        "分组做",
+        "分组",
+        "分两组",
+        "分六组"
+      ],
+      "target": "group-collaboration 节点",
+      "do": [
+        "add-node <courseId> group-collaboration <节id> <标题>",
+        "再配任务说明、评分维度、人数、截止（group-* 系列）"
+      ],
+      "say": "小组活动能设人数、评分维度和截止，支持组内互评。",
+      "ask": ""
+    },
+    {
+      "id": "review",
+      "priority": 3,
+      "phrases": [
+        "每天复习",
+        "隔几天复习",
+        "隔几天",
+        "反复练",
+        "错题再练",
+        "巩固一下",
+        "记忆曲线",
+        "天天刷",
+        "隔天练",
+        "每天练",
+        "天天练",
+        "每日练",
+        "每天几道",
+        "re:每[天日][^，。]{0,6}练"
+      ],
+      "target": "spaced-review 节点",
+      "do": [
+        "add-node <courseId> spaced-review <节id> <标题>",
+        "sr-set 设间隔天数（需平台侧已有题目内容）"
+      ],
+      "say": "间隔复习按天重复出题，题目还是从测验那套来。",
+      "ask": ""
+    },
+    {
+      "id": "find_question",
+      "priority": 2,
+      "phrases": [
+        "找题",
+        "题库",
+        "有没有这道题",
+        "搜题",
+        "来几道",
+        "来十道",
+        "来两道",
+        "出几道",
+        "出十道",
+        "几道题",
+        "给我出题",
+        "配几道",
+        "加几道题",
+        "re:[来出配找][0-9一二三四五六七八九十两]+道",
+        "re:做[0-9一二三四五六七八九十两]+道题"
+      ],
+      "target": "没有跨课程题库；题只在某个 quiz 页或 quiz 节点内部",
+      "do": [
+        "先问清（或自己查）：哪门课、哪个节点",
+        "quiz-draft 读现有题、qz-add 追加、import-word 从 docx 导",
+        "都没有就现场出题写 qz-add 规格"
+      ],
+      "say": "平台没有公共题库，题只存在具体测验里。我按这门课的哪个测验来加？",
+      "ask": "加到哪门课的哪个测验"
+    },
+    {
+      "id": "upload_ppt",
+      "priority": 3,
+      "phrases": [
+        "现成ppt",
+        "现成的ppt",
+        "导入ppt",
+        "ppt做成课件",
+        "ppt转课件",
+        "上传ppt",
+        "把这个ppt"
+      ],
+      "target": "界面「上传我的 PPT」通路（CLI 无此命令）",
+      "do": [
+        "告诉老师：模块编辑页 → 右侧箭头 → 上传我的 PPT → 解析并预览 → 导入并生成讲稿、音频和动画",
+        "CLI 侧只能等它在平台上生成后读取"
+      ],
+      "say": "上传 PPT 这条只能在界面走：模块编辑页右侧箭头，导完会自动生成讲稿和配音。",
+      "ask": ""
+    },
+    {
+      "id": "edit_text",
+      "priority": 2,
+      "phrases": [
+        "改一下这页",
+        "把这句话改掉",
+        "改这句话",
+        "改讲稿",
+        "重录讲稿",
+        "错别字",
+        "文字不对",
+        "改成这句",
+        "改成",
+        "改这句",
+        "字改一下",
+        "替换文字"
+      ],
+      "target": "deck-replace（批量替换文字）/ narration 重生成讲稿；不能整页重写",
+      "do": [
+        "deck-doc 先读现状确认原文",
+        "deck-replace 替换文字",
+        "讲稿变了要 narration 重生成音频"
+      ],
+      "say": "文字能批量替换，讲稿改完要重新生成音频；整页重排得在编辑器里做。",
+      "ask": ""
+    },
+    {
+      "id": "progress",
+      "priority": 2,
+      "phrases": [
+        "谁没交",
+        "谁没做",
+        "做了没",
+        "完成情况",
+        "完成率",
+        "学情",
+        "看数据",
+        "正确率",
+        "哪儿不会",
+        "班级情况",
+        "交没交",
+        "没做完",
+        "还没做",
+        "谁没看完"
+      ],
+      "target": "学情与进度：progress / board / reviews / assessments",
+      "do": [
+        "progress <courseId> 看整体",
+        "board / board-stu 看课堂实时",
+        "reviews 看批阅",
+        "assessments 看测评"
+      ],
+      "say": "我直接拉这门课的数据：完成率、逐题正确率、谁没做。",
+      "ask": ""
+    },
+    {
+      "id": "class",
+      "priority": 3,
+      "phrases": [
+        "加学生",
+        "名单",
+        "班级名单",
+        "导入名单",
+        "把人加进来",
+        "分班",
+        "建个班",
+        "这个班有",
+        "re:加[0-9一二三四五六七八九十两几]+个?学生",
+        "re:加(个|几个)学生"
+      ],
+      "target": "class-* 系列",
+      "do": [
+        "classes 看现有班级",
+        "class-create 建班 / class-add-student 加人",
+        "import-preview → import-confirm 批量导入"
+      ],
+      "say": "名单走班级接口，批量导入先预览再确认，不会错行。",
+      "ask": ""
+    },
+    {
+      "id": "voice",
+      "priority": 3,
+      "phrases": [
+        "我的声音",
+        "自己的声音",
+        "克隆声音",
+        "用我的音",
+        "配音",
+        "ai读",
+        "老师形象",
+        "数字人",
+        "声音读",
+        "音色",
+        "系统的声音",
+        "系统音"
+      ],
+      "target": "voice-* 音色 / agent-* 智能体",
+      "do": [
+        "voice-clones 看已有音色",
+        "没有就 voice-train 先训（要音频素材，有工序）",
+        "agent-set 给课程选音色"
+      ],
+      "say": "用克隆声音要先训音色，比用系统音色多一道工序；已有音色就直接挂。",
+      "ask": "这轮先用系统音色，还是现在就训你的声音？"
+    },
+    {
+      "id": "publish",
+      "priority": 1,
+      "phrases": [
+        "发给学生",
+        "上线",
+        "发布",
+        "学生能看到",
+        "开放给学生",
+        "推给班",
+        "发到",
+        "推给",
+        "给三班",
+        "给班级"
+      ],
+      "target": "publish-deck / publish-quiz",
+      "do": [
+        "publish-deck <ids.json> 发课件",
+        "publish-quiz <courseId> <nodeId> 发测验",
+        "要排到班级走 track-template → track-assign"
+      ],
+      "say": "发布之后学生端才可见；只在课上用也可以先不发布，课堂里直接推。",
+      "ask": ""
+    }
+  ]
+}

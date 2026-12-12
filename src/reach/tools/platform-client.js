@@ -2237,6 +2237,80 @@ module.exports = {
   reviewSubmission, reviewDraftGet, reviewDraftSave, reviewPublications, reviewPublish, reviewStart,
 };
 
+// ---------------- 教师口语归一 ----------------
+// 老师用的是大白话（学案 / 小测 / 贴段视频 / 讲一练一 / 我自己的声音），不是 moduleType。
+// aliases.json 把「说法 → 平台对象 + 默认动作」编成表：命中就直接动手并说明理解，
+// 不反问「平台有没有学案」、也不要求老师改用专业词。CLI: resolve "<老师原话>"
+
+const ALIASES = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'aliases.json'), 'utf8')); }
+  catch (e) { return null; }
+})();
+const vnorm = s => String(s || '').toLowerCase().replace(/[\s_\-·,，。、;；:：!！?？'"“”]/g, '');
+
+/** 口语/别名 → 合法 moduleType；不是合法值时返回 null */
+function normalizeModuleType(token) {
+  if (!ALIASES) return null;
+  const k = vnorm(token);
+  if (!k) return null;
+  const legal = Object.values(ALIASES.objects || {}).map(vnorm);
+  if (legal.includes(k)) return k;
+  let hit = null;
+  for (const [alias, mt] of Object.entries(ALIASES.objects || {})) {
+    const a = vnorm(alias);
+    if (a && k.includes(a) && (!hit || a.length > hit.len)) hit = { mt, len: a.length };
+  }
+  return hit ? hit.mt : null;
+}
+
+/** 老师原话 → 落点/动作；未命中时给出「按最接近的做、别反问」的指引 */
+function resolveVernacular(text) {
+  if (!ALIASES) return { ok: false, err: '别名表缺失：tools/aliases.json' };
+  const k = vnorm(text);
+  if (!k) return { ok: false, err: '给一句老师的原话，例如「这节加个随堂练」' };
+  // 打分：命中词长度 + priority×2。纯看长度会被「发给学生」抢走「学案」，
+  // 纯看表序会让「谁没交作业」落到建作业——所以两条都折算进分数，同分取表内靠前。
+  let best = null;
+  for (const it of ALIASES.intents || []) {
+    const w = Number(it.priority) || 1;
+    for (const p of it.phrases || []) {
+      // 词表有穷尽不了的说法（「加两个学生」中间夹数量），用 re: 前缀留一条正则口子
+      if (p.startsWith('re:')) {
+        let m = null;
+        try { m = k.match(new RegExp(p.slice(3))); } catch (e) { continue; }
+        if (!m) continue;
+        const score = m[0].length + w * 2;
+        if (!best || score > best.score) best = { score, hit: m[0], intent: it };
+        continue;
+      }
+      const a = vnorm(p);
+      if (!a || !k.includes(a)) continue;
+      const score = a.length + w * 2;
+      if (!best || score > best.score) best = { score, hit: p, intent: it };
+    }
+  }
+  const mt = normalizeModuleType(text);
+  // 只读/编辑类意图不吐 moduleType：老师说「谁没交作业」不是要建 quiz，别让这个字段把动作带偏
+  const READ_ONLY = ['progress', 'class', 'edit_text', 'find_question', 'upload_ppt'];
+  if (best) {
+    return {
+      ok: true, matched: best.hit, id: best.intent.id, score: best.score,
+      target: best.intent.target,
+      moduleType: READ_ONLY.includes(best.intent.id) ? null : (mt || null),
+      steps: best.intent.do || [],
+      tell_teacher: best.intent.say || '', still_need: best.intent.ask || null
+    };
+  }
+  if (mt) {
+    return { ok: true, matched: text, id: 'module-only', target: `moduleType=${mt}`, moduleType: mt,
+      steps: [], tell_teacher: `我按 ${mt} 来做。`, still_need: null };
+  }
+  return {
+    ok: false, matched: null, moduleType: null,
+    hint: '没命中别名表：按最接近的对象做，动手后一句话说明你按什么理解的；不要反问「平台有没有 X」，也不要让老师改用专业词。全表在 tools/aliases.json，对象模型看 reach_cli help capabilities。'
+  };
+}
+
 // ---------------- CLI ----------------
 if (require.main === module) {
   const [cmd, a1, a2, a3, a4] = process.argv.slice(2);
@@ -2268,6 +2342,11 @@ if (require.main === module) {
   };
   (async () => {
     switch (cmd) {
+      case 'resolve': {
+        // resolve "<老师原话>" —— 口语 → 平台对象/默认动作，纯本地，不连桥
+        console.log(JSON.stringify(resolveVernacular(process.argv.slice(3).join(' ')), null, 1));
+        break;
+      }
       case 'course': {
         const r = await courseGet(a1);
         console.log(JSON.stringify(r.data || r, null, 1).slice(0, 3000));
@@ -3599,9 +3678,12 @@ if (require.main === module) {
       }
       case 'add-node': {
         // add-node <courseId> <moduleType> <parentNodeId|-> <title>
+        // 老师口径的「学案/小测/贴段视频」也能直接用，这里先归一成 moduleType 再发
+        const mt = normalizeModuleType(a2) || a2;
         const parent = a3 === '-' || a3 === 'root' ? null : a3;
-        const r = await createModuleNode(a1, a2, parent, a4);
-        console.log(`新建模块 ✓ [${a2}] ${r.title || a4}  ${r.courseNodeId || ''}  lock=${r.lockVersion ?? ''}`);
+        const r = await createModuleNode(a1, mt, parent, a4);
+        if (mt !== a2) console.log(`（口语归一：${a2} → ${mt}）`);
+        console.log(`新建模块 ✓ [${mt}] ${r.title || a4}  ${r.courseNodeId || ''}  lock=${r.lockVersion ?? ''}`);
         break;
       }
       case 'rename': {

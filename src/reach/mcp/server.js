@@ -26,6 +26,8 @@ const TOOLS = [
       + '不确定有哪些命令时，cmd 传 help 会返回完整命令表（从文件头注释输出）。'
       + '不确定平台有没有某个对象时（例如「有没有学案」「测验是不是课件里的一页」「小组活动叫什么」），'
       + 'cmd 传 help、args 传 ["capabilities"]，先读能力目录再动手——它写明对象模型、五种模块类型、三种页型（幻灯片/互动/测验页），以及平台没有哪些对象。'
+      + '老师说的是大白话（学案/学习单、随堂练、贴段视频、我自己的声音），cmd 传 resolve、args 传 ["<老师原话>"]，'
+      + '会返回落点对象、默认动作和该对老师说的那句话；命中不了就按最接近的对象做，别反问术语。'
       + '要查某类操作怎么做，cmd 传 help、args 传一个组名（不带参数则返回 11 个组：结构/课程/课件/测验/视频/活动/班级/课堂/轨迹/语音/广场）。',
     inputSchema: {
       type: 'object',
@@ -216,6 +218,9 @@ const BOUNDARY =
   + '课件里可直接放题，不必另建测验节点；② 121 条命令里没有「写课件页」和「导入 PPT」的入口，'
   + '课件内容只能靠一键备课（reach_prep_new → 确认 → reach_prep_apply）生成，'
   + '上传已有 PPT 只能由老师在界面里做；③ 平台没有学案、教案、跨课程题库。'
+  + '【口语先归一·别反问】老师说学案/学习单/讲义、随堂/课中间插一道、贴段视频、我自己的声音时，'
+  + '先 reach_cli {cmd:"resolve",args:["<老师原话>"]} 取落点与默认动作，直接动手后一句说明「我按 X 做的」；'
+  + '不要反问「你说的学案在平台上是哪种形态」，也不要让老师改用专业词。'
   + '动手前先 reach_cli {cmd:"help",args:["capabilities"]} 读能力目录，或加载 reach-platform skill。';
 
 for (const t of TOOLS) {
@@ -302,6 +307,7 @@ function runCli(cmd, args) {
         lines.push(`- ${g.key}（${(g.aliases || []).slice(0, 3).join(' / ')}）：${g.desc}`);
       }
       lines.push('', '第一次接触某类操作，先 cmd=help args=["capabilities"] 看对象模型和「平台没有哪些对象」。');
+      lines.push('老师用的是大白话（学案/随堂练/贴段视频/我的声音）时，先 cmd=resolve args=["<老师原话>"] 取落点，别反问术语。');
       return Promise.resolve({ ok: true, cmd: 'help', groups: groups.map(g => g.key), doc: lines.join('\n') });
     }
 
