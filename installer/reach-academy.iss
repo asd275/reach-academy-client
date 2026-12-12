@@ -9,7 +9,7 @@
 ;   - 压缩用 lzma2/normal + solid：1.3 GB、近 3 万文件，ultra64 会跑到半小时以上
 
 #define MyAppName "无垠学堂"
-#define MyAppVersion "0.1.5"
+#define MyAppVersion "0.1.6"
 #define MyAppPublisher "Raysun"
 #define MyAppExeName "无垠学堂.exe"
 #define MySrcDir "E:\插件\无垠学堂"
@@ -25,7 +25,7 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=E:\插件\_release
-OutputBaseFilename=无垠学堂-Setup-0.1.5
+OutputBaseFilename=无垠学堂-Setup-0.1.6
 SetupIconFile=E:\插件\reach-academy-client\assets\reach-icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
