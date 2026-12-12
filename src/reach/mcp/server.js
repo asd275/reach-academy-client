@@ -25,7 +25,7 @@ const TOOLS = [
       + 'gc/gc-publish（课程广场）、assessments（测评）、agents/agent-set（智能体）、changes（变更记录）。'
       + '不确定有哪些命令时，cmd 传 help 会返回完整命令表（从文件头注释输出）。'
       + '不确定平台有没有某个对象时（例如「有没有学案」「测验是不是课件里的一页」「小组活动叫什么」），'
-      + 'cmd 传 help、args 传 ["capabilities"]，先读能力目录再动手——它写明对象模型、五种模块类型、两种页型，以及平台没有哪些对象。'
+      + 'cmd 传 help、args 传 ["capabilities"]，先读能力目录再动手——它写明对象模型、五种模块类型、三种页型（幻灯片/互动/测验页），以及平台没有哪些对象。'
       + '要查某类操作怎么做，cmd 传 help、args 传一个组名（不带参数则返回 11 个组：结构/课程/课件/测验/视频/活动/班级/课堂/轨迹/语音/广场）。',
     inputSchema: {
       type: 'object',
@@ -208,6 +208,25 @@ const TOOLS = [
     }
   }
 ];
+
+// 平台边界硬约束：即使模型不加载 reach-platform skill，也不能凭先验猜这三件事。
+// 每条工具描述都带上，堵住「从工具门进来就看不到说明书」的缺口。
+const BOUNDARY =
+  '【平台事实·别凭先验猜】① 课件页型三种：slide 幻灯片 / interactive 互动 / quiz 测验页，'
+  + '课件里可直接放题，不必另建测验节点；② 121 条命令里没有「写课件页」的入口，'
+  + '课件内容只能靠一键备课（reach_prep_new → 确认 → reach_prep_apply）生成；'
+  + '③ 平台没有学案、教案、跨课程题库。'
+  + '动手前先 reach_cli {cmd:"help",args:["capabilities"]} 读能力目录，或加载 reach-platform skill。';
+
+for (const t of TOOLS) {
+  t.description = t.description + (t.description.endsWith('。') ? '' : '。') + BOUNDARY;
+}
+
+// 自检入口：node server.js --dump-tools，输出真正下发给模型的工具描述，用于核对注入是否生效
+if (process.argv.includes('--dump-tools')) {
+  process.stdout.write(JSON.stringify(TOOLS, null, 2));
+  process.exit(0);
+}
 
 function callBridge(name, params) {
   return new Promise((resolve, reject) => {
